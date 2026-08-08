@@ -1,0 +1,1 @@
+"""Home Food Inventory API."""
