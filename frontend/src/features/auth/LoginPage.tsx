@@ -66,7 +66,7 @@ export function LoginPage() {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <p className="brand-kicker">Home Food Inventory</p>
+        <p className="brand-kicker">Kitchen Sync'd</p>
         <h1>Sign in</h1>
         <p className="lede">
           Shared household access for the two heads of household.

@@ -4,11 +4,11 @@
 
 ## Product Name
 
-**Working title:** Home Food Inventory
+**Product name:** Kitchen Sync'd
 
 ## Product Summary
 
-Home Food Inventory is a private household web application for managing food inventory, purchase costs, recipes, meal planning, grocery shopping, and food waste as one connected system.
+Kitchen Sync'd is a private household web application for managing food inventory, purchase costs, recipes, meal planning, grocery shopping, and food waste as one connected system.
 
 The application is intended for two heads of household who jointly manage food for a family.
 

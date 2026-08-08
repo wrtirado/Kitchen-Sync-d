@@ -2,7 +2,7 @@
 
 ## Product Context
 
-**Product:** Home Food Inventory. Inventory is the source of truth for food physically in the house. Recipes later reference **canonical food items**, not brands/packages.
+**Product:** Kitchen Sync'd. Inventory is the source of truth for food physically in the house. Recipes later reference **canonical food items**, not brands/packages.
 
 **Depends on:** Phase 1 (auth, Docker, shell, Household/User).
 

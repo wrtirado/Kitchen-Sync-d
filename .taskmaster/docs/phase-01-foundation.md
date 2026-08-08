@@ -2,7 +2,7 @@
 
 ## Product Context
 
-**Product:** Home Food Inventory — private household web app for food inventory, costs, recipes, meal planning, shopping, and waste as one connected system.
+**Product:** Kitchen Sync'd — private household web app for food inventory, costs, recipes, meal planning, shopping, and waste as one connected system.
 
 **Users:** Two trusted heads of household with equal permissions.
 

@@ -1,1 +1,1 @@
-"""Home Food Inventory API."""
+"""Kitchen Sync'd API."""

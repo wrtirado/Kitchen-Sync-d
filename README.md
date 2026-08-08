@@ -1,4 +1,4 @@
-# Kitchen-Sync-d / Home Food Inventory
+# Kitchen Sync'd
 
 Private household web app for managing food inventory, purchase costs, recipes, meal planning, grocery shopping, and food waste as one connected system.
 

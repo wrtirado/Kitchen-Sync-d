@@ -2,7 +2,7 @@
 
 ## Product Context
 
-**Product:** Home Food Inventory. Dashboard **summarizes existing authoritative data**. Do not create separate dashboard accounting records.
+**Product:** Kitchen Sync'd. Dashboard **summarizes existing authoritative data**. Do not create separate dashboard accounting records.
 
 **Depends on:** Phases 1–8 (full closed loop: trips, inventory, recipes, plan, shop, cook, waste).
 

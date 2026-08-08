@@ -2,7 +2,7 @@
 
 ## Product Context
 
-**Product:** Home Food Inventory. Inventory (purchase lots) is the source of truth for physical stock. FIFO costing is mandatory. Aggregate views hide lot complexity.
+**Product:** Kitchen Sync'd. Inventory (purchase lots) is the source of truth for physical stock. FIFO costing is mandatory. Aggregate views hide lot complexity.
 
 **Depends on:** Phase 2 (FoodItem, categories, locations, units).
 

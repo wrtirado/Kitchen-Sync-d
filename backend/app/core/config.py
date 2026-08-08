@@ -13,7 +13,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "Home Food Inventory API"
+    app_name: str = "Kitchen Sync'd API"
     app_version: str = "0.1.0"
     environment: str = "development"
 

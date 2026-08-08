@@ -2,7 +2,7 @@
 
 ## Product Context
 
-**Product:** Home Food Inventory. One active household shopping list. Meal-driven lines are a **consequence of Shortfall**, not an independent demand system. Shopping-list presence ≠ inventory. Checkoff ≠ purchase.
+**Product:** Kitchen Sync'd. One active household shopping list. Meal-driven lines are a **consequence of Shortfall**, not an independent demand system. Shopping-list presence ≠ inventory. Checkoff ≠ purchase.
 
 **Depends on:** Phase 6 (Shortfall from planned instances) + Phase 4 (grocery trip workflow to receive prefill).
 

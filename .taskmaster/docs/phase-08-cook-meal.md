@@ -2,7 +2,7 @@
 
 ## Product Context
 
-**Product:** Home Food Inventory. Only **Mark Cooked** physically decreases inventory via FIFO. Cooked meals are historical; edits require an auditable **Correct Meal** workflow.
+**Product:** Kitchen Sync'd. Only **Mark Cooked** physically decreases inventory via FIFO. Cooked meals are historical; edits require an auditable **Correct Meal** workflow.
 
 **Depends on:** Phase 3 (FIFO thoroughly tested), Phase 6 (instances/allocations), Phase 7 (shopping reconciliation after cook).
 

@@ -2,7 +2,7 @@
 
 ## Product Context
 
-**Product:** Home Food Inventory. Grocery Trip submission creates purchase inventory. Checking items on a shopping list does **not** create inventory.
+**Product:** Kitchen Sync'd. Grocery Trip submission creates purchase inventory. Checking items on a shopping list does **not** create inventory.
 
 **Depends on:** Phase 3 (lots, FIFO, inventory UI, food items, locations).
 

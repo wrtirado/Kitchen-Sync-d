@@ -2,7 +2,7 @@
 
 ## Product Context
 
-**Product:** Home Food Inventory. **Recipe templates never allocate or consume inventory.** They are reusable definitions referencing canonical food items.
+**Product:** Kitchen Sync'd. **Recipe templates never allocate or consume inventory.** They are reusable definitions referencing canonical food items.
 
 **Depends on:** Phase 3 (authoritative inventory + unit conversion). Phase 4 helpful for stocked inventory but not strictly required for template CRUD.
 

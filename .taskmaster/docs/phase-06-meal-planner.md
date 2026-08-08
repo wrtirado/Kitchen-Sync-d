@@ -2,7 +2,7 @@
 
 ## Product Context
 
-**Product:** Home Food Inventory. Planning creates an editable **recipe instance**. Instances **allocate** inventory; they do **not** consume Actual until cooked (Phase 8).
+**Product:** Kitchen Sync'd. Planning creates an editable **recipe instance**. Instances **allocate** inventory; they do **not** consume Actual until cooked (Phase 8).
 
 **Depends on:** Phase 5 (templates) + Phase 3 (aggregate inventory formulas).
 
