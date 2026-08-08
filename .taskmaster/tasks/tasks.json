@@ -165,7 +165,7 @@
         "dependencies": [
           "2"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -173,9 +173,10 @@
             "description": "Create SQLAlchemy ORM models for Household and User with proper columns, types, and relationships.",
             "dependencies": [],
             "details": "Implement Household model with id (primary key), name (string), and created_at (UTC timestamp with default). Implement User model with id (primary key), household_id (foreign key to Household), email/username (string, unique), password_hash (string), active (boolean, default True), and created_at (UTC timestamp with default). Add appropriate indexes on household_id and email/username for query performance. Use SQLAlchemy 2.x declarative syntax with explicit column types matching project conventions.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test model instantiation, verify column definitions and types, confirm foreign key relationship is properly configured, and test UTC timestamp defaults are applied.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:08:25.880Z"
           },
           {
             "id": 2,
@@ -185,9 +186,10 @@
               1
             ],
             "details": "Create separate Pydantic schemas (HouseholdSchema, UserSchema, UserCreateSchema) that mirror the SQLAlchemy models but are optimized for API use. Include only necessary fields for API responses (exclude password_hash from responses). Add validation rules for email format and password requirements. Keep schemas minimal at this stage, focusing on core fields needed for authentication and household scoping.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test schema validation with valid and invalid data, verify serialization of model instances to schema, and confirm password_hash is excluded from response schemas.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:08:25.884Z"
           },
           {
             "id": 3,
@@ -197,9 +199,10 @@
               1
             ],
             "details": "Initialize Alembic in the backend/alembic directory with env.py configured for SQLAlchemy 2.x and PostgreSQL. Set up alembic.ini with database URL from environment variables. Configure the migration environment to use the SQLAlchemy models' metadata for autogeneration. Ensure the migration environment can access the SQLAlchemy models and is ready for creating the initial migration.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify alembic.ini is properly configured, test that alembic can connect to the database, and confirm the migration environment can access model metadata.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:08:25.886Z"
           },
           {
             "id": 4,
@@ -210,9 +213,10 @@
               2
             ],
             "details": "Run Alembic autogenerate to create the initial migration script that creates the Household and User tables. Verify the migration includes all columns, foreign key constraints, indexes on household_id and email/username, and proper UTC timestamp defaults. Manually review and adjust the migration if needed to ensure it matches the model definitions exactly. The migration should be idempotent and include both upgrade and downgrade paths.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Apply the migration on a clean test database, inspect the resulting table schema using SQL queries, verify foreign key constraints are enforced, and test the downgrade path.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:08:25.887Z"
           },
           {
             "id": 5,
@@ -222,11 +226,13 @@
               4
             ],
             "details": "Apply the initial migration to a clean test database. Create integration tests that instantiate Household and User models, insert rows into the database, and verify the foreign key constraint works correctly. Test that UTC timestamps are properly set and stored. Verify that the active flag defaults to True and that email/username uniqueness is enforced. Confirm that the migration can be applied and rolled back without errors.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Integration tests that create Household and User rows, verify foreign key constraints prevent orphaned users, confirm UTC timestamp defaults are applied, test email uniqueness constraint, and validate migration rollback functionality.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:08:25.889Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-08T21:08:25.889Z"
       },
       {
         "id": "4",
@@ -611,9 +617,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-08-08T20:56:08.407Z",
+      "lastModified": "2026-08-08T21:08:25.889Z",
       "taskCount": 8,
-      "completedCount": 2,
+      "completedCount": 3,
       "tags": [
         "phase-1"
       ]

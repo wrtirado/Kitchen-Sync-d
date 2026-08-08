@@ -1,8 +1,9 @@
 """ORM models package.
 
-Import model modules here as they are added so Alembic metadata stays complete.
+Import model modules here so Alembic autogenerate sees full metadata.
 """
 
 from app.db.session import Base
+from app.models.household import Household, User
 
-__all__ = ["Base"]
+__all__ = ["Base", "Household", "User"]
