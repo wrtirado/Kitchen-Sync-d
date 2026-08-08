@@ -245,7 +245,7 @@
           "2",
           "3"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -256,9 +256,10 @@
               3
             ],
             "details": "Implement hash_password(raw_password) and verify_password(raw_password, hashed_password) functions in backend/app/core or backend/app/services. Use bcrypt with appropriate cost factor or argon2 for modern security. Include input validation and error handling for invalid passwords. Ensure functions are reusable across the authentication service.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit tests with known password/hash pairs, test hash uniqueness on repeated hashing, verify false positives are rejected, and benchmark performance.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:13:01.823Z"
           },
           {
             "id": 2,
@@ -268,9 +269,10 @@
               1
             ],
             "details": "Implement authenticate(identifier, password) method that queries the user database, verifies the password using the hashing utility, checks user active status, and returns the authenticated user object with household_id. Handle cases for non-existent users, inactive users, and invalid passwords with appropriate error messages. Centralize in backend/app/services/auth_service.py.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit tests for successful authentication, invalid credentials rejection, inactive user rejection, and non-existent user handling.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:13:01.827Z"
           },
           {
             "id": 3,
@@ -280,9 +282,10 @@
               2
             ],
             "details": "Implement issue_auth(user_id, household_id) and verify_auth(token_or_session) methods. For JWT: create signed tokens with user and household claims, set appropriate expiration. For sessions: create server-side session storage with user/household context. Include token/session refresh logic if needed. Ensure mechanism integrates with FastAPI dependencies for route protection.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit tests for token/session creation and validation, expiration handling, and invalid token/session rejection.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:13:01.833Z"
           },
           {
             "id": 4,
@@ -292,9 +295,10 @@
               3
             ],
             "details": "Implement FastAPI Depends() function or middleware that extracts and validates tokens/sessions from requests, retrieves the authenticated user, and injects user/household context into route handlers. Ensure it returns 401 for missing/invalid auth and 403 for insufficient permissions. Keep controllers thin by delegating all auth logic to this layer.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Integration tests for protected routes with valid/invalid tokens, missing auth headers, and expired sessions.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:13:01.834Z"
           },
           {
             "id": 5,
@@ -304,11 +308,13 @@
               4
             ],
             "details": "Update user registration to hash passwords before storage using the hashing utility. Update login endpoint to use the authenticate() service method and issue_auth() to return tokens/sessions. Ensure all error cases (invalid credentials, inactive users) are properly handled and return appropriate HTTP status codes. Test end-to-end from raw password input to authenticated session.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Integration tests for complete login flow, password storage verification, and logout/session invalidation.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:13:01.836Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-08T21:13:01.836Z"
       },
       {
         "id": "5",
@@ -617,9 +623,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-08-08T21:08:25.889Z",
+      "lastModified": "2026-08-08T21:13:01.836Z",
       "taskCount": 8,
-      "completedCount": 3,
+      "completedCount": 4,
       "tags": [
         "phase-1"
       ]
