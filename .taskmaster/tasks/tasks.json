@@ -10,7 +10,61 @@
         "priority": "high",
         "dependencies": [],
         "status": "pending",
-        "subtasks": []
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create monorepo directory structure and root configuration",
+            "description": "Establish the foundational directory layout for the monorepo with frontend/ and backend/ folders and their required subfolders.",
+            "dependencies": [],
+            "details": "Create root directory structure with frontend/ and backend/ directories. Within backend/, create app/, alembic/, tests/, and config/ subdirectories. Within frontend/, create src/ with subdirectories: api/, components/, features/, routes/, types/, and utils/. Add .gitignore, .editorconfig, and root package.json/pyproject.toml stubs. Ensure all paths are relative and host-agnostic.",
+            "status": "pending",
+            "testStrategy": "Verify directory tree structure matches specification using `find` or `tree` command; confirm no absolute paths exist in configuration files."
+          },
+          {
+            "id": 2,
+            "title": "Create .env.example and environment configuration documentation",
+            "description": "Document all required environment variables for local development in a root .env.example file with clear descriptions.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create root .env.example file with entries for DATABASE_URL, JWT_SECRET, SESSION_SECRET, FRONTEND_API_BASE_URL, CORS_ORIGIN, and default seed credentials (e.g., SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD). Include inline comments explaining each variable's purpose and format. Add a section in README.md explaining how to copy .env.example to .env.local for local development.",
+            "status": "pending",
+            "testStrategy": "Validate .env.example syntax; attempt to load it in a test script and confirm all expected keys are present and documented."
+          },
+          {
+            "id": 3,
+            "title": "Implement docker-compose.yml with three services and health checks",
+            "description": "Build the Docker Compose configuration defining frontend, api, and db services with proper wiring, volumes, and health checks.",
+            "dependencies": [
+              2
+            ],
+            "details": "Create docker-compose.yml at root with three services: db (PostgreSQL with named volume for persistence), api (FastAPI backend with depends_on and healthcheck), and frontend (React/Vite with depends_on api). Configure environment variable injection from .env file, expose ports (5432 for db, 8000 for api, 5173 for frontend), mount volumes only for local state (node_modules, .venv), and define healthcheck commands for api and db. Set api to wait for db health before starting.",
+            "status": "pending",
+            "testStrategy": "Run `docker compose config` to validate YAML syntax; execute `docker compose up` and verify all three containers start; confirm healthchecks pass and services are reachable on their exposed ports."
+          },
+          {
+            "id": 4,
+            "title": "Create root README with local bootstrapping instructions",
+            "description": "Write comprehensive README documentation for setting up and running the project locally using Docker Compose.",
+            "dependencies": [
+              3
+            ],
+            "details": "Create root README.md with sections: Project Overview, Prerequisites (Docker, Docker Compose), Quick Start (copy .env.example to .env.local, run docker compose up), Service URLs (frontend at localhost:5173, api at localhost:8000), Troubleshooting (common Docker issues), and Development Workflow. Include pseudo-code flow: compose -> load env -> start db -> migrate/init api -> start frontend. Ensure instructions are platform-agnostic and require no host-specific paths.",
+            "status": "pending",
+            "testStrategy": "Follow README instructions on a fresh clone; verify docker compose up succeeds and all services are accessible; confirm no manual path configuration is needed."
+          },
+          {
+            "id": 5,
+            "title": "Validate Docker Compose setup and verify service connectivity",
+            "description": "Test the complete Docker Compose foundation to ensure all services start, health checks pass, and inter-service communication works.",
+            "dependencies": [
+              4
+            ],
+            "details": "Execute `docker compose up` and monitor logs for startup sequence. Verify db container initializes and passes healthcheck, api container starts and connects to db, and frontend container starts. Test inter-service connectivity: confirm api can reach db via DATABASE_URL, frontend can resolve api service via FRONTEND_API_BASE_URL environment variable. Check exposed ports are accessible from host. Document any startup issues and create troubleshooting notes.",
+            "status": "pending",
+            "testStrategy": "Run full docker compose up; verify all three containers reach healthy state; test curl requests to api health endpoint from host; confirm frontend loads in browser and can make requests to api; validate logs show no connection errors."
+          }
+        ]
       },
       {
         "id": 2,
@@ -23,7 +77,61 @@
           1
         ],
         "status": "pending",
-        "subtasks": []
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create FastAPI project structure and Pydantic settings",
+            "description": "Set up the FastAPI backend directory structure with core configuration using Pydantic BaseSettings for environment-driven configuration.",
+            "dependencies": [],
+            "details": "Create backend/app directory with __init__.py, core/config.py containing Pydantic BaseSettings class for database URL, API settings, and timezone configuration (UTC). Load environment variables from .env file. Include settings for database connection pooling, API host/port, and logging configuration. Ensure all sensitive values are properly handled through environment variables.",
+            "status": "pending",
+            "testStrategy": "Unit test settings loading from environment variables, verify UTC timezone is set, and test missing required environment variable handling."
+          },
+          {
+            "id": 2,
+            "title": "Set up SQLAlchemy 2.x engine and session management",
+            "description": "Configure SQLAlchemy 2.x with PostgreSQL connection pooling and session factory for database operations.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create backend/app/core/database.py with SQLAlchemy engine creation using the database URL from settings, configure connection pooling with appropriate pool size and overflow settings. Implement SessionLocal sessionmaker factory with expire_on_commit=False. Create a get_db dependency function for FastAPI that yields sessions and ensures proper cleanup. Add database connectivity verification function for startup hooks.",
+            "status": "pending",
+            "testStrategy": "Test database engine creation, verify session factory produces valid sessions, test get_db dependency yields and closes sessions properly, and verify database connectivity check function."
+          },
+          {
+            "id": 3,
+            "title": "Implement application startup and shutdown hooks",
+            "description": "Add FastAPI startup and shutdown event handlers for database connectivity verification and resource cleanup.",
+            "dependencies": [
+              2
+            ],
+            "details": "Create backend/app/core/events.py with startup event that verifies database connectivity by executing a simple query. Add shutdown event that properly closes the database engine and any other resources. Register these events with the FastAPI app using @app.on_event decorators. Log startup/shutdown events for observability. Ensure graceful handling of connection failures during startup.",
+            "status": "pending",
+            "testStrategy": "Test startup event successfully verifies database connectivity, test startup event fails gracefully with connection errors, and verify shutdown event closes resources without errors."
+          },
+          {
+            "id": 4,
+            "title": "Create health check endpoint and router assembly",
+            "description": "Build a minimal health check endpoint for readiness and liveness probes, and establish the base router structure.",
+            "dependencies": [
+              3
+            ],
+            "details": "Create backend/app/api/health.py with a health router containing GET /health endpoint returning status, timestamp in UTC, and database connectivity status. Create backend/app/api/__init__.py that assembles all routers. In the main FastAPI app (backend/app/main.py), include the health router at the root path. Ensure the health endpoint is lightweight and suitable for Kubernetes probes.",
+            "status": "pending",
+            "testStrategy": "Test health endpoint returns 200 with correct JSON structure, verify timestamp is in UTC format, test health endpoint reflects database connectivity status, and verify endpoint is accessible at /health."
+          },
+          {
+            "id": 5,
+            "title": "Set up Alembic migrations and define base application structure",
+            "description": "Initialize Alembic for database migrations and establish clean separation between persistence, schemas, and services layers.",
+            "dependencies": [
+              4
+            ],
+            "details": "Run alembic init backend/alembic to create migration environment. Configure alembic.ini to use the SQLAlchemy engine from settings. Create backend/app/models/__init__.py for SQLAlchemy ORM models with Base declarative. Create backend/app/schemas/ directory for Pydantic request/response schemas. Create backend/app/services/ directory for business logic layer. Update alembic/env.py to import models and configure target_metadata. Create initial empty migration to verify setup works.",
+            "status": "pending",
+            "testStrategy": "Verify Alembic can generate migrations without errors, test that alembic upgrade/downgrade commands work, confirm models are properly imported in migration environment, and verify directory structure matches expected separation of concerns."
+          }
+        ]
       },
       {
         "id": 3,
@@ -36,7 +144,62 @@
           2
         ],
         "status": "pending",
-        "subtasks": []
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define SQLAlchemy Household and User models",
+            "description": "Create SQLAlchemy ORM models for Household and User with proper columns, types, and relationships.",
+            "dependencies": [],
+            "details": "Implement Household model with id (primary key), name (string), and created_at (UTC timestamp with default). Implement User model with id (primary key), household_id (foreign key to Household), email/username (string, unique), password_hash (string), active (boolean, default True), and created_at (UTC timestamp with default). Add appropriate indexes on household_id and email/username for query performance. Use SQLAlchemy 2.x declarative syntax with explicit column types matching project conventions.",
+            "status": "pending",
+            "testStrategy": "Unit test model instantiation, verify column definitions and types, confirm foreign key relationship is properly configured, and test UTC timestamp defaults are applied."
+          },
+          {
+            "id": 2,
+            "title": "Create Pydantic schemas for API serialization",
+            "description": "Define minimal Pydantic schemas for Household and User models to be used in API request/response payloads.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create separate Pydantic schemas (HouseholdSchema, UserSchema, UserCreateSchema) that mirror the SQLAlchemy models but are optimized for API use. Include only necessary fields for API responses (exclude password_hash from responses). Add validation rules for email format and password requirements. Keep schemas minimal at this stage, focusing on core fields needed for authentication and household scoping.",
+            "status": "pending",
+            "testStrategy": "Unit test schema validation with valid and invalid data, verify serialization of model instances to schema, and confirm password_hash is excluded from response schemas."
+          },
+          {
+            "id": 3,
+            "title": "Set up Alembic migration environment and configuration",
+            "description": "Configure Alembic for database migrations with proper SQLAlchemy 2.x integration and environment setup.",
+            "dependencies": [
+              1
+            ],
+            "details": "Initialize Alembic in the backend/alembic directory with env.py configured for SQLAlchemy 2.x and PostgreSQL. Set up alembic.ini with database URL from environment variables. Configure the migration environment to use the SQLAlchemy models' metadata for autogeneration. Ensure the migration environment can access the SQLAlchemy models and is ready for creating the initial migration.",
+            "status": "pending",
+            "testStrategy": "Verify alembic.ini is properly configured, test that alembic can connect to the database, and confirm the migration environment can access model metadata."
+          },
+          {
+            "id": 4,
+            "title": "Create initial Alembic migration for Household and User tables",
+            "description": "Generate and refine the initial Alembic migration that creates both Household and User tables with relationships and indexes.",
+            "dependencies": [
+              3,
+              2
+            ],
+            "details": "Run Alembic autogenerate to create the initial migration script that creates the Household and User tables. Verify the migration includes all columns, foreign key constraints, indexes on household_id and email/username, and proper UTC timestamp defaults. Manually review and adjust the migration if needed to ensure it matches the model definitions exactly. The migration should be idempotent and include both upgrade and downgrade paths.",
+            "status": "pending",
+            "testStrategy": "Apply the migration on a clean test database, inspect the resulting table schema using SQL queries, verify foreign key constraints are enforced, and test the downgrade path."
+          },
+          {
+            "id": 5,
+            "title": "Test models and migrations on clean database",
+            "description": "Validate that models and migrations work correctly by applying them to a fresh database and performing integration tests.",
+            "dependencies": [
+              4
+            ],
+            "details": "Apply the initial migration to a clean test database. Create integration tests that instantiate Household and User models, insert rows into the database, and verify the foreign key constraint works correctly. Test that UTC timestamps are properly set and stored. Verify that the active flag defaults to True and that email/username uniqueness is enforced. Confirm that the migration can be applied and rolled back without errors.",
+            "status": "pending",
+            "testStrategy": "Integration tests that create Household and User rows, verify foreign key constraints prevent orphaned users, confirm UTC timestamp defaults are applied, test email uniqueness constraint, and validate migration rollback functionality."
+          }
+        ]
       },
       {
         "id": 4,
@@ -50,7 +213,64 @@
           3
         ],
         "status": "pending",
-        "subtasks": []
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Implement secure password hashing utilities",
+            "description": "Create password hashing and verification functions using bcrypt or argon2 for secure password storage and validation.",
+            "dependencies": [
+              2,
+              3
+            ],
+            "details": "Implement hash_password(raw_password) and verify_password(raw_password, hashed_password) functions in backend/app/core or backend/app/services. Use bcrypt with appropriate cost factor or argon2 for modern security. Include input validation and error handling for invalid passwords. Ensure functions are reusable across the authentication service.",
+            "status": "pending",
+            "testStrategy": "Unit tests with known password/hash pairs, test hash uniqueness on repeated hashing, verify false positives are rejected, and benchmark performance."
+          },
+          {
+            "id": 2,
+            "title": "Build authentication service with credential validation",
+            "description": "Create the core authentication service that validates user credentials and returns authenticated user with household context.",
+            "dependencies": [
+              1
+            ],
+            "details": "Implement authenticate(identifier, password) method that queries the user database, verifies the password using the hashing utility, checks user active status, and returns the authenticated user object with household_id. Handle cases for non-existent users, inactive users, and invalid passwords with appropriate error messages. Centralize in backend/app/services/auth_service.py.",
+            "status": "pending",
+            "testStrategy": "Unit tests for successful authentication, invalid credentials rejection, inactive user rejection, and non-existent user handling."
+          },
+          {
+            "id": 3,
+            "title": "Implement session or token-based authentication mechanism",
+            "description": "Choose and implement either JWT token-based or session-based authentication suitable for the MVP.",
+            "dependencies": [
+              2
+            ],
+            "details": "Implement issue_auth(user_id, household_id) and verify_auth(token_or_session) methods. For JWT: create signed tokens with user and household claims, set appropriate expiration. For sessions: create server-side session storage with user/household context. Include token/session refresh logic if needed. Ensure mechanism integrates with FastAPI dependencies for route protection.",
+            "status": "pending",
+            "testStrategy": "Unit tests for token/session creation and validation, expiration handling, and invalid token/session rejection."
+          },
+          {
+            "id": 4,
+            "title": "Create authentication middleware and route dependencies",
+            "description": "Build FastAPI middleware or dependency injection to validate authentication and attach user/household context to protected routes.",
+            "dependencies": [
+              3
+            ],
+            "details": "Implement FastAPI Depends() function or middleware that extracts and validates tokens/sessions from requests, retrieves the authenticated user, and injects user/household context into route handlers. Ensure it returns 401 for missing/invalid auth and 403 for insufficient permissions. Keep controllers thin by delegating all auth logic to this layer.",
+            "status": "pending",
+            "testStrategy": "Integration tests for protected routes with valid/invalid tokens, missing auth headers, and expired sessions."
+          },
+          {
+            "id": 5,
+            "title": "Integrate password hashing into user registration and login flows",
+            "description": "Wire password hashing and authentication service into the user creation and login endpoints.",
+            "dependencies": [
+              4
+            ],
+            "details": "Update user registration to hash passwords before storage using the hashing utility. Update login endpoint to use the authenticate() service method and issue_auth() to return tokens/sessions. Ensure all error cases (invalid credentials, inactive users) are properly handled and return appropriate HTTP status codes. Test end-to-end from raw password input to authenticated session.",
+            "status": "pending",
+            "testStrategy": "Integration tests for complete login flow, password storage verification, and logout/session invalidation."
+          }
+        ]
       },
       {
         "id": 5,
@@ -63,7 +283,64 @@
           4
         ],
         "status": "pending",
-        "subtasks": []
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define authentication request/response schemas",
+            "description": "Create Pydantic models for login, logout, and me endpoints with proper validation and error handling.",
+            "dependencies": [],
+            "details": "Define LoginRequest (email/username, password), LoginResponse (user, household_id, auth_token/session), MeResponse (user, household_id), and error schemas (UnauthorizedError, InvalidCredentialsError). Ensure all schemas include proper field validation, documentation, and type hints. Include household_id in all authenticated responses for scoping.",
+            "status": "pending",
+            "testStrategy": "Unit test schema validation with valid and invalid inputs, verify error serialization, and confirm all required fields are present."
+          },
+          {
+            "id": 2,
+            "title": "Implement authentication dependency for FastAPI",
+            "description": "Create a FastAPI dependency that validates authentication state and extracts the current user and household context.",
+            "dependencies": [
+              1
+            ],
+            "details": "Build a get_current_user dependency that validates tokens/sessions, retrieves the authenticated user from the database, and attaches household_id to the request context. Handle token/session expiration, invalid credentials, and missing auth headers. Return 401 Unauthorized for invalid/missing auth and 403 Forbidden for insufficient permissions. Ensure the dependency can be reused across protected routes.",
+            "status": "pending",
+            "testStrategy": "Unit test dependency with valid/invalid tokens, expired sessions, missing headers, and verify correct user/household context extraction."
+          },
+          {
+            "id": 3,
+            "title": "Create POST /auth/login endpoint",
+            "description": "Implement the login route that authenticates credentials and establishes an authenticated session or token.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Build the POST /auth/login handler that accepts LoginRequest, calls the auth service to validate credentials, generates a session/token, and returns LoginResponse with user and household context. Handle invalid credentials with clear error messages. Set secure cookies or return tokens based on the chosen auth mechanism. Log authentication attempts for security auditing.",
+            "status": "pending",
+            "testStrategy": "Integration test successful login with valid credentials, verify failed login with invalid credentials returns 401, confirm response includes user and household_id, and validate auth state is properly set."
+          },
+          {
+            "id": 4,
+            "title": "Create GET /auth/me endpoint",
+            "description": "Implement the current-user endpoint that returns the authenticated user's profile and household context.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Build the GET /auth/me handler that uses the get_current_user dependency to retrieve the authenticated user, and returns MeResponse with user details and household_id. This endpoint is used for session hydration on app load and verifying current auth state. Return 401 Unauthorized if no valid auth is present. Ensure the response includes all necessary user and household information.",
+            "status": "pending",
+            "testStrategy": "Integration test authenticated request returns correct user and household, verify unauthenticated request returns 401, and confirm response structure matches MeResponse schema."
+          },
+          {
+            "id": 5,
+            "title": "Create POST /auth/logout endpoint and session cleanup",
+            "description": "Implement the logout route that invalidates the session/token and clears authentication state.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Build the POST /auth/logout handler that uses the get_current_user dependency, invalidates the session/token (revoke token, clear server-side session, or delete cookie), and returns a success response. Ensure logout is idempotent and can be called multiple times safely. Clear any auth cookies and ensure subsequent requests without valid auth return 401. Log logout events for security auditing.",
+            "status": "pending",
+            "testStrategy": "Integration test successful logout clears auth state, verify subsequent requests without auth return 401, confirm logout is idempotent, and validate cookies are cleared."
+          }
+        ]
       },
       {
         "id": 6,
@@ -76,7 +353,62 @@
           1
         ],
         "status": "pending",
-        "subtasks": []
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Set up Vite, React, and TypeScript project structure",
+            "description": "Initialize the React frontend project with Vite and TypeScript, creating the base directory structure under frontend/src with subdirectories for api, components, features/auth, routes, types, and utils.",
+            "dependencies": [],
+            "details": "Use Vite's React template with TypeScript support. Create the frontend/src directory structure with folders: api/, components/, features/auth/, routes/, types/, and utils/. Configure tsconfig.json for strict type checking and path aliases. Set up package.json with necessary dependencies including React Router, TanStack Query, and a lightweight CSS solution. Verify the dev server starts without errors.",
+            "status": "pending",
+            "testStrategy": "Run `npm run dev` to verify the dev server starts, check that TypeScript compilation has no errors, and confirm the basic React app renders in the browser."
+          },
+          {
+            "id": 2,
+            "title": "Configure React Router with route definitions",
+            "description": "Set up React Router v6 with route definitions for login, authenticated shell layout, and placeholder routes for future features.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create a routes configuration file that defines the route structure: public login route, protected authenticated shell route with nested outlet, and placeholder routes for future features. Implement a ProtectedRoute component that checks authentication state and redirects unauthenticated users to login. Set up the router provider at the app root level. Define route paths as constants for reusability. Create placeholder page components for each route.",
+            "status": "pending",
+            "testStrategy": "Verify routes render correctly by navigating to each route in the browser, confirm protected routes redirect to login when unauthenticated, and check that route parameters are properly typed."
+          },
+          {
+            "id": 3,
+            "title": "Build typed API client layer with environment configuration",
+            "description": "Create a typed API client utility that reads the backend base URL from environment variables and provides consistent JSON request/response handling with auth state and error mapping.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create an api/client.ts file that exports an apiClient function accepting a baseUrl parameter. Implement request/response interceptors for JSON serialization, authentication header injection, and error mapping. Read the backend base URL from environment variables (e.g., VITE_API_BASE_URL). Define TypeScript types for API responses and errors. Implement error handling that maps HTTP status codes to user-friendly error messages. Add support for auth token injection in request headers.",
+            "status": "pending",
+            "testStrategy": "Unit test the API client with mock fetch calls, verify environment variable loading, test error mapping for various HTTP status codes, and confirm auth headers are injected correctly."
+          },
+          {
+            "id": 4,
+            "title": "Integrate TanStack Query and set up query client",
+            "description": "Configure TanStack Query (React Query) with a QueryClient instance and wrap the app with QueryClientProvider for server state management.",
+            "dependencies": [
+              1,
+              2
+            ],
+            "details": "Create a query client configuration with sensible defaults for stale time, cache time, and retry logic. Set up the QueryClientProvider at the root of the app. Create custom hooks for common queries (e.g., useAuthMe, useLogin) that wrap TanStack Query's useQuery and useMutation. Configure error handling and loading states at the query level. Add TypeScript types for all query keys and mutation payloads.",
+            "status": "pending",
+            "testStrategy": "Verify QueryClientProvider wraps the app correctly, test custom hooks with mock API responses, confirm queries are cached and refetched appropriately, and check error states are handled."
+          },
+          {
+            "id": 5,
+            "title": "Create app-wide layout scaffolding and responsive styling",
+            "description": "Build the main app layout component with responsive CSS and placeholder sections for header, navigation, and content area suitable for a minimal shell.",
+            "dependencies": [
+              2
+            ],
+            "details": "Create a Layout component that serves as the authenticated shell with header, sidebar/navigation, and main content outlet. Implement a lightweight responsive CSS approach (CSS modules or utility-first approach) that works on mobile and desktop. Add basic styling for the login page layout. Create a global styles file with CSS variables for colors, spacing, and typography. Ensure the layout is accessible and follows semantic HTML. Add placeholder components for header and navigation.",
+            "status": "pending",
+            "testStrategy": "Render the layout component and verify it displays correctly on different screen sizes, check that CSS loads without errors, confirm responsive breakpoints work, and validate semantic HTML structure."
+          }
+        ]
       },
       {
         "id": 7,
@@ -90,7 +422,66 @@
           6
         ],
         "status": "pending",
-        "subtasks": []
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create login page component with form fields and validation",
+            "description": "Build a React login page component with email/username and password input fields, client-side validation, and error display.",
+            "dependencies": [
+              6
+            ],
+            "details": "Create a LoginPage component in features/auth with email and password fields. Implement client-side validation using a form library (e.g., React Hook Form) to validate required fields and email format. Display validation errors inline. Ensure the component is typed with TypeScript and follows the project's component patterns. Style using the minimal CSS approach from the bootstrap task.",
+            "status": "pending",
+            "testStrategy": "Unit tests for form validation logic, rendering of input fields, and error message display. Verify validation triggers on blur/submit and prevents submission with invalid data."
+          },
+          {
+            "id": 2,
+            "title": "Implement TanStack Query mutation for POST /auth/login",
+            "description": "Create a TanStack Query mutation hook that calls the backend POST /auth/login endpoint with email and password credentials.",
+            "dependencies": [
+              1,
+              6
+            ],
+            "details": "Create a useLoginMutation hook in features/auth that uses useMutation from TanStack Query. Configure it to POST to /auth/login with email and password payload. Handle loading, error, and success states. Return the mutation object for use in the login form component. Ensure the API client layer properly serializes the request and handles response types.",
+            "status": "pending",
+            "testStrategy": "Mock TanStack Query and test mutation hook with successful and failed login scenarios. Verify correct endpoint is called, payload is formatted correctly, and success/error callbacks are triggered appropriately."
+          },
+          {
+            "id": 3,
+            "title": "Persist and manage auth state securely in the frontend",
+            "description": "Implement secure client-side auth state storage and a context/store for managing authentication state across the application.",
+            "dependencies": [
+              2
+            ],
+            "details": "Create an auth context or store (using React Context or Zustand) to hold auth tokens and user info. On successful login, store the auth token securely (httpOnly cookie preferred, or localStorage with caution). Implement a function to clear auth state on logout. Ensure the auth state is accessible throughout the app and properly typed. Coordinate with the backend auth mechanism (session, JWT, etc.) selected in Task 5.",
+            "status": "pending",
+            "testStrategy": "Test auth state persistence across component remounts, verify tokens are stored securely, and confirm state is cleared on logout. Test that auth state survives page refresh when using persistent storage."
+          },
+          {
+            "id": 4,
+            "title": "Implement GET /auth/me query and user hydration on app load",
+            "description": "Create a TanStack Query hook to fetch the current user from GET /auth/me and hydrate user state when the app initializes.",
+            "dependencies": [
+              3,
+              6
+            ],
+            "details": "Create a useMeQuery hook that calls GET /auth/me to fetch the authenticated user's profile and household context. Implement app-level initialization logic (in the root layout or App component) that runs useMeQuery on mount. Handle loading and error states during hydration. If the request returns 401, redirect to the login page. Store the fetched user data in the auth context for use throughout the app.",
+            "status": "pending",
+            "testStrategy": "E2E test that verifies user data is fetched on app load, user is redirected to login on 401 response, and user data persists across navigation. Test refresh behavior to ensure hydration works correctly."
+          },
+          {
+            "id": 5,
+            "title": "Implement logout action and sign-out flow",
+            "description": "Create a logout action that calls POST /auth/logout, clears client auth state, and redirects to the login screen.",
+            "dependencies": [
+              3,
+              4
+            ],
+            "details": "Create a useLogout hook or logout function that calls POST /auth/logout on the backend. On success, clear the auth state (tokens and user data) from the context/store. Clear any persistent storage (cookies, localStorage). Use React Router to programmatically navigate to the login page. Add a sign-out button to the authenticated shell that triggers this logout flow. Handle errors gracefully and ensure the user is logged out even if the backend call fails.",
+            "status": "pending",
+            "testStrategy": "E2E test successful logout flow including API call, state clearing, and redirect to login. Test that protected routes are inaccessible after logout. Verify sign-out button is present and functional in the authenticated shell."
+          }
+        ]
       },
       {
         "id": 8,
@@ -105,7 +496,65 @@
           7
         ],
         "status": "pending",
-        "subtasks": []
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Implement protected routing and auth guard middleware",
+            "description": "Create route guards that prevent unauthenticated access to the application shell and redirect to login.",
+            "dependencies": [
+              5,
+              6,
+              7
+            ],
+            "details": "Implement a route guard/middleware that checks if the user is authenticated before allowing access to the shell routes. If unauthenticated, redirect to the login page. This should work with the session/token mechanism established in Task 7. Ensure the guard is applied to all shell routes and that the login route itself is excluded from protection.",
+            "status": "pending",
+            "testStrategy": "Test that unauthenticated users are redirected to login when accessing shell routes, and authenticated users can access the shell without redirection."
+          },
+          {
+            "id": 2,
+            "title": "Create responsive shell layout component",
+            "description": "Build the main authenticated application shell with responsive layout structure and navigation outlet.",
+            "dependencies": [
+              1
+            ],
+            "details": "Create a shell/layout component that serves as the main container for authenticated users. Include a responsive header/navbar area, a sidebar or mobile-friendly navigation menu, and a main content outlet for route rendering. Ensure the layout is responsive using CSS Grid or Flexbox, with mobile-first design principles. Include a clear visual hierarchy and space for displaying user/household context information.",
+            "status": "pending",
+            "testStrategy": "Verify the shell layout renders correctly on desktop and mobile viewports, navigation outlet displays routed content, and layout structure is semantically correct."
+          },
+          {
+            "id": 3,
+            "title": "Build responsive navigation menu with placeholder routes",
+            "description": "Create navigation menu entries for all feature areas with links to placeholder routes.",
+            "dependencies": [
+              2
+            ],
+            "details": "Implement a navigation component with menu items for: Dashboard, Inventory, Recipes, Meal Plan, Shopping, and Grocery Trips. Each item should link to a corresponding placeholder route. Make the navigation responsive with a hamburger menu for mobile devices. Include active route highlighting. Ensure navigation is accessible with proper ARIA labels and keyboard navigation support.",
+            "status": "pending",
+            "testStrategy": "Test that all navigation items render, links navigate to correct placeholder routes, active state highlights current route, and mobile hamburger menu functions correctly."
+          },
+          {
+            "id": 4,
+            "title": "Create placeholder route components for feature areas",
+            "description": "Build empty/minimal placeholder components for each feature area route.",
+            "dependencies": [
+              3
+            ],
+            "details": "Create placeholder components for Dashboard, Inventory, Recipes, Meal Plan, Shopping, and Grocery Trips routes. Each component should display a simple heading with the feature name and a message indicating the feature is coming soon. Do not implement any actual feature functionality. Register these routes in the application router and ensure they are only accessible through the authenticated shell.",
+            "status": "pending",
+            "testStrategy": "Verify each placeholder route is accessible via navigation, displays correct heading, and is protected by the auth guard."
+          },
+          {
+            "id": 5,
+            "title": "Implement user/household context display and sign-out affordance",
+            "description": "Display current user and household information in the shell and add a sign-out button.",
+            "dependencies": [
+              4
+            ],
+            "details": "Add a user profile section in the shell header or sidebar that displays the current user's name/email and household context (if available) from the authenticated session state. Implement a sign-out button that calls the logout endpoint from Task 7, clears the session state, and redirects to the login page. Ensure the sign-out action is clearly visible and accessible. Include confirmation or loading states during sign-out.",
+            "status": "pending",
+            "testStrategy": "Test that user/household context displays correctly after login, sign-out button is visible and functional, and clicking sign-out redirects to login with session cleared."
+          }
+        ]
       }
     ],
     "metadata": {
