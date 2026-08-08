@@ -326,7 +326,7 @@
         "dependencies": [
           "4"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -334,9 +334,10 @@
             "description": "Create Pydantic models for login, logout, and me endpoints with proper validation and error handling.",
             "dependencies": [],
             "details": "Define LoginRequest (email/username, password), LoginResponse (user, household_id, auth_token/session), MeResponse (user, household_id), and error schemas (UnauthorizedError, InvalidCredentialsError). Ensure all schemas include proper field validation, documentation, and type hints. Include household_id in all authenticated responses for scoping.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test schema validation with valid and invalid inputs, verify error serialization, and confirm all required fields are present.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:15:43.647Z"
           },
           {
             "id": 2,
@@ -346,9 +347,10 @@
               1
             ],
             "details": "Build a get_current_user dependency that validates tokens/sessions, retrieves the authenticated user from the database, and attaches household_id to the request context. Handle token/session expiration, invalid credentials, and missing auth headers. Return 401 Unauthorized for invalid/missing auth and 403 Forbidden for insufficient permissions. Ensure the dependency can be reused across protected routes.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test dependency with valid/invalid tokens, expired sessions, missing headers, and verify correct user/household context extraction.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:15:43.651Z"
           },
           {
             "id": 3,
@@ -359,9 +361,10 @@
               2
             ],
             "details": "Build the POST /auth/login handler that accepts LoginRequest, calls the auth service to validate credentials, generates a session/token, and returns LoginResponse with user and household context. Handle invalid credentials with clear error messages. Set secure cookies or return tokens based on the chosen auth mechanism. Log authentication attempts for security auditing.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Integration test successful login with valid credentials, verify failed login with invalid credentials returns 401, confirm response includes user and household_id, and validate auth state is properly set.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:15:43.653Z"
           },
           {
             "id": 4,
@@ -372,9 +375,10 @@
               2
             ],
             "details": "Build the GET /auth/me handler that uses the get_current_user dependency to retrieve the authenticated user, and returns MeResponse with user details and household_id. This endpoint is used for session hydration on app load and verifying current auth state. Return 401 Unauthorized if no valid auth is present. Ensure the response includes all necessary user and household information.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Integration test authenticated request returns correct user and household, verify unauthenticated request returns 401, and confirm response structure matches MeResponse schema.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:15:43.655Z"
           },
           {
             "id": 5,
@@ -385,11 +389,13 @@
               2
             ],
             "details": "Build the POST /auth/logout handler that uses the get_current_user dependency, invalidates the session/token (revoke token, clear server-side session, or delete cookie), and returns a success response. Ensure logout is idempotent and can be called multiple times safely. Clear any auth cookies and ensure subsequent requests without valid auth return 401. Log logout events for security auditing.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Integration test successful logout clears auth state, verify subsequent requests without auth return 401, confirm logout is idempotent, and validate cookies are cleared.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:15:43.656Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-08T21:15:43.656Z"
       },
       {
         "id": "6",
@@ -623,9 +629,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-08-08T21:13:01.836Z",
+      "lastModified": "2026-08-08T21:15:43.656Z",
       "taskCount": 8,
-      "completedCount": 4,
+      "completedCount": 5,
       "tags": [
         "phase-1"
       ]
