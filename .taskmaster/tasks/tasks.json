@@ -572,7 +572,7 @@
           "6",
           "7"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -584,9 +584,10 @@
               7
             ],
             "details": "Implement a route guard/middleware that checks if the user is authenticated before allowing access to the shell routes. If unauthenticated, redirect to the login page. This should work with the session/token mechanism established in Task 7. Ensure the guard is applied to all shell routes and that the login route itself is excluded from protection.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test that unauthenticated users are redirected to login when accessing shell routes, and authenticated users can access the shell without redirection.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:21:59.113Z"
           },
           {
             "id": 2,
@@ -596,9 +597,10 @@
               1
             ],
             "details": "Create a shell/layout component that serves as the main container for authenticated users. Include a responsive header/navbar area, a sidebar or mobile-friendly navigation menu, and a main content outlet for route rendering. Ensure the layout is responsive using CSS Grid or Flexbox, with mobile-first design principles. Include a clear visual hierarchy and space for displaying user/household context information.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify the shell layout renders correctly on desktop and mobile viewports, navigation outlet displays routed content, and layout structure is semantically correct.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:21:59.117Z"
           },
           {
             "id": 3,
@@ -608,9 +610,10 @@
               2
             ],
             "details": "Implement a navigation component with menu items for: Dashboard, Inventory, Recipes, Meal Plan, Shopping, and Grocery Trips. Each item should link to a corresponding placeholder route. Make the navigation responsive with a hamburger menu for mobile devices. Include active route highlighting. Ensure navigation is accessible with proper ARIA labels and keyboard navigation support.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test that all navigation items render, links navigate to correct placeholder routes, active state highlights current route, and mobile hamburger menu functions correctly.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:21:59.119Z"
           },
           {
             "id": 4,
@@ -620,9 +623,10 @@
               3
             ],
             "details": "Create placeholder components for Dashboard, Inventory, Recipes, Meal Plan, Shopping, and Grocery Trips routes. Each component should display a simple heading with the feature name and a message indicating the feature is coming soon. Do not implement any actual feature functionality. Register these routes in the application router and ensure they are only accessible through the authenticated shell.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify each placeholder route is accessible via navigation, displays correct heading, and is protected by the auth guard.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:21:59.120Z"
           },
           {
             "id": 5,
@@ -632,18 +636,20 @@
               4
             ],
             "details": "Add a user profile section in the shell header or sidebar that displays the current user's name/email and household context (if available) from the authenticated session state. Implement a sign-out button that calls the logout endpoint from Task 7, clears the session state, and redirects to the login page. Ensure the sign-out action is clearly visible and accessible. Include confirmation or loading states during sign-out.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test that user/household context displays correctly after login, sign-out button is visible and functional, and clicking sign-out redirects to login with session cleared.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:21:59.122Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-08T21:21:59.122Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-08-08T21:19:49.903Z",
+      "lastModified": "2026-08-08T21:21:59.122Z",
       "taskCount": 8,
-      "completedCount": 7,
+      "completedCount": 8,
       "tags": [
         "phase-1"
       ]
