@@ -1,0 +1,79 @@
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AppShell } from "../components/AppShell";
+import { PlaceholderPage } from "../components/PlaceholderPage";
+import { ProtectedRoute } from "../components/ProtectedRoute";
+import { LoginPage } from "../features/auth/LoginPage";
+import { HomePage } from "./HomePage";
+import { paths } from "./paths";
+
+export function AppRouter() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path={paths.login} element={<LoginPage />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AppShell />}>
+            <Route index element={<HomePage />} />
+            <Route
+              path={paths.dashboard}
+              element={
+                <PlaceholderPage
+                  title="Dashboard"
+                  description="Household food economics and operational metrics."
+                />
+              }
+            />
+            <Route
+              path={paths.inventory}
+              element={
+                <PlaceholderPage
+                  title="Inventory"
+                  description="Aggregate stock, lots, and adjustments."
+                />
+              }
+            />
+            <Route
+              path={paths.recipes}
+              element={
+                <PlaceholderPage
+                  title="Recipes"
+                  description="Canonical recipe templates."
+                />
+              }
+            />
+            <Route
+              path={paths.mealPlan}
+              element={
+                <PlaceholderPage
+                  title="Meal plan"
+                  description="Weekly planner and recipe instances."
+                />
+              }
+            />
+            <Route
+              path={paths.shopping}
+              element={
+                <PlaceholderPage
+                  title="Shopping"
+                  description="Active shopping list driven by shortfall."
+                />
+              }
+            />
+            <Route
+              path={paths.groceryTrips}
+              element={
+                <PlaceholderPage
+                  title="Grocery trips"
+                  description="Record purchases into FIFO lots."
+                />
+              }
+            />
+          </Route>
+        </Route>
+
+        <Route path="*" element={<Navigate to={paths.home} replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}

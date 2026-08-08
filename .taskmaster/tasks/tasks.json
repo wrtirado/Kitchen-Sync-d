@@ -407,7 +407,7 @@
         "dependencies": [
           "1"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -415,9 +415,10 @@
             "description": "Initialize the React frontend project with Vite and TypeScript, creating the base directory structure under frontend/src with subdirectories for api, components, features/auth, routes, types, and utils.",
             "dependencies": [],
             "details": "Use Vite's React template with TypeScript support. Create the frontend/src directory structure with folders: api/, components/, features/auth/, routes/, types/, and utils/. Configure tsconfig.json for strict type checking and path aliases. Set up package.json with necessary dependencies including React Router, TanStack Query, and a lightweight CSS solution. Verify the dev server starts without errors.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Run `npm run dev` to verify the dev server starts, check that TypeScript compilation has no errors, and confirm the basic React app renders in the browser.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:17:17.041Z"
           },
           {
             "id": 2,
@@ -427,9 +428,10 @@
               1
             ],
             "details": "Create a routes configuration file that defines the route structure: public login route, protected authenticated shell route with nested outlet, and placeholder routes for future features. Implement a ProtectedRoute component that checks authentication state and redirects unauthenticated users to login. Set up the router provider at the app root level. Define route paths as constants for reusability. Create placeholder page components for each route.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify routes render correctly by navigating to each route in the browser, confirm protected routes redirect to login when unauthenticated, and check that route parameters are properly typed.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:17:17.045Z"
           },
           {
             "id": 3,
@@ -439,9 +441,10 @@
               1
             ],
             "details": "Create an api/client.ts file that exports an apiClient function accepting a baseUrl parameter. Implement request/response interceptors for JSON serialization, authentication header injection, and error mapping. Read the backend base URL from environment variables (e.g., VITE_API_BASE_URL). Define TypeScript types for API responses and errors. Implement error handling that maps HTTP status codes to user-friendly error messages. Add support for auth token injection in request headers.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test the API client with mock fetch calls, verify environment variable loading, test error mapping for various HTTP status codes, and confirm auth headers are injected correctly.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:17:17.047Z"
           },
           {
             "id": 4,
@@ -452,9 +455,10 @@
               2
             ],
             "details": "Create a query client configuration with sensible defaults for stale time, cache time, and retry logic. Set up the QueryClientProvider at the root of the app. Create custom hooks for common queries (e.g., useAuthMe, useLogin) that wrap TanStack Query's useQuery and useMutation. Configure error handling and loading states at the query level. Add TypeScript types for all query keys and mutation payloads.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify QueryClientProvider wraps the app correctly, test custom hooks with mock API responses, confirm queries are cached and refetched appropriately, and check error states are handled.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:17:17.049Z"
           },
           {
             "id": 5,
@@ -464,11 +468,13 @@
               2
             ],
             "details": "Create a Layout component that serves as the authenticated shell with header, sidebar/navigation, and main content outlet. Implement a lightweight responsive CSS approach (CSS modules or utility-first approach) that works on mobile and desktop. Add basic styling for the login page layout. Create a global styles file with CSS variables for colors, spacing, and typography. Ensure the layout is accessible and follows semantic HTML. Add placeholder components for header and navigation.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Render the layout component and verify it displays correctly on different screen sizes, check that CSS loads without errors, confirm responsive breakpoints work, and validate semantic HTML structure.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-08T21:17:17.051Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-08T21:17:17.051Z"
       },
       {
         "id": "7",
@@ -629,9 +635,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-08-08T21:15:43.656Z",
+      "lastModified": "2026-08-08T21:17:17.051Z",
       "taskCount": 8,
-      "completedCount": 5,
+      "completedCount": 6,
       "tags": [
         "phase-1"
       ]
