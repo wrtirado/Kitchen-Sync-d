@@ -1,0 +1,117 @@
+{
+  "phase-1": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Repository scaffolding and Docker Compose foundation",
+        "description": "Set up the monorepo layout, environment configuration, and Docker Compose baseline for frontend, API, and Postgres.",
+        "details": "Create the target repository structure for frontend/ and backend/ with the specified subfolders. Add a root .env.example documenting all required variables for local development (database URL, JWT/session secret, frontend API base URL, CORS origin, and any default seed credentials). Implement docker-compose.yml with three services named frontend, api, and db, using mounted volumes only for local state. Define service wiring so api waits for db health, frontend talks to api via env-configured URL, and Postgres persists to a named volume. Include startup commands, exposed ports, and healthcheck definitions for api and db. Establish a minimal README section for local bootstrapping and ensure no host-specific paths are required. Pseudo-code: `compose -> load env -> start db -> migrate/init api -> start frontend`.",
+        "testStrategy": "Run `docker compose config` to validate syntax, then `docker compose up` and confirm all three containers start; verify db and api healthchecks pass and frontend can resolve the api service.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 2,
+        "title": "FastAPI backend bootstrap and configuration",
+        "description": "Initialize the FastAPI backend project with configuration, database session management, and base application wiring.",
+        "details": "Create backend/app with core configuration, db session helpers, API router assembly, and application startup/shutdown hooks. Use Pydantic settings for environment-driven config and ensure timestamps are handled in UTC. Set up SQLAlchemy 2.x engine/session patterns with PostgreSQL connection management, and define a clean separation between persistence, schemas, and services. Add a minimal health endpoint for readiness/liveness. Prepare Alembic integration in backend/alembic with migration environment wired to the SQLAlchemy metadata. Pseudo-code: `settings = load_env(); engine = create_engine(DB_URL); SessionLocal = sessionmaker(); app.include_router(health_router); on startup verify db connectivity`.",
+        "testStrategy": "Run backend unit tests for settings loading and DB session creation; start the API container and hit health endpoints to verify startup and database connectivity.",
+        "priority": "high",
+        "dependencies": [
+          1
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 3,
+        "title": "Household and User models with initial migration",
+        "description": "Define Household and User persistence models plus the initial Alembic migration for a fresh database.",
+        "details": "Implement SQLAlchemy models for Household and User exactly as specified: Household with id, name, created_at; User with id, household_id, email/username, password_hash, active, created_at. Use foreign keys and indexes appropriate for household scoping and login lookup. Preserve UTC timestamps and use explicit numeric/UUID/integer choices consistently with the existing project conventions. Create Pydantic schemas separate from models for API use, but keep them minimal at this stage. Add an Alembic revision that creates both tables and relationships, and ensure model metadata is registered for autogeneration going forward. Pseudo-code: `Household <- User(household_id FK); created_at = utcnow(); active = true`.",
+        "testStrategy": "Apply migrations on a clean database and inspect table schema; add tests that create Household and User rows and confirm the foreign key constraint and UTC timestamp defaults.",
+        "priority": "high",
+        "dependencies": [
+          2
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 4,
+        "title": "Password hashing and authentication service",
+        "description": "Implement password hashing utilities and authentication service logic for login, logout, and current-user lookup.",
+        "details": "Add secure password hashing and verification utilities using a modern password hashing scheme and centralize them in backend/app/services or backend/app/core. Build auth service methods to validate credentials, issue and verify session or token-based authentication suitable for the MVP, and return the authenticated user with household context. Keep controllers thin by delegating credential checks and user retrieval to the service layer. Ensure the API can distinguish inactive users and reject invalid credentials. Pseudo-code: `hash = hash_password(raw); ok = verify_password(raw, hash); user = authenticate(identifier, password); token/session = issue_auth(user.id, household_id)`.",
+        "testStrategy": "Unit test password hashing/verification with known inputs, test authentication failure cases, and verify inactive-user rejection and successful login behavior.",
+        "priority": "high",
+        "dependencies": [
+          2,
+          3
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 5,
+        "title": "Authentication API endpoints and route protection",
+        "description": "Expose auth endpoints for login, logout, and me, with protected-route enforcement and household scoping.",
+        "details": "Create POST /auth/login, POST /auth/logout, and GET /auth/me routes in FastAPI using explicit request/response schemas. Implement authentication middleware or dependencies that validate the current user and attach user/household context to protected handlers. Ensure all household-scoped access patterns derive from the authenticated user’s household_id. For this phase, logout may invalidate a server-side session, clear a cookie, or revoke a token depending on the chosen auth mechanism, but it must be consistent with the frontend flow. Include clear API error responses for unauthorized access and invalid credentials. Pseudo-code: `login -> authenticate -> set auth state; me -> require auth -> return user; logout -> clear auth state`.",
+        "testStrategy": "Integration test login/logout/me with API client calls, verify unauthorized requests return 401/403, and confirm authenticated /auth/me returns the expected household-scoped user payload.",
+        "priority": "high",
+        "dependencies": [
+          4
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 6,
+        "title": "Frontend React app bootstrap and API client",
+        "description": "Initialize the React, TypeScript, Vite frontend with routing, API client utilities, and app-wide layout scaffolding.",
+        "details": "Create the frontend app structure under frontend/src with api, components, features/auth, routes, types, and utils. Configure Vite, React Router, and TanStack Query, and add a lightweight responsive CSS approach suitable for a minimal shell. Build a typed API client layer that reads the backend base URL from environment configuration and consistently handles JSON, auth state, and error mapping. Add route definitions for login, authenticated shell, and placeholder future feature routes without implementing domain UIs. Pseudo-code: `apiClient(baseUrl) -> request JSON; routes = [login, shell, placeholder pages]; query client wraps app`.",
+        "testStrategy": "Run frontend build and type checks, verify the app boots in the browser, and confirm the API client can target the backend URL from environment variables.",
+        "priority": "medium",
+        "dependencies": [
+          1
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 7,
+        "title": "Frontend authentication flow and session state",
+        "description": "Implement the login flow, authenticated session handling, and sign-out behavior in the frontend.",
+        "details": "Create a login page with email/username and password fields, client-side validation, and a TanStack Query mutation for POST /auth/login. Persist auth state in a minimal, secure way consistent with the selected backend auth mechanism, and hydrate the current user with GET /auth/me on app load. Add a logout action that calls POST /auth/logout, clears client auth state, and redirects to the login screen. Keep the component model simple and typed, and avoid introducing onboarding or recovery flows. Pseudo-code: `submit -> loginMutation -> onSuccess store auth -> navigate shell; on app init -> fetch me -> if 401 redirect login`.",
+        "testStrategy": "E2E-style frontend tests for successful login/logout, route guard redirection when unauthenticated, and loading of current user state on refresh.",
+        "priority": "high",
+        "dependencies": [
+          5,
+          6
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 8,
+        "title": "Authenticated application shell and navigation",
+        "description": "Build the minimal authenticated application shell with responsive navigation and placeholder routes for future feature areas.",
+        "details": "Implement the authenticated shell layout that appears only after successful auth, with simple navigation entries for inventory, recipes, meal plan, shopping, grocery trips, and dashboard. Use placeholders or empty routes only; do not build feature UIs. Make the shell responsive from day one, with mobile-friendly navigation and a clear sign-out affordance. Ensure protected routing prevents unauthenticated access to the shell and that the shell displays the current user/household context if available. Pseudo-code: `if auth -> render shell(nav + outlet); else -> redirect login; nav items -> placeholder routes`.",
+        "testStrategy": "Verify authenticated navigation renders on login, placeholder routes are reachable, sign-out returns to login, and unauthenticated access to shell routes redirects correctly.",
+        "priority": "medium",
+        "dependencies": [
+          5,
+          6,
+          7
+        ],
+        "status": "pending",
+        "subtasks": []
+      }
+    ],
+    "metadata": {
+      "created": "2026-08-08T20:26:55.461Z",
+      "updated": "2026-08-08T20:26:55.461Z",
+      "description": "Tasks for phase-1 context"
+    }
+  }
+}
