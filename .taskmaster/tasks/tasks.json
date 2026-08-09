@@ -911,7 +911,7 @@
         "testStrategy": "Unit test all supported conversions within each family, confirm round-trip tolerance where applicable, and assert that cross-family and each↔weight/volume requests are rejected with clear errors.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -919,9 +919,10 @@
             "description": "Define the supported unit families, canonical base units, and conversion factors for weight, volume, and count so the service has a single source of truth.",
             "dependencies": [],
             "details": "Create a deterministic unit catalog data structure that maps each unit to its family and base-unit ratio. Use grams as the internal base for weight and milliliters for volume, with count represented by each. Include oz and lb, optionally g and kg; tsp, tbsp, cup, fl oz, pint, quart, gallon, optionally ml and l; and each only for count. Ensure the catalog is easy to extend later without changing conversion logic.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify every supported unit resolves to the correct family and base factor, and that unsupported units are absent or explicitly rejected.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:03:33.579Z"
           },
           {
             "id": 2,
@@ -931,9 +932,10 @@
               1
             ],
             "details": "Add getFamily(fromUnit) and getFamily(toUnit) behavior that consults the catalog and rejects unknown units. Enforce that both units must belong to the same family before any math occurs. For count, require exact unit equality so each can only convert to each. Return clear, deterministic errors for unknown units and incompatible family requests.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test same-family acceptance, cross-family rejection, count exact-match enforcement, and unknown-unit error handling.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:03:33.585Z"
           },
           {
             "id": 3,
@@ -944,9 +946,10 @@
               2
             ],
             "details": "Implement convertViaBaseUnit(amount, fromUnit, toUnit) using a two-step conversion: source to canonical base, then canonical base to target. Use precise numeric handling appropriate for the project, and keep the computation deterministic by avoiding any external lookup or locale-dependent behavior. Support round-trip-safe conversions for weight and volume within reasonable floating-point tolerance.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test representative conversions in each family, including direct and round-trip cases, and compare against expected values within tolerance.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:03:33.588Z"
           },
           {
             "id": 4,
@@ -957,9 +960,10 @@
               3
             ],
             "details": "Expose a small conversion service interface that accepts amount, fromUnit, and toUnit, then performs compatibility checks and conversion through the base-unit helper. Keep the API stateless and deterministic so inventory and recipe features can reuse it safely. Standardize error types/messages for unsupported units, incompatible families, and count mismatches.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Confirm the service returns correct values for valid inputs and consistently throws or returns structured errors for invalid requests.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:03:33.590Z"
           },
           {
             "id": 5,
@@ -972,11 +976,13 @@
               4
             ],
             "details": "Cover all supported unit pairs within weight and volume, plus each-to-each for count. Add tests for cross-family rejection, count mismatch rejection, unknown units, and round-trip tolerance. Include fixture-based tests for the catalog so changes to supported units are caught early without altering the service behavior.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Run table-driven tests across all family/unit combinations, validate exact rejection messages or codes, and check round-trip error bounds for reversible conversions.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:03:33.593Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-09T04:03:33.593Z"
       },
       {
         "id": "5",
@@ -1460,9 +1466,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-08-09T04:01:42.678Z",
+      "lastModified": "2026-08-09T04:03:33.593Z",
       "taskCount": 10,
-      "completedCount": 3,
+      "completedCount": 4,
       "tags": [
         "phase-2"
       ]
