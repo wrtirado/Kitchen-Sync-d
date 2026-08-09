@@ -16,8 +16,8 @@ export function HomePage() {
       <h2>Welcome{user ? `, ${user.email.split("@")[0]}` : ""}</h2>
       <p className="lede">
         {household
-          ? `${household.name} is ready. Use the nav to open placeholder feature areas.`
-          : "Your household workspace is ready. Feature areas are linked as placeholders."}
+          ? `${household.name} is ready. Start with Food items to build the household catalog.`
+          : "Your household workspace is ready. Start with Food items to build the catalog."}
       </p>
       <p className="status">
         API ({apiBaseUrl}):{" "}

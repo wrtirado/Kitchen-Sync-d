@@ -1,6 +1,10 @@
 export const paths = {
   login: "/login",
   home: "/",
+  foodItems: "/food-items",
+  foodItemNew: "/food-items/new",
+  foodItemDetail: (id: string) => `/food-items/${id}`,
+  foodItemEdit: (id: string) => `/food-items/${id}/edit`,
   inventory: "/inventory",
   recipes: "/recipes",
   mealPlan: "/meal-plan",
@@ -13,6 +17,7 @@ export type AppPath = (typeof paths)[keyof typeof paths];
 
 export const shellNavItems = [
   { to: paths.home, label: "Home" },
+  { to: paths.foodItems, label: "Food items" },
   { to: paths.dashboard, label: "Dashboard" },
   { to: paths.inventory, label: "Inventory" },
   { to: paths.recipes, label: "Recipes" },

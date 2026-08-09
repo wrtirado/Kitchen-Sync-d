@@ -1,4 +1,4 @@
-import type { ApiErrorBody } from "../types/api";
+import type { ApiErrorBody, FieldErrorDetail } from "../types/api";
 
 export class ApiError extends Error {
   status: number;
@@ -23,13 +23,37 @@ type RequestOptions = {
   signal?: AbortSignal;
 };
 
+function isFieldErrorDetail(value: unknown): value is FieldErrorDetail {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "field" in value &&
+    "message" in value &&
+    typeof (value as FieldErrorDetail).field === "string" &&
+    typeof (value as FieldErrorDetail).message === "string"
+  );
+}
+
 function detailMessage(body: ApiErrorBody | null, fallback: string): string {
   if (!body?.detail) return fallback;
   if (typeof body.detail === "string") return body.detail;
+  if (isFieldErrorDetail(body.detail)) return body.detail.message;
   if (Array.isArray(body.detail) && body.detail[0]?.msg) {
     return body.detail[0].msg;
   }
   return fallback;
+}
+
+export function getFieldError(
+  error: unknown,
+  field: string,
+): string | null {
+  if (!(error instanceof ApiError)) return null;
+  const detail = error.body?.detail;
+  if (isFieldErrorDetail(detail) && detail.field === field) {
+    return detail.message;
+  }
+  return null;
 }
 
 export async function apiRequest<T>(

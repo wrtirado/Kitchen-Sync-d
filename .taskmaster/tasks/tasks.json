@@ -1164,7 +1164,7 @@
           "5",
           "6"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1174,9 +1174,10 @@
               5
             ],
             "details": "Set up the UI shell and routing for list, detail, create, and edit states. Ensure all views are household-scoped, use catalog terminology, and avoid any inventory dashboard concepts. Wire the primary navigation so users can move from list to detail and from detail to edit, with create as a separate entry point.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify each route renders the correct view, navigation links target the expected screens, and catalog terminology is used consistently across the page chrome.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:12:39.443Z"
           },
           {
             "id": 2,
@@ -1187,9 +1188,10 @@
               5
             ],
             "details": "Implement a responsive list that loads household food items and displays item name, category, canonical unit, and active state. Keep the layout simple and scannable, and ensure it supports basic browsing without quantity or inventory indicators. Include sensible empty-state messaging and preserve household scoping in data loading.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Render list data with mocked responses, confirm the four required fields appear for each row, and validate empty/loading/error states.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:12:39.470Z"
           },
           {
             "id": 3,
@@ -1199,9 +1201,10 @@
               2
             ],
             "details": "Add a detail screen that shows the food item’s core catalog fields and supports navigation from the list. Make sure the detail page reflects the same terminology and data model as the list and provides a clear entry point to edit the item. Keep the display focused on item metadata only, not inventory metrics.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Clicking a list row should open the matching detail view, and the detail page should display the selected item’s name, category, canonical unit, notes, and active status.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:12:39.494Z"
           },
           {
             "id": 4,
@@ -1212,9 +1215,10 @@
               5
             ],
             "details": "Build a shared form for creating and editing food items. The form should load seeded active categories immediately after sign-in, allow choosing an existing category, entering notes, toggling active/inactive, and selecting a canonical unit. Integrate the unit validation helper so invalid units show immediate inline feedback before submission.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Submit valid and invalid form states, confirm inline canonical-unit validation appears immediately, and verify seeded categories are available in the selector on initial load.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:12:39.498Z"
           },
           {
             "id": 5,
@@ -1225,11 +1229,13 @@
               4
             ],
             "details": "Implement submit handling for both create and edit flows, including success/error states and navigation to the saved item’s detail page on success. Ensure validation errors remain inline, while successful submissions persist the form data and transition users back into the item browsing flow. Keep all actions scoped to the household catalog experience.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Mock create/update API responses to verify success navigation to detail, inline display of validation errors, and persistence of edited fields after save.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:12:39.503Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-09T04:12:39.503Z"
       },
       {
         "id": "8",
@@ -1478,9 +1484,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-08-09T04:10:54.387Z",
+      "lastModified": "2026-08-09T04:12:39.503Z",
       "taskCount": 10,
-      "completedCount": 6,
+      "completedCount": 7,
       "tags": [
         "phase-2"
       ]

@@ -3,6 +3,9 @@ import { AppShell } from "../components/AppShell";
 import { PlaceholderPage } from "../components/PlaceholderPage";
 import { ProtectedRoute } from "../components/ProtectedRoute";
 import { LoginPage } from "../features/auth/LoginPage";
+import { FoodItemDetailPage } from "../features/food-items/FoodItemDetailPage";
+import { FoodItemFormPage } from "../features/food-items/FoodItemFormPage";
+import { FoodItemListPage } from "../features/food-items/FoodItemListPage";
 import { HomePage } from "./HomePage";
 import { paths } from "./paths";
 
@@ -15,6 +18,19 @@ export function AppRouter() {
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>
             <Route index element={<HomePage />} />
+            <Route path={paths.foodItems} element={<FoodItemListPage />} />
+            <Route
+              path={paths.foodItemNew}
+              element={<FoodItemFormPage mode="create" />}
+            />
+            <Route
+              path="/food-items/:foodItemId"
+              element={<FoodItemDetailPage />}
+            />
+            <Route
+              path="/food-items/:foodItemId/edit"
+              element={<FoodItemFormPage mode="edit" />}
+            />
             <Route
               path={paths.dashboard}
               element={

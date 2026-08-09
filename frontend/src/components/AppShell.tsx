@@ -35,7 +35,7 @@ export function AppShell() {
       <header className="app-header">
         <div className="brand-row">
           <div className="brand">
-            <span className="brand-mark">HFI</span>
+            <span className="brand-mark">KS</span>
             <div>
               <p className="brand-kicker">Kitchen Sync'd</p>
               <h1>{household?.name ?? "Household kitchen"}</h1>

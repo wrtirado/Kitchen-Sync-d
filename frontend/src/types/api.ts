@@ -36,6 +36,64 @@ export type HealthResponse = {
   timestamp: string;
 };
 
+export type FieldErrorDetail = {
+  field: string;
+  message: string;
+  code?: string;
+};
+
 export type ApiErrorBody = {
-  detail?: string | { msg: string }[];
+  detail?: string | FieldErrorDetail | { msg: string }[];
+};
+
+export type FoodCategory = {
+  id: string;
+  household_id: string;
+  name: string;
+  sort_order: number;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type FoodItem = {
+  id: string;
+  household_id: string;
+  name: string;
+  category_id: string;
+  canonical_unit: string;
+  notes: string | null;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type FoodItemCreate = {
+  name: string;
+  category_id: string;
+  canonical_unit: string;
+  notes?: string | null;
+  active?: boolean;
+};
+
+export type FoodItemUpdate = {
+  name?: string;
+  category_id?: string;
+  canonical_unit?: string;
+  notes?: string | null;
+  active?: boolean;
+};
+
+export type CanonicalUnitValidation = {
+  ok: boolean;
+  field: string;
+  reason: string | null;
+  code: string | null;
+  unit: string | null;
+  family: string | null;
+};
+
+export type UnitCatalog = {
+  units: string[];
+  by_family: Record<string, string[]>;
 };
