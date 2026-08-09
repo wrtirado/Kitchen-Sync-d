@@ -7,7 +7,10 @@ from sqlalchemy.orm import Session
 
 from app.models import FoodItem
 from app.services.categories import get_category
-from app.services.units import UnknownUnitError, normalize_unit_code
+from app.services.units import (
+    CanonicalUnitValidation,
+    validate_canonical_unit,
+)
 
 
 class FoodItemError(Exception):
@@ -25,6 +28,29 @@ class FoodItemConflictError(FoodItemError):
 class FoodItemValidationError(FoodItemError):
     """Invalid category, unit, or payload for a food item."""
 
+    def __init__(
+        self,
+        message: str,
+        *,
+        field: str | None = None,
+        code: str | None = None,
+        validation: CanonicalUnitValidation | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.field = field
+        self.code = code
+        self.validation = validation
+
+    def to_error_detail(self) -> dict[str, str] | str:
+        if self.validation is not None and not self.validation.ok:
+            return self.validation.to_error_detail()
+        if self.field:
+            return {
+                "field": self.field,
+                "message": str(self),
+                "code": self.code or "invalid",
+            }
+        return str(self)
 
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
@@ -75,15 +101,23 @@ def assert_same_household_category(
     category = get_category(db, household_id, category_id)
     if category is None:
         raise FoodItemValidationError(
-            "Category must belong to the same household"
+            "Category must belong to the same household",
+            field="category_id",
+            code="cross_household_category",
         )
 
 
 def assert_valid_canonical_unit(unit: str) -> str:
-    try:
-        return normalize_unit_code(unit)
-    except UnknownUnitError as exc:
-        raise FoodItemValidationError(str(exc)) from exc
+    validation = validate_canonical_unit(unit)
+    if not validation.ok:
+        raise FoodItemValidationError(
+            validation.reason or "Invalid canonical unit",
+            field=validation.field,
+            code=validation.code,
+            validation=validation,
+        )
+    assert validation.unit is not None
+    return validation.unit
 
 
 def create_food_item(
@@ -98,7 +132,11 @@ def create_food_item(
 ) -> FoodItem:
     cleaned_name = name.strip()
     if not cleaned_name:
-        raise FoodItemValidationError("Food item name is required")
+        raise FoodItemValidationError(
+            "Food item name is required",
+            field="name",
+            code="required",
+        )
 
     assert_same_household_category(db, household_id, category_id)
     unit_code = assert_valid_canonical_unit(canonical_unit)
@@ -143,7 +181,11 @@ def update_food_item(
     if name is not None:
         cleaned_name = name.strip()
         if not cleaned_name:
-            raise FoodItemValidationError("Food item name is required")
+            raise FoodItemValidationError(
+                "Food item name is required",
+                field="name",
+                code="required",
+            )
         item.name = cleaned_name
 
     if category_id is not None:

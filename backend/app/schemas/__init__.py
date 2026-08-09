@@ -29,8 +29,17 @@ from app.schemas.location import (
     StorageLocationTreeNode,
     StorageLocationUpdate,
 )
+from app.schemas.units import (
+    CanonicalUnitValidationResult,
+    FieldErrorDetail,
+    UnitCatalogResponse,
+    ValidateCanonicalUnitRequest,
+    ValidateUnitCompatibilityRequest,
+)
 
 __all__ = [
+    "CanonicalUnitValidationResult",
+    "FieldErrorDetail",
     "FoodCategoryCreate",
     "FoodCategoryRead",
     "FoodCategoryUpdate",
@@ -48,6 +57,9 @@ __all__ = [
     "StorageLocationTreeNode",
     "StorageLocationUpdate",
     "TokenResponse",
+    "UnitCatalogResponse",
     "UserCreate",
     "UserRead",
+    "ValidateCanonicalUnitRequest",
+    "ValidateUnitCompatibilityRequest",
 ]

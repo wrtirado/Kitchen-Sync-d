@@ -59,6 +59,8 @@ from app.services.seed_data import (
 )
 from app.services.units import (
     CANONICAL_UNIT_CODES,
+    CANONICAL_UNIT_FIELD,
+    CanonicalUnitValidation,
     ConversionResult,
     IncompatibleUnitError,
     UnitError,
@@ -70,12 +72,16 @@ from app.services.units import (
     is_supported_unit,
     list_units,
     normalize_unit_code,
+    validate_canonical_unit,
+    validate_unit_compatibility,
 )
 
 __all__ = [
     "AuthError",
     "AuthResult",
     "CANONICAL_UNIT_CODES",
+    "CANONICAL_UNIT_FIELD",
+    "CanonicalUnitValidation",
     "CategoryConflictError",
     "CategoryError",
     "CategoryNotFoundError",
@@ -130,4 +136,6 @@ __all__ = [
     "update_category",
     "update_food_item",
     "update_location",
+    "validate_canonical_unit",
+    "validate_unit_compatibility",
 ]

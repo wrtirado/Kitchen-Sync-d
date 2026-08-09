@@ -57,7 +57,7 @@ def post_food_item(
     except FoodItemValidationError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(exc),
+            detail=exc.to_error_detail(),
         ) from exc
     except FoodItemConflictError as exc:
         raise HTTPException(
@@ -121,7 +121,7 @@ def patch_food_item(
     except FoodItemValidationError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(exc),
+            detail=exc.to_error_detail(),
         ) from exc
     except FoodItemConflictError as exc:
         raise HTTPException(

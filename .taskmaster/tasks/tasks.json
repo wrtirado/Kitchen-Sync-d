@@ -1080,7 +1080,7 @@
           "4",
           "5"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1091,9 +1091,10 @@
               5
             ],
             "details": "Create a small response object such as {ok, reason, code, field} or equivalent, and document the expected field name canonical_unit. Keep the contract stable for API and UI usage, and make sure it is separate from conversion logic so it can be reused by food-item create/edit handlers.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify the helper returns the same schema for both valid and invalid inputs, including the canonical_unit field and a non-empty reason when invalid.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:10:54.345Z"
           },
           {
             "id": 2,
@@ -1103,9 +1104,10 @@
               1
             ],
             "details": "Add validation that accepts same-family units needed later, while rejecting unsupported units. Explicitly block density-based conversions and any each↔weight or each↔volume mismatch scenarios. Keep the logic limited to food-item canonical unit compatibility and avoid recipe-specific rules.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test accepted weight, volume, and count units, and confirm unsupported or cross-family units return ok=false with a clear reason.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:10:54.353Z"
           },
           {
             "id": 3,
@@ -1115,9 +1117,10 @@
               2
             ],
             "details": "Map validation failures to concise, user-facing messages suitable for inline form display. Include reasons for unsupported units, density-conversion rejection, and family mismatches, and ensure the wording is clear enough for immediate correction in create/edit screens.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Assert invalid inputs return stable, human-readable messages that can be rendered directly in the UI without extra transformation.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:10:54.355Z"
           },
           {
             "id": 4,
@@ -1128,9 +1131,10 @@
               3
             ],
             "details": "Add a helper such as unitService.validateCanonicalUnit(unit) or equivalent API-layer wrapper that returns the validation object and can be invoked before persisting a food item. Keep this entry point focused on food-item form workflows and avoid introducing broader compatibility behavior beyond the requested rejection rules.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Integration test the service entry point from a create/update handler and confirm it propagates the validation object unchanged.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:10:54.380Z"
           },
           {
             "id": 5,
@@ -1140,11 +1144,13 @@
               4
             ],
             "details": "Update the food-item create and edit flows to call the validation helper before saving. If validation fails, return a field-scoped error payload like {field:'canonical_unit', message:validation.reason}; if validation succeeds, allow the request to proceed. Keep recipe-related compatibility out of scope for this task.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Exercise create and update requests with valid and invalid canonical units and confirm the API returns inline field errors only for canonical_unit on failures.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:10:54.387Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-09T04:10:54.387Z"
       },
       {
         "id": "7",
@@ -1472,9 +1478,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-08-09T04:05:49.917Z",
+      "lastModified": "2026-08-09T04:10:54.387Z",
       "taskCount": 10,
-      "completedCount": 5,
+      "completedCount": 6,
       "tags": [
         "phase-2"
       ]

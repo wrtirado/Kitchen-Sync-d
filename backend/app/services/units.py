@@ -291,3 +291,115 @@ def convert(
         to_unit=target.code,
         family=source.family,
     )
+
+
+CANONICAL_UNIT_FIELD: Final[str] = "canonical_unit"
+
+
+@dataclass(frozen=True, slots=True)
+class CanonicalUnitValidation:
+    """Stable contract for food-item create/edit unit feedback."""
+
+    ok: bool
+    field: str = CANONICAL_UNIT_FIELD
+    reason: str | None = None
+    code: str | None = None
+    unit: str | None = None
+    family: UnitFamily | None = None
+
+    def to_error_detail(self) -> dict[str, str]:
+        return {
+            "field": self.field,
+            "message": self.reason or "Invalid canonical unit",
+            "code": self.code or "invalid_unit",
+        }
+
+
+def validate_canonical_unit(unit: str | None) -> CanonicalUnitValidation:
+    """Validate a food item's canonical inventory unit for form feedback."""
+    if unit is None or not str(unit).strip():
+        return CanonicalUnitValidation(
+            ok=False,
+            reason="Choose a canonical unit for this food item.",
+            code="required",
+        )
+
+    try:
+        definition = get_unit(unit)
+    except UnknownUnitError:
+        return CanonicalUnitValidation(
+            ok=False,
+            reason=(
+                f"{unit!r} is not a supported inventory unit. "
+                "Use a weight (oz, lb), volume (cup, fl_oz), or count (each) unit."
+            ),
+            code="unknown_unit",
+        )
+
+    return CanonicalUnitValidation(
+        ok=True,
+        unit=definition.code,
+        family=definition.family,
+    )
+
+
+def validate_unit_compatibility(
+    from_unit: str,
+    to_unit: str,
+) -> CanonicalUnitValidation:
+    """Explain whether two units can convert (no density / cross-family)."""
+    try:
+        source = get_unit(from_unit)
+    except UnknownUnitError:
+        return CanonicalUnitValidation(
+            ok=False,
+            reason=f"{from_unit!r} is not a supported inventory unit.",
+            code="unknown_unit",
+        )
+    try:
+        target = get_unit(to_unit)
+    except UnknownUnitError:
+        return CanonicalUnitValidation(
+            ok=False,
+            reason=f"{to_unit!r} is not a supported inventory unit.",
+            code="unknown_unit",
+        )
+
+    if source.family != target.family:
+        if UnitFamily.COUNT in (source.family, target.family):
+            reason = (
+                "Cannot convert between count (each) and "
+                f"{source.family if source.family != UnitFamily.COUNT else target.family}. "
+                "Density-style conversions like each↔oz are not supported."
+            )
+            code = "count_family_mismatch"
+        else:
+            reason = (
+                f"Cannot convert {source.family} ({source.code}) to "
+                f"{target.family} ({target.code}). "
+                "Only same-family conversions are allowed — "
+                "density conversions (e.g. cup↔oz) are not supported."
+            )
+            code = "incompatible_family"
+        return CanonicalUnitValidation(
+            ok=False,
+            reason=reason,
+            code=code,
+            unit=source.code,
+            family=source.family,
+        )
+
+    if source.family == UnitFamily.COUNT and source.code != target.code:
+        return CanonicalUnitValidation(
+            ok=False,
+            reason="Count units only convert each → each.",
+            code="count_mismatch",
+            unit=source.code,
+            family=source.family,
+        )
+
+    return CanonicalUnitValidation(
+        ok=True,
+        unit=source.code,
+        family=source.family,
+    )

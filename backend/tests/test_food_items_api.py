@@ -142,6 +142,7 @@ def test_rejects_invalid_unit_and_cross_household_category() -> None:
         },
     )
     assert bad_unit.status_code == 400
+    assert bad_unit.json()["detail"]["field"] == "canonical_unit"
 
     cross = client.post(
         "/food-items",
@@ -153,6 +154,7 @@ def test_rejects_invalid_unit_and_cross_household_category() -> None:
         },
     )
     assert cross.status_code == 400
+    assert cross.json()["detail"]["field"] == "category_id"
 
 
 def test_food_items_are_isolated_by_household() -> None:
