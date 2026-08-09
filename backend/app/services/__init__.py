@@ -17,9 +17,16 @@ from app.services.categories import (
     CategoryNotFoundError,
     create_category,
     get_category,
+    get_category_by_name,
     get_category_or_raise,
     list_categories,
     update_category,
+)
+from app.services.household_seed import (
+    HouseholdSeedResult,
+    create_household,
+    seed_household_catalog,
+    seed_starter_categories,
 )
 from app.services.locations import (
     LocationError,
@@ -33,6 +40,12 @@ from app.services.locations import (
     seed_starter_locations,
     update_location,
 )
+from app.services.seed_data import (
+    EXPECTED_STARTER_LOCATION_COUNT,
+    STARTER_CATEGORIES,
+    STARTER_CATEGORY_NAMES,
+    STARTER_LOCATION_TREE,
+)
 
 __all__ = [
     "AuthError",
@@ -40,17 +53,24 @@ __all__ = [
     "CategoryConflictError",
     "CategoryError",
     "CategoryNotFoundError",
+    "EXPECTED_STARTER_LOCATION_COUNT",
+    "HouseholdSeedResult",
     "InactiveUserError",
     "InvalidCredentialsError",
     "LocationError",
     "LocationNotFoundError",
     "LocationValidationError",
+    "STARTER_CATEGORIES",
+    "STARTER_CATEGORY_NAMES",
+    "STARTER_LOCATION_TREE",
     "authenticate_user",
     "create_category",
+    "create_household",
     "create_location",
     "create_user",
     "ensure_seed_users",
     "get_category",
+    "get_category_by_name",
     "get_category_or_raise",
     "get_location",
     "get_location_or_raise",
@@ -59,6 +79,8 @@ __all__ = [
     "list_categories",
     "list_locations",
     "login",
+    "seed_household_catalog",
+    "seed_starter_categories",
     "seed_starter_locations",
     "update_category",
     "update_location",

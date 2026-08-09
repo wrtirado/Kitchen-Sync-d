@@ -831,7 +831,7 @@
           "1",
           "2"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -839,9 +839,10 @@
             "description": "Define the canonical starter category list and starter location tree in a format the seed service can consume for each household.",
             "dependencies": [],
             "details": "Create a single source of truth for the default categories (Produce, Meat & Seafood, Dairy, Frozen, Pantry, Baking, Bread & Bakery, Snacks, Beverages, Condiments, Other) and the default locations (House with Pantry, Refrigerator, Kitchen Freezer, Garage, plus an optional child such as Chest Freezer or Shelves). Include ordering metadata, parent-child relationships for locations, and flags that allow later renaming, reordering, moving, or deactivation without breaking the seed definition.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit test that the starter definition contains all expected category names, the correct location hierarchy, and stable ordering/parent references.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:01:42.662Z"
           },
           {
             "id": 2,
@@ -851,9 +852,10 @@
               1
             ],
             "details": "Build a seed service that accepts a household ID and upserts the starter records using household_id plus name as the uniqueness check. For each starter category and location, perform an existence lookup before insert, then create the missing record with the proper sort order, parent link, and active state. Keep the implementation idempotent so rerunning it never duplicates rows and so partial prior runs can safely complete.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Run the seed service twice for the same household and verify the second run performs no inserts and leaves record counts unchanged.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:01:42.670Z"
           },
           {
             "id": 3,
@@ -863,9 +865,10 @@
               2
             ],
             "details": "Add the hook in the household creation flow, onboarding workflow, or equivalent post-create lifecycle event so the seed service runs automatically after a household is created. Ensure failures are handled safely, the hook is triggered exactly once per new household, and the seed process does not block unrelated household setup if the architecture requires async execution.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Create a new household through the normal onboarding path and assert the seed service is invoked and starter records are present without manual intervention.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:01:42.673Z"
           },
           {
             "id": 4,
@@ -876,9 +879,10 @@
               3
             ],
             "details": "Confirm the starter records are created as normal household-owned entities so later CRUD operations can rename, reorder, move, or deactivate them using the same APIs as user-created records. Ensure the seed data does not introduce special-case restrictions that would prevent future edits, and preserve any fields needed by category and location management features such as active flags, sort order, and parent-child location structure.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Use category and location update endpoints to rename, reorder, move, and deactivate seeded records, then confirm the changes persist and are visible in subsequent reads.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:01:42.676Z"
           },
           {
             "id": 5,
@@ -891,11 +895,13 @@
               4
             ],
             "details": "Write integration tests that cover creating a fresh household, verifying the starter categories and locations exist exactly once, rerunning the seed logic to confirm idempotency, and validating that the seeded rows can still be edited through the normal CRUD paths. Include assertions for correct household scoping, parent-child location structure, and absence of duplicate records after repeated execution.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Integration test the full flow: new household creation, seed execution, repeat execution, and CRUD edits on seeded records.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:01:42.678Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-09T04:01:42.678Z"
       },
       {
         "id": "4",
@@ -1454,9 +1460,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-08-09T04:00:00.818Z",
+      "lastModified": "2026-08-09T04:01:42.678Z",
       "taskCount": 10,
-      "completedCount": 2,
+      "completedCount": 3,
       "tags": [
         "phase-2"
       ]

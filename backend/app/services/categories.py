@@ -53,6 +53,15 @@ def get_category(
     return db.scalars(statement).first()
 
 
+def get_category_by_name(
+    db: Session,
+    household_id: uuid.UUID,
+    name: str,
+) -> FoodCategory | None:
+    statement = _base_query(household_id).where(FoodCategory.name == name.strip())
+    return db.scalars(statement).first()
+
+
 def get_category_or_raise(
     db: Session,
     household_id: uuid.UUID,
@@ -80,6 +89,7 @@ def create_category(
     name: str,
     sort_order: int | None = None,
     active: bool = True,
+    commit: bool = True,
 ) -> FoodCategory:
     cleaned_name = name.strip()
     if not cleaned_name:
@@ -96,14 +106,23 @@ def create_category(
         active=active,
     )
     db.add(category)
-    try:
-        db.commit()
-    except IntegrityError as exc:
-        db.rollback()
-        raise CategoryConflictError(
-            "A category with this name already exists in the household"
-        ) from exc
-    db.refresh(category)
+    if commit:
+        try:
+            db.commit()
+        except IntegrityError as exc:
+            db.rollback()
+            raise CategoryConflictError(
+                "A category with this name already exists in the household"
+            ) from exc
+        db.refresh(category)
+    else:
+        try:
+            db.flush()
+        except IntegrityError as exc:
+            db.rollback()
+            raise CategoryConflictError(
+                "A category with this name already exists in the household"
+            ) from exc
     return category
 
 

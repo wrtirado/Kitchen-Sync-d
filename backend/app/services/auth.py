@@ -90,6 +90,8 @@ def ensure_seed_users(
     settings: Settings | None = None,
 ) -> Household:
     """Create the default household and two seed users if missing."""
+    from app.services.household_seed import seed_household_catalog
+
     settings = settings or get_settings()
 
     existing_seed = get_user_by_email(db, settings.seed_user_1_email)
@@ -121,6 +123,8 @@ def ensure_seed_users(
                 )
             )
 
+    # Ensure starter catalog exists for the default (and any re-seeded) household.
+    seed_household_catalog(db, household.id, commit=False)
     db.commit()
     db.refresh(household)
     return household

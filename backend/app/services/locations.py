@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models import StorageLocation
 from app.schemas.location import StorageLocationTreeNode
+from app.services.seed_data import STARTER_LOCATION_TREE
 
 
 class LocationError(Exception):
@@ -18,27 +19,6 @@ class LocationNotFoundError(LocationError):
 
 class LocationValidationError(LocationError):
     """Invalid parent, cycle, or location payload."""
-
-
-STARTER_LOCATION_TREE: list[dict] = [
-    {
-        "name": "House",
-        "sort_order": 0,
-        "children": [
-            {"name": "Pantry", "sort_order": 0},
-            {"name": "Refrigerator", "sort_order": 1},
-            {"name": "Kitchen Freezer", "sort_order": 2},
-            {
-                "name": "Garage",
-                "sort_order": 3,
-                "children": [
-                    {"name": "Chest Freezer", "sort_order": 0},
-                    {"name": "Shelves", "sort_order": 1},
-                ],
-            },
-        ],
-    }
-]
 
 
 def _utcnow() -> datetime:
