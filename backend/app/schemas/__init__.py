@@ -18,6 +18,12 @@ from app.schemas.household import (
     UserCreate,
     UserRead,
 )
+from app.schemas.location import (
+    StorageLocationCreate,
+    StorageLocationRead,
+    StorageLocationTreeNode,
+    StorageLocationUpdate,
+)
 
 __all__ = [
     "FoodCategoryCreate",
@@ -29,6 +35,10 @@ __all__ = [
     "LoginResponse",
     "LogoutResponse",
     "MeResponse",
+    "StorageLocationCreate",
+    "StorageLocationRead",
+    "StorageLocationTreeNode",
+    "StorageLocationUpdate",
     "TokenResponse",
     "UserCreate",
     "UserRead",

@@ -746,7 +746,7 @@
         "dependencies": [
           "1"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -754,9 +754,10 @@
             "description": "Define the hierarchical StorageLocation entity with adjacency-list fields and household scoping.",
             "dependencies": [],
             "details": "Create the StorageLocation model/schema with id, household_id, parent_location_id, name, sort_order, and active. Add indexes/constraints that support household-scoped lookups and sibling ordering. Keep nesting optional by allowing parent_location_id to be null. Ensure the model is compatible with recursive tree reads for UI rendering.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Model-level tests for required fields, nullable parent_location_id, and household-scoped persistence.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:00:00.800Z"
           },
           {
             "id": 2,
@@ -766,9 +767,10 @@
               1
             ],
             "details": "Implement repository/query helpers for creating locations, reading a household tree, updating a location, and listing sibling/child relationships in sort_order. Include a tree-friendly read path that returns locations in hierarchical form for the frontend while preserving adjacency-list storage in the database.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Repository tests for create, fetch-by-household, recursive tree assembly, and ordered sibling retrieval.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:00:00.807Z"
           },
           {
             "id": 3,
@@ -779,9 +781,10 @@
               2
             ],
             "details": "Implement assertSameHousehold(parentId, householdId) and assertNoCycle(id, parentId) checks before create or move operations. Reject cross-household parent references, self-parenting, and ancestor loops. Ensure validation runs for both new nested locations and PATCH-based moves/nesting.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Validation tests for cross-household parent rejection, self-parent rejection, and cycle prevention across multiple ancestry depths.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:00:00.810Z"
           },
           {
             "id": 4,
@@ -793,9 +796,10 @@
               3
             ],
             "details": "Create GET /locations to return a tree-friendly household structure, POST /locations for new locations, and PATCH /locations/{id} for rename, move, reorder, nest, and deactivate actions. Map PATCH payloads to a saveLocationPatch flow that updates only requested fields and preserves sibling sort_order when needed.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "API tests for create, rename, move, reorder, nest, deactivate, and tree-shaped GET responses with correct HTTP statuses.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:00:00.815Z"
           },
           {
             "id": 5,
@@ -808,11 +812,13 @@
               4
             ],
             "details": "Add seed data that creates a small, editable default structure when a household is initialized, while keeping parent_location_id optional for top-level locations. Make sure seeded records remain fully editable through the same CRUD flow and that the UI can render both flat and nested entries consistently.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Seed verification tests for new household bootstrap data, editability of seeded nodes, and support for top-level un-nested locations.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:00:00.818Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-09T04:00:00.818Z"
       },
       {
         "id": "3",
@@ -1448,9 +1454,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-08-09T03:57:24.993Z",
+      "lastModified": "2026-08-09T04:00:00.818Z",
       "taskCount": 10,
-      "completedCount": 1,
+      "completedCount": 2,
       "tags": [
         "phase-2"
       ]

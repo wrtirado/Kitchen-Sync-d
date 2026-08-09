@@ -21,6 +21,18 @@ from app.services.categories import (
     list_categories,
     update_category,
 )
+from app.services.locations import (
+    LocationError,
+    LocationNotFoundError,
+    LocationValidationError,
+    create_location,
+    get_location,
+    get_location_or_raise,
+    get_location_tree,
+    list_locations,
+    seed_starter_locations,
+    update_location,
+)
 
 __all__ = [
     "AuthError",
@@ -30,14 +42,24 @@ __all__ = [
     "CategoryNotFoundError",
     "InactiveUserError",
     "InvalidCredentialsError",
+    "LocationError",
+    "LocationNotFoundError",
+    "LocationValidationError",
     "authenticate_user",
     "create_category",
+    "create_location",
     "create_user",
     "ensure_seed_users",
     "get_category",
     "get_category_or_raise",
+    "get_location",
+    "get_location_or_raise",
+    "get_location_tree",
     "issue_access_token",
     "list_categories",
+    "list_locations",
     "login",
+    "seed_starter_locations",
     "update_category",
+    "update_location",
 ]
