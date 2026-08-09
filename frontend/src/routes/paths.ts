@@ -17,11 +17,16 @@ export const paths = {
 
 export type AppPath = (typeof paths)[keyof typeof paths];
 
-export const shellNavItems = [
+/** Phase 2 catalog surfaces — usable immediately after sign-in. */
+export const catalogNavItems = [
   { to: paths.home, label: "Home" },
   { to: paths.foodItems, label: "Food items" },
   { to: paths.categories, label: "Categories" },
   { to: paths.locations, label: "Locations" },
+] as const;
+
+/** Later-phase placeholders — not part of catalog setup. */
+export const laterNavItems = [
   { to: paths.dashboard, label: "Dashboard" },
   { to: paths.inventory, label: "Inventory" },
   { to: paths.recipes, label: "Recipes" },
@@ -29,3 +34,6 @@ export const shellNavItems = [
   { to: paths.shopping, label: "Shopping" },
   { to: paths.groceryTrips, label: "Grocery trips" },
 ] as const;
+
+/** @deprecated Prefer catalogNavItems + laterNavItems */
+export const shellNavItems = [...catalogNavItems, ...laterNavItems] as const;

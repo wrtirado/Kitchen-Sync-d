@@ -6,12 +6,12 @@ type PlaceholderPageProps = {
 export function PlaceholderPage({ title, description }: PlaceholderPageProps) {
   return (
     <section className="page">
-      <p className="brand-kicker">Coming soon</p>
+      <p className="brand-kicker">Later phase</p>
       <h2>{title}</h2>
       <p className="lede">{description}</p>
       <p className="status">
-        Placeholder route only — no domain UI in phase 1. Navigation and auth
-        are ready for later phases to fill this in.
+        Not part of the Phase 2 catalog setup. Use Food items, Categories, and
+        Locations to configure the household vocabulary first.
       </p>
     </section>
   );

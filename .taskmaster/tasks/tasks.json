@@ -1419,7 +1419,7 @@
           "8",
           "9"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1433,9 +1433,10 @@
               9
             ],
             "details": "Implement an on-household-created hook that calls the existing seed routine exactly once for fresh households, then route the app entry point to the catalog setup/management experience instead of a blocking onboarding gate. Verify the seeded data includes the minimum starter categories and a sensible storage tree that supports immediate edits.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Create a fresh household and assert starter categories and storage locations are created automatically and are visible on first load.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:17:41.288Z"
           },
           {
             "id": 2,
@@ -1445,9 +1446,10 @@
               1
             ],
             "details": "Update the phase 2 navigation and initial route resolution so new households land in the catalog setup/management screen by default. Ensure the experience is explicitly catalog-only and does not surface inventory, purchase lots, FIFO, shopping, or recipe planning screens as part of the setup flow.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Log in as a new household and confirm the first usable screen is catalog management, with no blocking configuration wizard or non-catalog modules shown.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:17:41.298Z"
           },
           {
             "id": 3,
@@ -1458,9 +1460,10 @@
               2
             ],
             "details": "Wire the category and location management entry points together in the household setup flow, ensuring seeded categories and tree locations are editable from the start. Support the user journey of renaming, adding, and nesting locations as part of the same usable setup state, while keeping all changes household-scoped.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Edit seeded categories and locations in a fresh household and verify changes persist and remain household-scoped.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:17:41.306Z"
           },
           {
             "id": 4,
@@ -1472,9 +1475,10 @@
               3
             ],
             "details": "Connect the food item creation UI to the setup experience so users can create items right away using canonical units and household categories. Enforce validation that unit choices must be compatible with the canonical unit model, and return a clear rejection message when a conversion is invalid or unsupported.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Create food items with valid canonical units and categories, then attempt incompatible unit conversions and assert they are rejected with the expected message.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:17:41.309Z"
           },
           {
             "id": 5,
@@ -1487,18 +1491,20 @@
               4
             ],
             "details": "Write smoke tests that exercise sign-in, fresh household startup, seed verification, category and location edits, food item creation, and invalid unit rejection. Add explicit assertions that catalog usability is reached without inventory or purchase-lot workflows, and that all PRD acceptance criteria for the phase 2 catalog experience are satisfied.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Run end-to-end tests on a fresh household covering seed presence, category/location edits, food item creation, unit rejection messaging, and confirmation that no inventory workflow is required to reach usability.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:17:41.312Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-09T04:17:41.312Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-08-09T04:15:32.093Z",
+      "lastModified": "2026-08-09T04:17:41.312Z",
       "taskCount": 10,
-      "completedCount": 9,
+      "completedCount": 10,
       "tags": [
         "phase-2"
       ]
