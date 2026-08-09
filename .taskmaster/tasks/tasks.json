@@ -996,7 +996,7 @@
           "2",
           "4"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1004,9 +1004,10 @@
             "description": "Define the FoodItem persistence model with all required fields and household scoping, including timestamps and active flag semantics.",
             "dependencies": [],
             "details": "Add the FoodItem entity/table/schema with id, household_id, name, category_id, canonical_unit, notes, active, created_at, and updated_at. Ensure household_id is mandatory and indexed for list queries. Treat active as a soft-retirement flag rather than deleting records.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Schema migration test to verify required columns, non-null constraints for mandatory fields, and default values for timestamps/active.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:05:49.887Z"
           },
           {
             "id": 2,
@@ -1016,9 +1017,10 @@
               1
             ],
             "details": "Build persistence and application-layer methods for POST /food-items, GET /food-items, GET /food-items/{id}, and PATCH /food-items/{id}. Enforce household scoping in all reads and writes so a caller can only access items from its own household.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Integration tests for create/read/list/update flows restricted to the same household, including 404 or forbidden responses for cross-household access.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:05:49.904Z"
           },
           {
             "id": 3,
@@ -1029,9 +1031,10 @@
               2
             ],
             "details": "Add validation logic equivalent to assertSameHousehold(categoryId, householdId) and apply it on create and patch flows. Reject cross-household category assignments with clear validation errors, and preserve category_id as optional only if product rules allow it; otherwise require it consistently.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit and API tests that submit valid same-household category IDs and invalid cross-household IDs, asserting acceptance and rejection respectively.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:05:49.910Z"
           },
           {
             "id": 4,
@@ -1042,9 +1045,10 @@
               2
             ],
             "details": "Integrate with the unit service to ensure canonical_unit is one valid inventory unit before saving. Reject unsupported, cross-family, or malformed units, and keep the canonical-unit rule aligned with downstream recipe and lot references.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Unit tests mocking the unit service to confirm accepted units persist and invalid units return validation errors.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:05:49.914Z"
           },
           {
             "id": 5,
@@ -1057,11 +1061,13 @@
               4
             ],
             "details": "Allow notes to be nullable or empty, expose active in list/detail responses, and support PATCH updates to notes and active state without deleting the record. Ensure inactive items remain retrievable for management views but can be filtered out from default selectors if needed by the UI.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "End-to-end tests covering inactive toggling, notes updates, soft-retirement behavior, household-scoped listing, and rejection of invalid input combinations.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:05:49.917Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-09T04:05:49.917Z"
       },
       {
         "id": "6",
@@ -1466,9 +1472,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-08-09T04:03:33.593Z",
+      "lastModified": "2026-08-09T04:05:49.917Z",
       "taskCount": 10,
-      "completedCount": 4,
+      "completedCount": 5,
       "tags": [
         "phase-2"
       ]

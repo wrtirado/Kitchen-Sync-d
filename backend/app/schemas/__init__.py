@@ -12,6 +12,11 @@ from app.schemas.category import (
     FoodCategoryRead,
     FoodCategoryUpdate,
 )
+from app.schemas.food_item import (
+    FoodItemCreate,
+    FoodItemRead,
+    FoodItemUpdate,
+)
 from app.schemas.household import (
     HouseholdCreate,
     HouseholdRead,
@@ -29,6 +34,9 @@ __all__ = [
     "FoodCategoryCreate",
     "FoodCategoryRead",
     "FoodCategoryUpdate",
+    "FoodItemCreate",
+    "FoodItemRead",
+    "FoodItemUpdate",
     "HouseholdCreate",
     "HouseholdRead",
     "LoginRequest",
