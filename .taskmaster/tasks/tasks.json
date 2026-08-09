@@ -1329,7 +1329,7 @@
           "2",
           "3"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1339,9 +1339,10 @@
               2
             ],
             "details": "Create the page shell, toolbar, and tree container; choose a tree-friendly component pattern with clear indentation, expand/collapse controls, and a mobile-friendly fallback. Include empty, loading, and error states, and ensure the screen is clearly household-scoped with active/inactive visual treatment.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify the layout adapts to common breakpoints, tree nodes render with correct hierarchy cues, and loading/empty/error states display correctly.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:15:32.064Z"
           },
           {
             "id": 2,
@@ -1352,9 +1353,10 @@
               2
             ],
             "details": "Implement the data-loading flow using the tree endpoint, normalize the response for UI use, and render recursive nodes with stable keys and sort order. Support refresh after mutations so the tree stays in sync with backend state.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Mock the hierarchical API and confirm the rendered tree matches returned parent-child relationships and sibling ordering after initial load and refresh.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:15:32.081Z"
           },
           {
             "id": 3,
@@ -1365,9 +1367,10 @@
               3
             ],
             "details": "Wire node-level and contextual actions to create and edit forms, drag-and-drop or move controls for reparenting, sibling reorder controls tied to sort_order, and deactivate/restore-style status handling if supported. Keep parent-child edits intuitive and update the tree optimistically where safe.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Exercise each mutation flow in the UI and confirm the corresponding API calls are issued with correct payloads and the tree updates after success.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:15:32.085Z"
           },
           {
             "id": 4,
@@ -1378,9 +1381,10 @@
               3
             ],
             "details": "Block self-parenting, dropping a node into its own descendant, and other obviously invalid targets before submission. For server-side rejections, show actionable error messages near the move control and preserve the user’s current tree state so they can recover easily.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Attempt invalid move targets in unit/integration tests and verify the UI blocks what it can, then displays backend validation errors without corrupting tree state.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:15:32.090Z"
           },
           {
             "id": 5,
@@ -1393,11 +1397,13 @@
               4
             ],
             "details": "Start from the seeded structure as the default visible tree, ensure keyboard navigation and accessible labels for tree actions, and confirm the UI handles long names, deep nesting, inactive nodes, and concurrent updates gracefully. Include a final pass on state synchronization after create/move/reorder/deactivate operations.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Run end-to-end checks with seeded data to confirm the initial structure is visible, actions remain accessible, and edge cases do not break rendering or interactions.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:15:32.093Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-09T04:15:32.093Z"
       },
       {
         "id": "10",
@@ -1490,9 +1496,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-08-09T04:14:02.152Z",
+      "lastModified": "2026-08-09T04:15:32.093Z",
       "taskCount": 10,
-      "completedCount": 8,
+      "completedCount": 9,
       "tags": [
         "phase-2"
       ]

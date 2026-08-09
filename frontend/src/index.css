@@ -492,6 +492,72 @@ code {
   align-items: center;
 }
 
+.tree-list,
+.tree-children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.tree-children {
+  margin-top: 0.55rem;
+  padding-left: 0.35rem;
+  border-left: 1px dashed var(--line);
+}
+
+.tree-row-main {
+  display: flex;
+  gap: 0.45rem;
+  align-items: flex-start;
+}
+
+.tree-toggle {
+  min-width: 2.2rem;
+  padding: 0.25rem 0.45rem;
+}
+
+.tree-toggle-spacer {
+  display: inline-block;
+  width: 2.2rem;
+}
+
+.tree-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.55rem 0 0.25rem 2.5rem;
+}
+
+.tree-inline-form input {
+  font: inherit;
+  flex: 1;
+  min-width: 10rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.inline-select-label {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.inline-select-label select {
+  font: inherit;
+  padding: 0.4rem 0.55rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  max-width: 14rem;
+}
+
+.tree-node-muted {
+  opacity: 0.78;
+}
+
 @media (max-width: 800px) {
   .app-body {
     grid-template-columns: 1fr;

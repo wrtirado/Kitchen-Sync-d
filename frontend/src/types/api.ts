@@ -109,3 +109,32 @@ export type UnitCatalog = {
   units: string[];
   by_family: Record<string, string[]>;
 };
+
+export type StorageLocation = {
+  id: string;
+  household_id: string;
+  parent_location_id: string | null;
+  name: string;
+  sort_order: number;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type StorageLocationTreeNode = StorageLocation & {
+  children: StorageLocationTreeNode[];
+};
+
+export type StorageLocationCreate = {
+  name: string;
+  parent_location_id?: string | null;
+  sort_order?: number | null;
+  active?: boolean;
+};
+
+export type StorageLocationUpdate = {
+  name?: string;
+  parent_location_id?: string | null;
+  sort_order?: number;
+  active?: boolean;
+};
