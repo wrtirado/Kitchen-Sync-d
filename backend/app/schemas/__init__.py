@@ -7,6 +7,11 @@ from app.schemas.auth import (
     MeResponse,
     TokenResponse,
 )
+from app.schemas.category import (
+    FoodCategoryCreate,
+    FoodCategoryRead,
+    FoodCategoryUpdate,
+)
 from app.schemas.household import (
     HouseholdCreate,
     HouseholdRead,
@@ -15,6 +20,9 @@ from app.schemas.household import (
 )
 
 __all__ = [
+    "FoodCategoryCreate",
+    "FoodCategoryRead",
+    "FoodCategoryUpdate",
     "HouseholdCreate",
     "HouseholdRead",
     "LoginRequest",
