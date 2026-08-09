@@ -654,5 +654,152 @@
         "phase-1"
       ]
     }
+  },
+  "phase-2": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Implement FoodCategory model and CRUD API",
+        "description": "Create the FoodCategory model, repository, and household-scoped CRUD endpoints for starter and user-managed categories.",
+        "details": "Implement FoodCategory with fields: id, household_id, name, sort_order, active, created_at/updated_at where applicable. Enforce household scoping on every query and mutation. Support GET /categories returning categories for the current household sorted by sort_order then name, POST /categories to create a new category, and PATCH /categories/{id} to rename, reorder, or deactivate a category. Preserve starter seed categories and allow users to add, rename, reorder, and deactivate categories without impacting other households. Pseudocode: `categories = repo.findByHousehold(householdId); createCategory(input); updateCategory(id, householdId, patch); if inactive then exclude from default active lists unless explicitly requested`. Keep business logic minimal because categories are mainly organizational.",
+        "testStrategy": "Verify household isolation, list ordering, create/rename/deactivate/reorder flows, and that inactive categories are excluded from default active listings but remain retrievable for editing.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 2,
+        "title": "Implement StorageLocation hierarchy and CRUD API",
+        "description": "Create the hierarchical StorageLocation model, repository, and CRUD endpoints for nested household storage structure.",
+        "details": "Implement StorageLocation with fields: id, household_id, parent_location_id, name, sort_order, active. Support GET /locations returning a tree-friendly structure for the household, POST /locations for create, and PATCH /locations/{id} for rename, move, reorder, nest, and deactivate. Validate that parent_location_id, if present, belongs to the same household and does not create cycles. Maintain a simple adjacency-list tree model with recursive reads for UI rendering. Pseudocode: `assertSameHousehold(parentId, householdId); assertNoCycle(id, parentId); saveLocationPatch()`. Seed a small editable starter structure for new households and ensure nesting remains optional.",
+        "testStrategy": "Cover create/update/move/deactivate scenarios, same-household parent validation, cycle prevention, recursive tree retrieval, and persistence of sort order across sibling locations.",
+        "priority": "high",
+        "dependencies": [
+          1
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 3,
+        "title": "Add per-household starter seeds for categories and locations",
+        "description": "Add the household seed service and lifecycle hook to populate starter categories and locations automatically.",
+        "details": "Implement a seed service that runs for each new household creation or equivalent onboarding hook so starter categories and starter storage locations are created without manual SQL. Seed the canonical category set: Produce, Meat & Seafood, Dairy, Frozen, Pantry, Baking, Bread & Bakery, Snacks, Beverages, Condiments, Other. Seed a small default location tree such as House with Pantry, Refrigerator, Kitchen Freezer, Garage, and optionally a child like Chest Freezer or Shelves. Make the seed idempotent by checking household_id plus name before inserting. Pseudocode: `if !exists(householdId, categoryName) createCategory(...); if !exists(householdId, locationName) createLocation(...)`. Keep the structure editable so users can rename, reorder, move, or deactivate it later.",
+        "testStrategy": "Create a fresh household and verify starter records exist exactly once, rerun seed logic to confirm idempotency, and validate seeded records remain editable through the CRUD APIs.",
+        "priority": "high",
+        "dependencies": [
+          1,
+          2
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 4,
+        "title": "Implement compatible unit conversion service",
+        "description": "Build the unit definitions and conversion service that only converts within compatible measurement families.",
+        "details": "Implement a unit catalog and conversion service for weight, volume, and count families. Weight includes oz and lb, with optional g and kg. Volume includes tsp, tbsp, cup, fl oz, pint, quart, gallon, with optional ml and l. Count supports each -> each only. Use a canonical base unit per family internally to simplify conversion math, but do not support density-based or cross-family conversions. Pseudocode: `familyA = getFamily(fromUnit); familyB = getFamily(toUnit); if familyA != familyB reject; if familyA == count and fromUnit != toUnit reject; result = convertViaBaseUnit(amount, fromUnit, toUnit)`. Make the service deterministic and reusable by future inventory and recipe features.",
+        "testStrategy": "Unit test all supported conversions within each family, confirm round-trip tolerance where applicable, and assert that cross-family and each↔weight/volume requests are rejected with clear errors.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 5,
+        "title": "Implement FoodItem model and CRUD API",
+        "description": "Create the FoodItem model and household-scoped CRUD endpoints with category assignment, canonical unit validation, and notes/active support.",
+        "details": "Implement FoodItem with fields: id, household_id, name, category_id, canonical_unit, notes, active, created_at, updated_at. Support GET /food-items for household-scoped list views and POST /food-items plus GET/PATCH /food-items/{id}. Enforce that each item belongs to one household, category_id belongs to the same household, and canonical_unit is one valid inventory unit from the unit service. Preserve the principle that recipes and future lots will reference canonical food items rather than brands or packages. Pseudocode: `assertSameHousehold(categoryId, householdId); assertValidCanonicalUnit(unit); saveFoodItem()`. Include optional notes and active/inactive handling so items can be retired without deletion.",
+        "testStrategy": "Validate create/read/update flows, household scoping, same-household category assignment, canonical unit acceptance, inactive handling, and rejection of invalid or cross-household references.",
+        "priority": "high",
+        "dependencies": [
+          1,
+          2,
+          4
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 6,
+        "title": "Add canonical unit validation feedback helpers",
+        "description": "Add food-item unit validation feedback so the UI can explain why a chosen canonical unit is accepted or rejected.",
+        "details": "Expose a validation layer or API helper that checks whether a food item's canonical unit is compatible with the intended measurement family and returns a structured, user-facing error when incompatible or unsupported. This should explicitly block density conversions and each↔weight/volume mismatches, while allowing same-family conversions that will be needed later. Keep the feedback focused on food-item create/edit workflows so users get immediate guidance in the form. Pseudocode: `validation = unitService.validateCanonicalUnit(unit); if !validation.ok return {field:'canonical_unit', message:validation.reason}`. Do not add recipe-specific compatibility logic yet beyond the PRD’s requested rejection behavior.",
+        "testStrategy": "Exercise validation responses for valid weight/volume/count selections, invalid units, and incompatible family choices; confirm the response shape is stable enough for the create/edit UI to render inline errors.",
+        "priority": "medium",
+        "dependencies": [
+          4,
+          5
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 7,
+        "title": "Implement food item list and create/edit UI",
+        "description": "Build the Food Item list, detail, create, and edit screens for household catalog management.",
+        "details": "Implement responsive UI screens for browsing the household's food items, viewing a food item detail page, and creating/editing food items. The list should support basic household-scoped browsing and show the item name, category, canonical unit, and active state. The create/edit form should allow selecting an existing category, entering notes, toggling active/inactive, and selecting a canonical unit with immediate validation feedback from the unit validation helper. Keep terminology aligned with the catalog phase and avoid inventory dashboards or quantity displays. Pseudocode: `loadItems(); loadCategories(activeOnly=true); submitForm(); if validationErrors showInline(); else navigateToDetail()`. Use the seeded categories so the initial setup flow is usable immediately after sign-in.",
+        "testStrategy": "Run UI tests for list rendering, navigation between list/detail/form states, form submission success, inline canonical-unit validation, and correct display of seeded categories and active states.",
+        "priority": "medium",
+        "dependencies": [
+          3,
+          5,
+          6
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 8,
+        "title": "Implement category management UI",
+        "description": "Build the Category management screen for viewing and editing the household category list.",
+        "details": "Implement a responsive category management UI that lets users view seeded categories, add new categories, rename existing ones, reorder them if supported by the backend sort_order field, and deactivate categories. Keep the UI simple and household-scoped, with active categories emphasized and inactive categories still accessible for editing. Pseudocode: `categories = fetchCategories(); onAdd -> postCategory(); onEdit -> patchCategory(); onDeactivate -> patchCategory(active=false)`. Since categories are organizational only, avoid adding business rules beyond basic validation and ordering.",
+        "testStrategy": "Validate screen loads seeded data, supports add/edit/deactivate/reorder actions, reflects backend sort order, and keeps inactive categories hidden from default selection controls while remaining manageable.",
+        "priority": "medium",
+        "dependencies": [
+          1,
+          3
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 9,
+        "title": "Implement location management UI",
+        "description": "Build the tree-friendly Location management screen for editing the household storage hierarchy.",
+        "details": "Implement a responsive storage-location management UI that displays the household tree, supports creating child locations, renaming nodes, moving nodes to new parents, reordering siblings, and deactivating locations. Use the hierarchical API to render the tree and keep parent-child edits intuitive for the user. Pseudocode: `tree = fetchLocationsTree(); onMove(id,parentId) patchLocation({parent_location_id: parentId}); onCreateChild(parentId) postLocation({parent_location_id: parentId})`. Prevent invalid moves in the UI when possible, but rely on backend validation for same-household and cycle constraints. Start from the seeded structure so households can quickly match their physical storage layout.",
+        "testStrategy": "Verify tree rendering, add-child/rename/move/deactivate flows, sibling ordering, and that invalid moves are blocked by backend validation and surfaced clearly in the UI.",
+        "priority": "medium",
+        "dependencies": [
+          2,
+          3
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 10,
+        "title": "Complete household setup flow and phase acceptance coverage",
+        "description": "Assemble end-to-end household setup behavior and acceptance coverage for the phase 2 catalog experience.",
+        "details": "Wire the setup flow so a new household lands in a usable state with starter categories and locations already present, then can immediately edit locations and create food items without a blocking configuration gate. Ensure the final experience supports the PRD acceptance criteria: categories and nested storage locations are configurable, food items can be created with canonical units and categories, incompatible unit conversions are rejected, and starter seeds load automatically for a fresh household. Keep this phase catalog-only and explicitly avoid inventory, purchase lots, FIFO, shopping, or recipe planning screens. Pseudocode: `onHouseholdCreated seedDefaults(); appEntry -> showCatalogSetupAndManagement();` Include smoke tests for the full flow from sign-in through basic catalog configuration.",
+        "testStrategy": "Run end-to-end tests on a fresh household covering seed presence, category/location edits, food item creation, unit rejection messaging, and confirmation that no inventory workflow is required to reach usability.",
+        "priority": "high",
+        "dependencies": [
+          3,
+          5,
+          7,
+          8,
+          9
+        ],
+        "status": "pending",
+        "subtasks": []
+      }
+    ],
+    "metadata": {
+      "created": "2026-08-09T03:51:08.617Z",
+      "updated": "2026-08-09T03:51:08.617Z",
+      "description": "Tasks for phase-2 context"
+    }
   }
 }
