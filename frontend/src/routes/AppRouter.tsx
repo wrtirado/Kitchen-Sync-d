@@ -6,6 +6,7 @@ import { LoginPage } from "../features/auth/LoginPage";
 import { FoodItemDetailPage } from "../features/food-items/FoodItemDetailPage";
 import { FoodItemFormPage } from "../features/food-items/FoodItemFormPage";
 import { FoodItemListPage } from "../features/food-items/FoodItemListPage";
+import { CategoryManagementPage } from "../features/categories/CategoryManagementPage";
 import { HomePage } from "./HomePage";
 import { paths } from "./paths";
 
@@ -30,6 +31,10 @@ export function AppRouter() {
             <Route
               path="/food-items/:foodItemId/edit"
               element={<FoodItemFormPage mode="edit" />}
+            />
+            <Route
+              path={paths.categories}
+              element={<CategoryManagementPage />}
             />
             <Route
               path={paths.dashboard}

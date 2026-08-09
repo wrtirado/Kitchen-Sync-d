@@ -56,6 +56,18 @@ export type FoodCategory = {
   updated_at: string;
 };
 
+export type FoodCategoryCreate = {
+  name: string;
+  sort_order?: number | null;
+  active?: boolean;
+};
+
+export type FoodCategoryUpdate = {
+  name?: string;
+  sort_order?: number;
+  active?: boolean;
+};
+
 export type FoodItem = {
   id: string;
   household_id: string;

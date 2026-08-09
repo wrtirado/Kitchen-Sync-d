@@ -1248,7 +1248,7 @@
           "1",
           "3"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1256,9 +1256,10 @@
             "description": "Define the category management screen structure, states, and responsive layout so the UI cleanly supports viewing, editing, adding, reordering, and deactivating household categories.",
             "dependencies": [],
             "details": "Create the page/screen shell, heading, primary actions, and a simple list layout optimized for desktop and mobile. Include separate visual treatment for active versus inactive categories, and ensure inactive items remain visible for management rather than removed from the dataset.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Verify the screen renders on common breakpoints and that active/inactive sections are visually distinct and accessible.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:14:02.136Z"
           },
           {
             "id": 2,
@@ -1268,9 +1269,10 @@
               1
             ],
             "details": "Wire the screen to `fetchCategories()` and render seeded categories in a stable household-scoped list. Keep the data flow simple and make sure the UI refreshes cleanly after changes without requiring a full page reload.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Confirm seeded categories load on initial visit, loading indicators appear, and errors are surfaced when the request fails.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:14:02.142Z"
           },
           {
             "id": 3,
@@ -1280,9 +1282,10 @@
               2
             ],
             "details": "Implement an add category action using `postCategory()` and an inline or modal edit pattern using `patchCategory()`. Validate only basic requirements such as non-empty names and duplicate-prevention rules already supported by the backend, without introducing extra business logic.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Test adding a new category, renaming an existing one, validation for blank names, and UI refresh after save.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:14:02.147Z"
           },
           {
             "id": 4,
@@ -1292,9 +1295,10 @@
               2
             ],
             "details": "Add drag-and-drop or move-up/move-down controls only if the backend supports `sort_order`; otherwise hide or disable ordering controls. Ensure the displayed order always follows the backend ordering and that reorder actions persist via update calls.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Reorder categories and verify the saved order persists after refresh, and confirm the control is hidden or disabled when ordering is unsupported.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:14:02.149Z"
           },
           {
             "id": 5,
@@ -1306,11 +1310,13 @@
               4
             ],
             "details": "Provide a deactivate action that calls `patchCategory(active=false)` and keep deactivated categories visible in a separate or visually muted state. Also ensure inactive categories are excluded from default selection controls elsewhere while remaining editable from this management screen.",
-            "status": "pending",
+            "status": "done",
             "testStrategy": "Deactivate a category and confirm it becomes inactive, remains accessible for editing, and no longer appears in default selection lists.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-08-09T04:14:02.152Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-09T04:14:02.152Z"
       },
       {
         "id": "9",
@@ -1484,9 +1490,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-08-09T04:12:39.503Z",
+      "lastModified": "2026-08-09T04:14:02.152Z",
       "taskCount": 10,
-      "completedCount": 7,
+      "completedCount": 8,
       "tags": [
         "phase-2"
       ]

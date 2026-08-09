@@ -21,9 +21,14 @@ export function FoodItemListPage() {
             unit. No quantities here; inventory comes later.
           </p>
         </div>
-        <Link className="primary-button" to={paths.foodItemNew}>
-          Add food item
-        </Link>
+        <div className="action-row">
+          <Link className="ghost-button" to={paths.categories}>
+            Manage categories
+          </Link>
+          <Link className="primary-button" to={paths.foodItemNew}>
+            Add food item
+          </Link>
+        </div>
       </div>
 
       {itemsQuery.isPending && (
