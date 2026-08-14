@@ -7,6 +7,8 @@ from app.db.session import Base
 from app.models.category import FoodCategory
 from app.models.food_item import FoodItem
 from app.models.household import Household, User
+from app.models.inventory_lot import InventoryLot
+from app.models.inventory_transaction import InventoryTransaction
 from app.models.location import StorageLocation
 
 __all__ = [
@@ -14,6 +16,8 @@ __all__ = [
     "FoodCategory",
     "FoodItem",
     "Household",
+    "InventoryLot",
+    "InventoryTransaction",
     "StorageLocation",
     "User",
 ]

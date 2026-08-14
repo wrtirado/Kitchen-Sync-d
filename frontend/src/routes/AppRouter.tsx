@@ -8,6 +8,8 @@ import { FoodItemFormPage } from "../features/food-items/FoodItemFormPage";
 import { FoodItemListPage } from "../features/food-items/FoodItemListPage";
 import { CategoryManagementPage } from "../features/categories/CategoryManagementPage";
 import { LocationManagementPage } from "../features/locations/LocationManagementPage";
+import { InventoryDetailPage } from "../features/inventory/InventoryDetailPage";
+import { InventoryListPage } from "../features/inventory/InventoryListPage";
 import { HomePage } from "./HomePage";
 import { paths } from "./paths";
 
@@ -52,12 +54,11 @@ export function AppRouter() {
             />
             <Route
               path={paths.inventory}
-              element={
-                <PlaceholderPage
-                  title="Inventory"
-                  description="Aggregate stock, lots, and adjustments."
-                />
-              }
+              element={<InventoryListPage />}
+            />
+            <Route
+              path="/inventory/:foodItemId"
+              element={<InventoryDetailPage />}
             />
             <Route
               path={paths.recipes}

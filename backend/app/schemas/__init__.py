@@ -23,6 +23,18 @@ from app.schemas.household import (
     UserCreate,
     UserRead,
 )
+from app.schemas.inventory import (
+    ExpiringSoonResponse,
+    InventoryAdjustmentCreate,
+    InventoryAdjustmentRead,
+    InventoryDetailResponse,
+    InventoryListResponse,
+    InventoryLotCreate,
+    InventoryLotRead,
+    InventoryTransactionRead,
+    InventoryWasteCreate,
+    InventoryWasteRead,
+)
 from app.schemas.location import (
     StorageLocationCreate,
     StorageLocationRead,
@@ -39,6 +51,7 @@ from app.schemas.units import (
 
 __all__ = [
     "CanonicalUnitValidationResult",
+    "ExpiringSoonResponse",
     "FieldErrorDetail",
     "FoodCategoryCreate",
     "FoodCategoryRead",
@@ -48,6 +61,15 @@ __all__ = [
     "FoodItemUpdate",
     "HouseholdCreate",
     "HouseholdRead",
+    "InventoryAdjustmentCreate",
+    "InventoryAdjustmentRead",
+    "InventoryDetailResponse",
+    "InventoryListResponse",
+    "InventoryLotCreate",
+    "InventoryLotRead",
+    "InventoryTransactionRead",
+    "InventoryWasteCreate",
+    "InventoryWasteRead",
     "LoginRequest",
     "LoginResponse",
     "LogoutResponse",

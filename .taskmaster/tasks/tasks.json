@@ -1513,14 +1513,14 @@
   "phase-3-inventory": {
     "tasks": [
       {
-        "id": 1,
+        "id": "1",
         "title": "Design and Create InventoryLot and InventoryTransaction Database Models",
         "description": "Create the core database models for purchase lots and inventory transaction history. InventoryLot stores individual acquisitions with FIFO-relevant fields; InventoryTransaction records all inventory mutations for audit trail.",
         "details": "SQLAlchemy 2.x models + Alembic revision. Match existing Mapped/mapped_column style in backend/app/models/. Register in backend/app/models/__init__.py for autogenerate.\n\nInventoryLot (inventory_lots):\n- id UUID PK default uuid4\n- household_id FK households.id ON DELETE CASCADE, indexed\n- food_item_id FK food_items.id ON DELETE RESTRICT, indexed\n- grocery_trip_id UUID nullable, NO FK this phase (Phase 4); leave null on manual lots\n- original_quantity / remaining_quantity Numeric(14,4) NOT NULL\n- CHECK remaining_quantity >= 0 AND remaining_quantity <= original_quantity\n- canonical_unit String(32) NOT NULL (must match food item; validated in service layer)\n- total_purchase_cost Numeric(14,4) NOT NULL; unit_cost Numeric(14,4) NOT NULL (Decimal; do not store as float)\n- purchase_date Date NOT NULL; expiration_date Date nullable\n- storage_location_id UUID nullable FK storage_locations.id ON DELETE RESTRICT\n- store String nullable; notes Text nullable\n- created_at / updated_at timestamptz UTC like FoodItem\n- composite index (household_id, food_item_id); indexes on purchase_date, expiration_date\n\nInventoryTransaction (inventory_transactions) append-only:\n- id UUID PK\n- household_id FK CASCADE; food_item_id FK RESTRICT; inventory_lot_id FK RESTRICT\n- transaction_type String (purchase | manual_adjustment | waste; reserve cook_issue/cook_correction for later)\n- quantity_delta Numeric(14,4); cost_delta Numeric(14,4) signed\n- source_type String; source_id UUID nullable\n- reason String nullable; created_by UUID FK users.id; created_at timestamptz\n- no updated_at; never UPDATE/DELETE rows in app code\n- indexes (household_id, food_item_id), inventory_lot_id, created_at\n\nPydantic schemas in backend/app/schemas/inventory.py (Read only this task). Controllers must not mutate lot balances.\n\nPseudo-code:\nlot = InventoryLot(remaining_quantity=qty, unit_cost=total / qty, grocery_trip_id=None)\ndb.add(lot); db.flush()\n",
         "testStrategy": "pytest against Alembic-upgraded schema: column types Numeric not float, CHECK remaining_quantity >= 0, FKs/cascade, models importable for metadata. No Django ORM.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1528,8 +1528,10 @@
             "description": "Inspect the existing backend model patterns and identify the exact files and conventions needed for the new inventory tables.",
             "dependencies": [],
             "details": "Review backend/app/models/food_item.py, location.py, and related SQLAlchemy 2.x models to mirror Mapped/mapped_column usage, timestamp fields, FK naming, UUID defaults, and indexing style. Confirm the current package layout and determine where the new model files should live so they are consistent with the existing backend/app/models/ structure.",
-            "status": "pending",
-            "testStrategy": "Manual code review to confirm the new model file paths and style match existing SQLAlchemy model conventions."
+            "status": "done",
+            "testStrategy": "Manual code review to confirm the new model file paths and style match existing SQLAlchemy model conventions.",
+            "updatedAt": "2026-08-14T15:12:59.526Z",
+            "parentId": "undefined"
           },
           {
             "id": 2,
@@ -1539,8 +1541,10 @@
               1
             ],
             "details": "Create backend/app/models/inventory_lot.py using SQLAlchemy 2.x typed declarative mappings. Include UUID primary key, household_id and food_item_id foreign keys with the required delete behaviors, nullable grocery_trip_id without a foreign key, numeric quantity and cost fields using Numeric(14,4) with Decimal semantics, canonical_unit, dates, optional storage_location_id FK, store, notes, and created_at/updated_at timestamps. Add the CHECK constraint for remaining_quantity bounds plus the composite and date indexes required by the task.",
-            "status": "pending",
-            "testStrategy": "Alembic/metadata inspection and pytest assertions that the mapped table has the expected columns, Numeric types, constraints, and indexes."
+            "status": "done",
+            "testStrategy": "Alembic/metadata inspection and pytest assertions that the mapped table has the expected columns, Numeric types, constraints, and indexes.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.569Z"
           },
           {
             "id": 3,
@@ -1550,8 +1554,10 @@
               1
             ],
             "details": "Create backend/app/models/inventory_transaction.py with UUID primary key, household_id, food_item_id, inventory_lot_id, transaction_type, signed quantity_delta and cost_delta as Numeric(14,4), source_type, nullable source_id, optional reason, created_by FK to users.id, and created_at timestamp. Omit updated_at entirely, define the indexes on household_id/food_item_id, inventory_lot_id, and created_at, and document in the model that rows are never updated or deleted in application code.",
-            "status": "pending",
-            "testStrategy": "Pytest model/schema checks to verify required columns exist, updated_at is absent, and the declared indexes are present in metadata."
+            "status": "done",
+            "testStrategy": "Pytest model/schema checks to verify required columns exist, updated_at is absent, and the declared indexes are present in metadata.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.611Z"
           },
           {
             "id": 4,
@@ -1562,8 +1568,10 @@
               3
             ],
             "details": "Update backend/app/models/__init__.py to import the new inventory models so Alembic autogenerate can discover them. Add a new Alembic migration that creates inventory_lots and inventory_transactions with the correct FK actions, checks, indexes, and nullable fields, and ensure downgrade drops them cleanly in reverse dependency order.",
-            "status": "pending",
-            "testStrategy": "Run Alembic autogenerate or migration inspection to confirm both tables appear in metadata and the revision produces the expected schema changes."
+            "status": "done",
+            "testStrategy": "Run Alembic autogenerate or migration inspection to confirm both tables appear in metadata and the revision produces the expected schema changes.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.631Z"
           },
           {
             "id": 5,
@@ -1575,23 +1583,25 @@
               4
             ],
             "details": "Create backend/app/schemas/inventory.py with read-only response models for InventoryLot and InventoryTransaction. Use Pydantic v2 typed fields that preserve Decimal values as strings or Decimal-compatible types, expose only read-oriented attributes needed by the API, and avoid any write/update schema behavior for this task.",
-            "status": "pending",
-            "testStrategy": "Pytest schema validation to ensure Decimal fields round-trip correctly and that the read models accept ORM-derived data without mutating balances."
+            "status": "done",
+            "testStrategy": "Pytest schema validation to ensure Decimal fields round-trip correctly and that the read models accept ORM-derived data without mutating balances.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.645Z"
           }
         ],
-        "updatedAt": "2026-08-14T13:52:40.000Z"
+        "updatedAt": "2026-08-14T15:12:59.645Z"
       },
       {
-        "id": 2,
+        "id": "2",
         "title": "Implement FIFO Service for Inventory Consumption",
         "description": "Build the FIFO (First-In-First-Out) service that determines which lots are consumed when inventory is removed. This is the core algorithm for cost allocation and lot tracking.",
         "details": "Module backend/app/services/fifo.py. Functions, not a class-heavy Django service. Takes Session; never commits (caller owns the transaction).\n\nconsume_inventory(db, household_id, food_item_id, quantity: Decimal, *, canonical_unit) -> FifoResult\n1. Reject quantity <= 0\n2. Load FoodItem in household; validate unit via existing units helpers (same as catalog)\n3. select(InventoryLot).where(household, food_item, remaining_quantity > 0).order_by(purchase_date, created_at, id).with_for_update()\n4. Walk oldest-first; Decimal only; one breakdown row per lot touched\n5. If remainder > 0: raise InsufficientInventoryError(shortfall=remainder) — do not go negative\n6. Do NOT apply remaining_quantity updates here; return breakdown for adjust/waste/purchase callers\n7. Entire consume must run inside the same Session that later writes lots + transactions (one DB transaction)\n\nFifoResult: total_cost: Decimal, lot_breakdown: list[{lot_id, quantity_consumed, cost_consumed}]\n\nPseudo-code:\nlots = db.scalars(select(InventoryLot).where(...).order_by(...).with_for_update()).all()\ntaken = min(lot.remaining_quantity, remaining)\ncost = taken * lot.unit_cost\n",
         "testStrategy": "pytest: one lot, multi-lot, partial, exact, insufficient, ordering, Decimal precision, qty<=0 rejected. Concurrent TestClient/session tests belong in task 10; unit tests can use a real Session with FOR UPDATE.",
         "priority": "high",
         "dependencies": [
-          1
+          "1"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1599,8 +1609,10 @@
             "description": "Define the FIFO service module contract and shared result types in backend/app/services/fifo.py so the implementation matches the rest of the service layer.",
             "dependencies": [],
             "details": "Create plain functions and dataclasses/typed structures for FifoResult and lot breakdown entries, using Decimal throughout. Document the expected inputs, the fact that the caller owns the transaction, and that the function must not mutate quantities or commit.",
-            "status": "pending",
-            "testStrategy": "Import tests for module symbols, type shape checks, and a simple construction test for FifoResult and breakdown entries."
+            "status": "done",
+            "testStrategy": "Import tests for module symbols, type shape checks, and a simple construction test for FifoResult and breakdown entries.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.661Z"
           },
           {
             "id": 2,
@@ -1610,8 +1622,10 @@
               1
             ],
             "details": "Reject quantity values less than or equal to zero. Load the FoodItem in the given household, ensure the requested canonical unit is compatible using the existing units helpers, and raise the appropriate domain error when the item or unit is invalid.",
-            "status": "pending",
-            "testStrategy": "pytest cases for quantity <= 0, missing food item, and unit mismatch using fixture-backed Session queries."
+            "status": "done",
+            "testStrategy": "pytest cases for quantity <= 0, missing food item, and unit mismatch using fixture-backed Session queries.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.668Z"
           },
           {
             "id": 3,
@@ -1621,8 +1635,10 @@
               2
             ],
             "details": "Build the SQLAlchemy 2.x select for InventoryLot rows matching household and food_item with remaining_quantity > 0, ordered by purchase_date, created_at, then id, and apply with_for_update() so the same Session controls the locked read set.",
-            "status": "pending",
-            "testStrategy": "Assert generated ordering and lock behavior via ORM query execution against a real Session-backed test database."
+            "status": "done",
+            "testStrategy": "Assert generated ordering and lock behavior via ORM query execution against a real Session-backed test database.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.675Z"
           },
           {
             "id": 4,
@@ -1632,8 +1648,10 @@
               3
             ],
             "details": "Iterate through lots using Decimal arithmetic only, consume up to the remaining request quantity from each lot, and append one breakdown row per touched lot containing lot_id, quantity_consumed, and cost_consumed. Keep a running total_cost and remaining amount without updating lot rows here.",
-            "status": "pending",
-            "testStrategy": "Scenario tests for single-lot, multi-lot, partial-lot, and exact-fill consumption with precise Decimal assertions."
+            "status": "done",
+            "testStrategy": "Scenario tests for single-lot, multi-lot, partial-lot, and exact-fill consumption with precise Decimal assertions.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.681Z"
           },
           {
             "id": 5,
@@ -1643,23 +1661,25 @@
               4
             ],
             "details": "If the requested quantity is not fully satisfied after processing all available lots, raise InsufficientInventoryError with shortfall equal to the remaining quantity and ensure no negative balance is produced. Return a completed FifoResult containing total_cost and the collected lot_breakdown only after successful full consumption.",
-            "status": "pending",
-            "testStrategy": "Tests for insufficient inventory, no negative remainder, and returned FifoResult contents when enough stock exists."
+            "status": "done",
+            "testStrategy": "Tests for insufficient inventory, no negative remainder, and returned FifoResult contents when enough stock exists.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.688Z"
           }
         ],
-        "updatedAt": "2026-08-14T13:52:40.000Z"
+        "updatedAt": "2026-08-14T15:12:59.688Z"
       },
       {
-        "id": 3,
+        "id": "3",
         "title": "Implement Inventory Aggregate Query Service",
         "description": "Build the service that computes aggregate inventory metrics (Actual, Allocated, Available, Shortfall, Value) for each food item. These derived queries are the foundation for inventory visibility.",
         "details": "Module backend/app/services/inventory_aggregates.py. Derived only — never persist Actual/Allocated/Available.\n\nUse sqlalchemy select/func.sum, Numeric/Decimal. No Django Sum/F, no cache layer this phase.\n\n- actual(F) = SUM(remaining_quantity) over lots (include remaining=0 as 0 contribution; typically filter remaining > 0)\n- allocated(F) = Decimal('0') until Phase 6; keep a single function get_allocated_quantity so Phase 6 can swap implementation\n- available = max(actual - allocated, 0)\n- shortfall = max(allocated - actual, 0)\n- value = SUM(remaining_quantity * unit_cost) Decimal, no premature rounding\n- locations: distinct StorageLocation ids/names from lots with remaining > 0\n\nlist_aggregates(db, household_id) and get_aggregate(db, household_id, food_item_id). Return dataclasses or TypedDicts; Pydantic at API boundary.\n\nPseudo-code:\nstmt = select(InventoryLot.food_item_id, func.sum(InventoryLot.remaining_quantity), func.sum(InventoryLot.remaining_quantity * InventoryLot.unit_cost)).where(...).group_by(...)\n",
         "testStrategy": "pytest fixtures with lots: SUM, Available clamp, Shortfall=0 this phase, value across mixed unit_cost, empty inventory=0, location distinct. No ORM cache tests.",
         "priority": "high",
         "dependencies": [
-          1
+          "1"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1667,8 +1687,10 @@
             "description": "Define the module’s return shapes and helper interfaces for aggregate rows, location data, and per-item detail output.",
             "dependencies": [],
             "details": "Create TypedDicts or dataclasses in backend/app/services/inventory_aggregates.py for the aggregate list row and item detail payload. Include fields for food_item_id, actual, allocated, available, shortfall, value, locations, and any supporting metadata such as last_purchase_date if needed by callers. Keep all monetary and quantity values as Decimal/Numeric-compatible types and avoid any persistence logic.",
-            "status": "pending",
-            "testStrategy": "Static type check to confirm all service functions return the declared shapes; unit test that empty/default instances serialize as expected."
+            "status": "done",
+            "testStrategy": "Static type check to confirm all service functions return the declared shapes; unit test that empty/default instances serialize as expected.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.693Z"
           },
           {
             "id": 2,
@@ -1678,8 +1700,10 @@
               1
             ],
             "details": "Add a single function get_allocated_quantity(db, household_id, food_item_id) that returns Decimal('0') for now. Keep the function signature stable and ensure callers use it instead of inlining the constant so later logic can swap in real allocation computation without touching the query service API.",
-            "status": "pending",
-            "testStrategy": "Unit test that get_allocated_quantity always returns Decimal('0') and that the return type is Decimal, not float or int."
+            "status": "done",
+            "testStrategy": "Unit test that get_allocated_quantity always returns Decimal('0') and that the return type is Decimal, not float or int.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.699Z"
           },
           {
             "id": 3,
@@ -1690,8 +1714,10 @@
               2
             ],
             "details": "Implement list_aggregates(db, household_id) in backend/app/services/inventory_aggregates.py. Query InventoryLot rows scoped to the household, group by food_item_id, and compute SUM(remaining_quantity) as actual and SUM(remaining_quantity * unit_cost) as value. Filter to lots with remaining_quantity > 0 for location and lot-derived detail lists, but keep the aggregate logic derived only and never persist results. Coerce missing sums to Decimal('0') and preserve Decimal precision without premature rounding.",
-            "status": "pending",
-            "testStrategy": "pytest with mixed lots verifying SUM totals, empty inventory returning zero values, and value calculation across different unit_cost inputs."
+            "status": "done",
+            "testStrategy": "pytest with mixed lots verifying SUM totals, empty inventory returning zero values, and value calculation across different unit_cost inputs.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.706Z"
           },
           {
             "id": 4,
@@ -1703,8 +1729,10 @@
               3
             ],
             "details": "Implement get_aggregate(db, household_id, food_item_id) to return the same aggregate shape for one food item. Reuse the same computed fields as the list query: actual, allocated, available, shortfall, and value, with available and shortfall clamped at zero using Decimal arithmetic. Ensure the function returns a zeroed aggregate when no lots exist for the item rather than failing or persisting anything.",
-            "status": "pending",
-            "testStrategy": "pytest covering one-item lookup with existing lots, no lots, available clamp at zero, and shortfall remaining zero in this phase."
+            "status": "done",
+            "testStrategy": "pytest covering one-item lookup with existing lots, no lots, available clamp at zero, and shortfall remaining zero in this phase.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.712Z"
           },
           {
             "id": 5,
@@ -1717,24 +1745,26 @@
               4
             ],
             "details": "Add a helper that returns distinct StorageLocation ids/names associated with InventoryLot rows where remaining_quantity > 0. Use SQLAlchemy joins and distinct/grouping as appropriate, and attach the resulting location list to each aggregate row without duplicating entries. This helper should be read-only and compatible with both list and detail aggregate functions.",
-            "status": "pending",
-            "testStrategy": "pytest verifying distinct location names/ids, no duplicates when multiple lots share the same location, and that zero-remaining lots do not contribute to the location list."
+            "status": "done",
+            "testStrategy": "pytest verifying distinct location names/ids, no duplicates when multiple lots share the same location, and that zero-remaining lots do not contribute to the location list.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.718Z"
           }
         ],
-        "updatedAt": "2026-08-14T13:52:40.000Z"
+        "updatedAt": "2026-08-14T15:12:59.718Z"
       },
       {
-        "id": 4,
+        "id": "4",
         "title": "Create Manual Inventory Adjustment Service and API",
         "description": "Build the service and API endpoint to manually adjust inventory quantities (increase or decrease) without a grocery trip. Adjustments use FIFO for decreases and create/update lots for increases.",
         "details": "backend/app/services/inventory_adjust.py + FastAPI router POST /inventory/adjustments. Thin route: Depends(get_current_user), Depends(get_db); map domain errors to HTTPException.\n\nadjust_inventory(db, household_id, user_id, food_item_id, quantity_delta: Decimal, reason, notes, canonical_unit):\n- nonzero delta; food item in household; unit compatible\n- increase: new InventoryLot (cost 0, grocery_trip_id None, purchase_date today UTC date), one InventoryTransaction type=manual_adjustment\n- decrease: fifo.consume_inventory then apply remaining_quantity -= taken per lot; one transaction per lot; cost_delta negative\n- db.commit() once at end of service (same pattern as food_items.create) OR flush and let route commit — match existing food_items service\n- never silently negative Actual\n\nPydantic: InventoryAdjustmentCreate / InventoryAdjustmentRead with fifo_breakdown.\n\nPseudo-code:\ndb.add(lot); db.add(txn); db.commit()\n# decrease:\nresult = consume_inventory(db, ...)\nlot.remaining_quantity -= row.quantity_consumed\n",
         "testStrategy": "pytest: increase creates 0-cost lot+txn; decrease FIFO+txns; insufficient 400; Actual never negative; unit mismatch 400. FastAPI TestClient + auth fixture like test_food_items_api.py.",
         "priority": "high",
         "dependencies": [
-          2,
-          3
+          "2",
+          "3"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1742,8 +1772,10 @@
             "description": "Create the FastAPI Pydantic schemas for manual inventory adjustments, including request validation for delta, reason, notes, and canonical unit, plus response models that return the updated inventory state and FIFO breakdown.",
             "dependencies": [],
             "details": "Add InventoryAdjustmentCreate and InventoryAdjustmentRead in the appropriate backend/app/schemas module. Validate that quantity_delta is nonzero, reason is required or constrained to the allowed values from the domain, and canonical_unit is present for compatibility checks. Include a FIFO breakdown structure that can represent per-lot consumption for decreases and the created lot/transaction summary for increases. Keep fields aligned with existing Decimal/string serialization patterns used elsewhere in the API.",
-            "status": "pending",
-            "testStrategy": "Schema validation tests for zero delta rejection, required fields, and response serialization shape including fifo_breakdown."
+            "status": "done",
+            "testStrategy": "Schema validation tests for zero delta rejection, required fields, and response serialization shape including fifo_breakdown.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.724Z"
           },
           {
             "id": 2,
@@ -1753,8 +1785,10 @@
               1
             ],
             "details": "Create backend/app/services/inventory_adjust.py with adjust_inventory(db, household_id, user_id, food_item_id, quantity_delta, reason, notes, canonical_unit). Enforce household ownership, unit compatibility, and nonzero delta. For positive adjustments, create a new InventoryLot with cost 0, grocery_trip_id None, purchase_date set to today's UTC date, and an InventoryTransaction of type manual_adjustment. For negative adjustments, call fifo.consume_inventory, decrement remaining_quantity per affected lot, create one InventoryTransaction per consumed lot, and ensure actual inventory never becomes negative. Follow the same commit/flush pattern used by the existing food_items service and keep domain logic isolated from the route.",
-            "status": "pending",
-            "testStrategy": "Unit tests for increase and decrease paths, FIFO lot consumption, transaction creation, and rejection of invalid deltas or unit mismatch."
+            "status": "done",
+            "testStrategy": "Unit tests for increase and decrease paths, FIFO lot consumption, transaction creation, and rejection of invalid deltas or unit mismatch.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.730Z"
           },
           {
             "id": 3,
@@ -1764,8 +1798,10 @@
               2
             ],
             "details": "Define or wire up error types for cases such as food item not in household, incompatible unit, zero or missing delta, and insufficient inventory during decreases. Ensure the service raises these errors rather than returning partial results. Map them consistently with the patterns already used in the codebase so the router can translate them to HTTPException with appropriate status codes and messages.",
-            "status": "pending",
-            "testStrategy": "Exception-path tests that assert each invalid condition raises the expected domain error and does not mutate the database."
+            "status": "done",
+            "testStrategy": "Exception-path tests that assert each invalid condition raises the expected domain error and does not mutate the database.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.735Z"
           },
           {
             "id": 4,
@@ -1776,8 +1812,10 @@
               3
             ],
             "details": "Add a router module or extend the existing inventory router in backend/app/api. The endpoint should accept InventoryAdjustmentCreate, inject Depends(get_current_user) and Depends(get_db), call adjust_inventory, and return InventoryAdjustmentRead. Keep the route thin: no business logic, no transaction handling beyond the project’s established service pattern. Catch service-level domain errors and map them to HTTPException with suitable status codes, matching the style used by food item endpoints.",
-            "status": "pending",
-            "testStrategy": "FastAPI TestClient tests for success, insufficient inventory, and unit mismatch responses; verify auth dependency and response payload shape."
+            "status": "done",
+            "testStrategy": "FastAPI TestClient tests for success, insufficient inventory, and unit mismatch responses; verify auth dependency and response payload shape.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.740Z"
           },
           {
             "id": 5,
@@ -1790,24 +1828,26 @@
               4
             ],
             "details": "Create pytest coverage for both service and API behavior: increasing inventory creates a zero-cost lot and one manual_adjustment transaction; decreasing inventory consumes FIFO lots and creates one transaction per consumed lot; insufficient inventory returns 400; actual quantity never becomes negative; incompatible units return 400. Mirror the testing style used in existing food_items API tests and use a FastAPI TestClient with auth fixtures and database setup/cleanup consistent with the repository.",
-            "status": "pending",
-            "testStrategy": "Integration tests using pytest and TestClient for create/decrease/error cases, plus database assertions for lots, transactions, and remaining quantities."
+            "status": "done",
+            "testStrategy": "Integration tests using pytest and TestClient for create/decrease/error cases, plus database assertions for lots, transactions, and remaining quantities.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.746Z"
           }
         ],
-        "updatedAt": "2026-08-14T13:52:40.000Z"
+        "updatedAt": "2026-08-14T15:12:59.746Z"
       },
       {
-        "id": 5,
+        "id": "5",
         "title": "Create Waste Tracking Service and API",
         "description": "Build the service and API to record food waste/removal. Waste uses FIFO costing to determine cost of removed inventory and tracks waste reasons for future analytics.",
         "details": "backend/app/services/inventory_waste.py + POST /inventory/waste (dedicated endpoint, not only a typed adjustment).\n\nrecord_waste(...): quantity > 0; FIFO consume; apply remaining; transactions type=waste, source_type=waste, reason required.\n\nStarter reasons: Spoiled, Discarded. Also allow Giveaway / Correction so they are not mixed into food-waste analytics later. Store on InventoryTransaction.reason.\n\nSame Session/commit/locking rules as adjust. Return cost_wasted + fifo_breakdown.\n\nPydantic schemas; include router on api_router.\n\nPseudo-code:\nresult = consume_inventory(db, ...)\nfor row in result.lot_breakdown:\n    lot.remaining_quantity -= row.quantity_consumed\n    db.add(InventoryTransaction(transaction_type='waste', ...))\ndb.commit()\n",
         "testStrategy": "pytest: waste FIFO costing, reasons persisted, insufficient inventory, Actual never negative, concurrent covered in task 10.",
         "priority": "high",
         "dependencies": [
-          2,
-          3
+          "2",
+          "3"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1815,8 +1855,10 @@
             "description": "Define the waste domain contract, Pydantic schemas, and reason enum/validation for the new dedicated waste endpoint.",
             "dependencies": [],
             "details": "Create request/response schemas for POST /inventory/waste, including quantity, food_item_id, canonical_unit, reason, notes, and any optional storage context needed by the service. Add validation that quantity is strictly > 0 and reason is required. Include starter reasons Spoiled and Discarded plus Giveaway and Correction so downstream analytics can distinguish true food waste from non-waste removals. Ensure the response model exposes cost_wasted and fifo_breakdown in a stable shape that matches the service output.",
-            "status": "pending",
-            "testStrategy": "Schema validation tests for positive quantity, required reason, allowed reason values, and response serialization shape."
+            "status": "done",
+            "testStrategy": "Schema validation tests for positive quantity, required reason, allowed reason values, and response serialization shape.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.751Z"
           },
           {
             "id": 2,
@@ -1826,8 +1868,10 @@
               1
             ],
             "details": "Add backend/app/services/inventory_waste.py with record_waste(db, household_id, user_id, food_item_id, quantity, reason, notes, canonical_unit). Reuse the same locking, commit, and error-handling patterns as the manual adjust service. Load and lock eligible inventory lots, call the existing FIFO consume helper, decrement each lot's remaining_quantity by the consumed amount, and create one InventoryTransaction per consumed lot with transaction_type='waste', source_type='waste', and reason persisted to InventoryTransaction.reason. Enforce quantity > 0, required reason, and safe handling when available inventory is insufficient or unit compatibility fails.",
-            "status": "pending",
-            "testStrategy": "Unit tests for FIFO lot depletion, transaction persistence, cost_wasted calculation, and domain errors for invalid quantity or insufficient inventory."
+            "status": "done",
+            "testStrategy": "Unit tests for FIFO lot depletion, transaction persistence, cost_wasted calculation, and domain errors for invalid quantity or insufficient inventory.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.757Z"
           },
           {
             "id": 3,
@@ -1837,8 +1881,10 @@
               2
             ],
             "details": "Create the router module for waste, add POST /inventory/waste as a dedicated endpoint rather than a typed adjustment variant, and register it on api_router. The route should use Depends(get_current_user) and Depends(get_db), map service/domain exceptions to HTTPException, and return the response schema with cost_wasted and fifo_breakdown. Keep the route thin so all inventory mutation rules remain in the service layer.",
-            "status": "pending",
-            "testStrategy": "FastAPI TestClient coverage for auth, happy-path waste creation, and translation of service errors into correct HTTP status codes."
+            "status": "done",
+            "testStrategy": "FastAPI TestClient coverage for auth, happy-path waste creation, and translation of service errors into correct HTTP status codes.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.762Z"
           },
           {
             "id": 4,
@@ -1849,25 +1895,27 @@
               3
             ],
             "details": "Write tests that verify FIFO costing is applied correctly, InventoryTransaction.reason is stored, and the service returns the expected cost_wasted and fifo_breakdown payload. Cover insufficient inventory, actual quantity never going negative, and validation that reasons such as Giveaway and Correction are accepted but preserved separately from food-waste reasons. Mirror the existing inventory service test style so the new endpoint and service are exercised together without introducing concurrent-locking tests here.",
-            "status": "pending",
-            "testStrategy": "pytest service and API tests for FIFO cost, reason persistence, insufficient inventory errors, and non-negative remaining quantities."
+            "status": "done",
+            "testStrategy": "pytest service and API tests for FIFO cost, reason persistence, insufficient inventory errors, and non-negative remaining quantities.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.768Z"
           }
         ],
-        "updatedAt": "2026-08-14T13:52:40.000Z"
+        "updatedAt": "2026-08-14T15:12:59.768Z"
       },
       {
-        "id": 6,
+        "id": "6",
         "title": "Build Inventory List and Aggregate View API",
         "description": "Create the API endpoints to retrieve inventory data for the UI: aggregate inventory list (all food items) and detailed view for a single food item with lot breakdown.",
         "details": "FastAPI APIRouter prefix=/inventory, tags=['inventory']. Pydantic response models (not DRF serializers/ViewSets). Household from current_user.household_id.\n\nGET /inventory — aggregate rows: food item name/category/canonical_unit, actual/allocated/available/shortfall, value, locations, last_purchase_date. Query: sort, optional storage_location_id. Use inventory_aggregates service. selectinload/joinedload FoodItem/category/locations — not select_related.\n\nGET /inventory/{food_item_id} — aggregate + lots (costs, expiration_date, location) + recent transactions.\n\nGET /inventory/{food_item_id}/transactions — limit/offset, optional type filter.\n\nMoney/qty as Decimal serialized as strings or JSON numbers via Pydantic — never float in Python.\n\nWire router in backend/app/api/router.py.\n\nPseudo-code:\n@router.get('', response_model=InventoryListResponse)\ndef list_inventory(current_user=Depends(get_current_user), db=Depends(get_db)):\n    return list_aggregates(db, current_user.household_id)\n",
         "testStrategy": "TestClient: list/detail/transactions household-scoped, sort/filter, 404 other household. Decimal values match lots. Expiration fields can land in task 7.",
         "priority": "high",
         "dependencies": [
-          3,
-          4,
-          5
+          "3",
+          "4",
+          "5"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1877,8 +1925,10 @@
               3
             ],
             "details": "Add new models for InventoryListResponse, InventoryListItem, InventoryDetailResponse, InventoryLotResponse, and InventoryTransactionResponse under the API schemas package. Ensure money and quantity fields use Decimal in Python and are configured to serialize as JSON strings or numbers via Pydantic without converting to float. Include fields for aggregate metrics, locations, last_purchase_date, lot-level costs and expiration_date, and transaction pagination metadata where needed.",
-            "status": "pending",
-            "testStrategy": "Unit test model serialization to confirm Decimal values do not become Python floats and that nested payload shapes validate correctly."
+            "status": "done",
+            "testStrategy": "Unit test model serialization to confirm Decimal values do not become Python floats and that nested payload shapes validate correctly.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.773Z"
           },
           {
             "id": 2,
@@ -1888,8 +1938,10 @@
               3
             ],
             "details": "Add or complete backend/app/services/inventory_aggregates.py with functions that compute aggregate rows for all food items in a household. Use SQLAlchemy select/func.sum with Numeric/Decimal handling, and include support for sort and optional storage_location_id filtering. Return actual, allocated, available, shortfall, value, locations, and last_purchase_date without persisting derived values.",
-            "status": "pending",
-            "testStrategy": "Pytest service tests for aggregate math, empty inventory, location filtering, and sort ordering within a household scope."
+            "status": "done",
+            "testStrategy": "Pytest service tests for aggregate math, empty inventory, location filtering, and sort ordering within a household scope.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.778Z"
           },
           {
             "id": 3,
@@ -1899,8 +1951,10 @@
               2
             ],
             "details": "Create a FastAPI APIRouter with prefix=/inventory and tags=['inventory']. Wire in current_user and db dependencies, derive household_id from current_user.household_id, and call the inventory_aggregates service for the list endpoint. Implement the detail endpoint to return aggregate data plus lot breakdown and recent transactions, and the transactions endpoint with limit/offset and optional type filtering. Ensure the route order allows future static paths like /expiring-soon without being captured by the UUID path parameter.",
-            "status": "pending",
-            "testStrategy": "API tests with TestClient for list, detail, and transactions endpoints, including household scoping, optional filters, and 404 behavior for inaccessible food items."
+            "status": "done",
+            "testStrategy": "API tests with TestClient for list, detail, and transactions endpoints, including household scoping, optional filters, and 404 behavior for inaccessible food items.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.783Z"
           },
           {
             "id": 4,
@@ -1910,8 +1964,10 @@
               3
             ],
             "details": "Update the inventory endpoint queries to use selectinload/joinedload for FoodItem, category, and locations as appropriate, avoiding any select_related-style patterns. Ensure the list and detail queries fetch the related data needed by the response models without N+1 issues. Keep the query composition in the API or service layer consistent with SQLAlchemy 2.x conventions.",
-            "status": "pending",
-            "testStrategy": "Inspect generated SQL or use query-count tests to verify eager loading avoids N+1 queries for food item categories and locations."
+            "status": "done",
+            "testStrategy": "Inspect generated SQL or use query-count tests to verify eager loading avoids N+1 queries for food item categories and locations.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.788Z"
           },
           {
             "id": 5,
@@ -1921,23 +1977,25 @@
               3
             ],
             "details": "Wire the new inventory APIRouter into backend/app/api/router.py, matching the project's existing router inclusion pattern. Confirm the prefix remains /inventory and that the router is imported cleanly without circular dependencies. Ensure the module is included in the app's main API routing assembly.",
-            "status": "pending",
-            "testStrategy": "Application-level smoke test to confirm /inventory routes are mounted and the OpenAPI schema includes the new endpoints."
+            "status": "done",
+            "testStrategy": "Application-level smoke test to confirm /inventory routes are mounted and the OpenAPI schema includes the new endpoints.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.794Z"
           }
         ],
-        "updatedAt": "2026-08-14T13:52:40.000Z"
+        "updatedAt": "2026-08-14T15:12:59.794Z"
       },
       {
-        "id": 7,
+        "id": "7",
         "title": "Implement Expiration Tracking and Use-Soon Visibility",
         "description": "Add expiration date handling to lots and create visibility features to alert users about items approaching expiration.",
         "details": "Expiration is on InventoryLot.expiration_date only. Helpers in backend/app/services/inventory_expiration.py (plain functions).\n\nStatus: expired | expiring_soon | ok | no_expiration. Use-soon threshold 7 days (settings optional). days_until_expiration nullable.\n\nAdd fields to lot Pydantic reads used by GET detail/list. GET /inventory/expiring-soon grouped by food item, sort by expiration_date. Expired lots still count toward Actual. No recipe recommendations.\n\nSQL: expiration_date <= today+7 AND remaining_quantity > 0; joinedload food_item.\n\nDeclare /expiring-soon BEFORE /{food_item_id} so it does not capture as UUID.\n\nPseudo-code:\nif expiration_date is None: return 'no_expiration'\nif expiration_date < date.today(UTC): return 'expired'\n",
         "testStrategy": "pytest status boundaries (today, +7), null date, expired still in Actual, expiring-soon sort, route not shadowed by food_item_id.",
         "priority": "medium",
         "dependencies": [
-          6
+          "6"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1947,8 +2005,10 @@
               3
             ],
             "details": "Implement plain functions for determining lot status from InventoryLot.expiration_date and for computing days_until_expiration. Use UTC-aware date handling, support an optional configurable use-soon threshold defaulting to 7 days, and return 'no_expiration' when the date is missing. Follow the required rules: if expiration_date is None return 'no_expiration'; if expiration_date < today(UTC) return 'expired'; otherwise classify as 'expiring_soon' when within threshold, else 'ok'. Keep days_until_expiration nullable and make the helpers safe to call from both services and schema code.",
-            "status": "pending",
-            "testStrategy": "pytest unit tests for None date, today, yesterday, today+7, today+8, and threshold override behavior."
+            "status": "done",
+            "testStrategy": "pytest unit tests for None date, today, yesterday, today+7, today+8, and threshold override behavior.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.799Z"
           },
           {
             "id": 2,
@@ -1958,8 +2018,10 @@
               1
             ],
             "details": "Update the Pydantic read schemas for lots that back GET /inventory and GET /inventory/{food_item_id} to include expiration_date, status, and days_until_expiration. Ensure the schema values are derived from the new helper functions and that days_until_expiration can be null. Do not change write models beyond what is needed for serialization. Keep the field additions limited to the read path used by existing detail/list responses.",
-            "status": "pending",
-            "testStrategy": "Schema tests asserting list/detail responses include the new fields and serialize null expiration correctly."
+            "status": "done",
+            "testStrategy": "Schema tests asserting list/detail responses include the new fields and serialize null expiration correctly.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.804Z"
           },
           {
             "id": 3,
@@ -1970,8 +2032,10 @@
               2
             ],
             "details": "Add GET /inventory/expiring-soon before the /{food_item_id} route so it does not get shadowed by UUID path matching. Query lots where expiration_date <= today + 7 and remaining_quantity > 0, joinedload the food_item relationship, and sort by expiration_date ascending. Group the returned lots by food item in the response payload. Make sure expired lots are included in this visibility view, but do not add recipe recommendations or any unrelated enrichment.",
-            "status": "pending",
-            "testStrategy": "API tests for route resolution, grouped response shape, filtering by remaining_quantity, and expiration sort order."
+            "status": "done",
+            "testStrategy": "API tests for route resolution, grouped response shape, filtering by remaining_quantity, and expiration sort order.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.809Z"
           },
           {
             "id": 4,
@@ -1983,24 +2047,26 @@
               3
             ],
             "details": "Review the inventory aggregate service and any callers that compute Actual to ensure remaining_quantity from expired lots is still counted. Do not exclude expired inventory from aggregate quantity calculations. If the aggregation helpers or query service currently filter by expiration, remove that filter for Actual while keeping the new expiration visibility endpoint separate. Verify the new expiration fields integrate cleanly with existing inventory list/detail assembly.",
-            "status": "pending",
-            "testStrategy": "Integration tests for inventory totals including expired lots, plus endpoint tests confirming expiring-soon visibility does not alter Actual."
+            "status": "done",
+            "testStrategy": "Integration tests for inventory totals including expired lots, plus endpoint tests confirming expiring-soon visibility does not alter Actual.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.814Z"
           }
         ],
-        "updatedAt": "2026-08-14T13:52:40.000Z"
+        "updatedAt": "2026-08-14T15:12:59.814Z"
       },
       {
-        "id": 8,
+        "id": "8",
         "title": "Build Inventory UI Components (React/Frontend)",
         "description": "Create the frontend components for browsing and managing inventory. Focus on aggregate-first design with drill-down to lot details.",
         "details": "React 19 + Vite + react-router-dom + TanStack Query v5. Mirror frontend/src/features/food-items/ (api module, hooks.ts, pages). No Decimal.js unless you add it; prefer string Decimals from API and format for display. No Jest unless you introduce it — this repo currently has no frontend test runner.\n\nReplace inventory PlaceholderPage. paths.inventory already exists. Promote Inventory into catalog/usable nav (not later-phase placeholder).\n\nList: aggregate-first table (Actual, Allocated, Available, Shortfall, Value, Locations). Detail: lots + transactions; Adjust and Waste modals calling POST endpoints; show FIFO breakdown on decreases. Location filter uses existing storage location tree, not hardcoded Fridge/Freezer strings.\n\nResponsive; keep AppShell. Do not build Phase 9 dashboard cards/charts.\n\nPseudo-code:\nuseQuery({ queryKey: ['inventory'], queryFn: fetchInventory })\nuseMutation({ mutationFn: postAdjustment, onSuccess: () => qc.invalidateQueries({ queryKey: ['inventory'] }) })\n",
         "testStrategy": "Manual/UI smoke: list → detail → adjust/waste. If no frontend test harness, backend TestClient coverage stays in 4–7/10; do not invent Jest.",
         "priority": "high",
         "dependencies": [
-          6,
-          7
+          "6",
+          "7"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -2008,8 +2074,10 @@
             "description": "Inspect the existing frontend structure, especially frontend/src/features/food-items/, routes, AppShell, and the current inventory PlaceholderPage so the new inventory feature can mirror established patterns without introducing duplicate conventions.",
             "dependencies": [],
             "details": "Identify the file locations for route registration, nav configuration, shared UI primitives, and any existing query/client helpers. Note how food-items splits into api.ts, hooks.ts, pages/, and component subfolders, then map the same structure for inventory. Confirm the existing locations API shape for later use in the location picker.",
-            "status": "pending",
-            "testStrategy": "Manual repo inspection and a quick dev build to verify the current app compiles before changes."
+            "status": "done",
+            "testStrategy": "Manual repo inspection and a quick dev build to verify the current app compiles before changes.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.821Z"
           },
           {
             "id": 2,
@@ -2019,8 +2087,10 @@
               1
             ],
             "details": "Add frontend/src/features/inventory/api.ts (or equivalent) with typed functions for GET /inventory, GET /inventory/{food_item_id}, POST adjustment, and POST waste. Add hooks.ts exposing useInventoryQuery, useInventoryDetailQuery, usePostAdjustmentMutation, and usePostWasteMutation with query keys like ['inventory'] and invalidation on success. Keep Decimal fields as strings from the API and avoid adding Decimal.js.",
-            "status": "pending",
-            "testStrategy": "Typecheck the hooks and API layer against expected response/request shapes; verify query keys and invalidation logic are wired consistently."
+            "status": "done",
+            "testStrategy": "Typecheck the hooks and API layer against expected response/request shapes; verify query keys and invalidation logic are wired consistently.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.826Z"
           },
           {
             "id": 3,
@@ -2031,8 +2101,10 @@
               2
             ],
             "details": "Create the inventory pages/components so the main view renders Actual, Allocated, Available, Shortfall, Value, and Locations for each food item. Wire the table to use the inventory query and add sorting/filter controls as needed. Add a storage-location filter sourced from the existing storage location tree API rather than hardcoded location names. Ensure the page slot is mounted at paths.inventory and the placeholder is removed.",
-            "status": "pending",
-            "testStrategy": "Manual UI smoke test: open inventory route, confirm data loads, table columns render, and location filter changes results."
+            "status": "done",
+            "testStrategy": "Manual UI smoke test: open inventory route, confirm data loads, table columns render, and location filter changes results.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.831Z"
           },
           {
             "id": 4,
@@ -2043,8 +2115,10 @@
               3
             ],
             "details": "Add a detail route or panel for a selected food item that shows lots and transactions beneath the aggregate summary. Include a readable FIFO breakdown for decreases so users can see how lots were consumed. Reuse the inventory detail query and present dates, quantities, unit cost/value, and transaction types in a compact responsive layout.",
-            "status": "pending",
-            "testStrategy": "Manual drill-down test: open a food item from the list, confirm lots and transactions render, and verify FIFO breakdown appears on decrease-related activity."
+            "status": "done",
+            "testStrategy": "Manual drill-down test: open a food item from the list, confirm lots and transactions render, and verify FIFO breakdown appears on decrease-related activity.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.837Z"
           },
           {
             "id": 5,
@@ -2056,8 +2130,10 @@
               4
             ],
             "details": "Build modal components for inventory adjustments and waste actions using the mutation hooks. Forms should capture quantity, reason/type fields where required, and any notes needed by the backend contract. Use optimistic UI only if trivial; otherwise rely on invalidation of ['inventory'] and the detail query after success. Keep validation lightweight and consistent with the app’s existing frontend approach.",
-            "status": "pending",
-            "testStrategy": "Manual submit test: perform an adjustment and a waste action, confirm the POST calls fire, dialogs close, and inventory data refreshes."
+            "status": "done",
+            "testStrategy": "Manual submit test: perform an adjustment and a waste action, confirm the POST calls fire, dialogs close, and inventory data refreshes.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.843Z"
           },
           {
             "id": 6,
@@ -2071,25 +2147,27 @@
               5
             ],
             "details": "Remove any placeholder nav treatment for inventory and promote it into the main usable navigation alongside other catalog items. Verify the route label, active state, and mobile navigation all point to the new inventory page. Preserve AppShell layout and responsive behavior, and avoid introducing any Phase 9 dashboard cards or charts.",
-            "status": "pending",
-            "testStrategy": "Manual navigation smoke test across desktop and mobile widths to confirm Inventory appears in nav, route highlighting works, and AppShell layout is preserved."
+            "status": "done",
+            "testStrategy": "Manual navigation smoke test across desktop and mobile widths to confirm Inventory appears in nav, route highlighting works, and AppShell layout is preserved.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.848Z"
           }
         ],
-        "updatedAt": "2026-08-14T13:52:40.000Z"
+        "updatedAt": "2026-08-14T15:12:59.848Z"
       },
       {
-        "id": 9,
+        "id": "9",
         "title": "Create Purchase Lot Creation API and Integration with Manual Entry",
         "description": "Build the API endpoint to create purchase lots manually (without grocery trip). This enables users to enter inventory acquisitions before Phase 4 grocery trip integration.",
         "details": "POST /inventory/lots for manual purchase before Phase 4. grocery_trip_id always null.\n\ncreate_purchase_lot(db, ...): qty>0, cost>=0 Decimal, unit matches food item, optional storage_location_id must belong to household, optional expiration >= purchase_date. unit_cost = total_purchase_cost / original_quantity (Decimal). Lot remaining=original. Transaction type=purchase, source_type=manual.\n\nPydantic InventoryLotCreate/Read. Frontend Add Lot on inventory list/detail: food item select, qty, cost, dates, location dropdown from locations API, store/notes.\n\nPseudo-code:\nunit_cost = total_purchase_cost / original_quantity\ndb.add(InventoryLot(..., grocery_trip_id=None, remaining_quantity=original_quantity))\ndb.add(InventoryTransaction(transaction_type='purchase', quantity_delta=qty, cost_delta=total_purchase_cost))\n",
         "testStrategy": "pytest create lot+txn, unit_cost, validation (qty, cost, unit, location household), appears in GET /inventory value. Frontend form posts and invalidates queries.",
         "priority": "medium",
         "dependencies": [
-          1,
-          3,
-          6
+          "1",
+          "3",
+          "6"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -2097,8 +2175,10 @@
             "description": "Define the backend request and response schemas for manual lot creation and lot reads, including field validation and serialization rules.",
             "dependencies": [],
             "details": "Add Pydantic models for InventoryLotCreate and InventoryLotRead in the inventory schemas module. InventoryLotCreate should require food_item_id, original_quantity, total_purchase_cost, purchase_date, and canonical_unit, with optional expiration_date, storage_location_id, store, and notes. Enforce qty > 0, cost >= 0, and expiration_date >= purchase_date at the schema level where appropriate, while leaving household ownership checks to the service layer. InventoryLotRead should expose lot identifiers, food item info, quantities, unit_cost, dates, location, notes, and transaction metadata needed by the UI.",
-            "status": "pending",
-            "testStrategy": "Unit test schema validation for positive quantity, nonnegative cost, and date constraints; verify response serialization shape matches API expectations."
+            "status": "done",
+            "testStrategy": "Unit test schema validation for positive quantity, nonnegative cost, and date constraints; verify response serialization shape matches API expectations.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.854Z"
           },
           {
             "id": 2,
@@ -2108,8 +2188,10 @@
               1
             ],
             "details": "Create backend/app/services/inventory_lots.py with create_purchase_lot(db, household_id, user_id, ...). Validate that the food item belongs to the household, the unit matches the food item canonical unit, and any supplied storage_location_id belongs to the same household. Compute unit_cost as total_purchase_cost / original_quantity using Decimal, create an InventoryLot with grocery_trip_id=None and remaining_quantity equal to original_quantity, and create a matching InventoryTransaction with transaction_type='purchase' and source_type='manual'. Ensure the service rejects invalid quantity, cost, unit, location, and expiration date inputs with domain errors.",
-            "status": "pending",
-            "testStrategy": "pytest service tests for valid creation, unit_cost calculation, grocery_trip_id being null, household location validation, and expiration-date validation."
+            "status": "done",
+            "testStrategy": "pytest service tests for valid creation, unit_cost calculation, grocery_trip_id being null, household location validation, and expiration-date validation.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.859Z"
           },
           {
             "id": 3,
@@ -2119,8 +2201,10 @@
               2
             ],
             "details": "Add a FastAPI router endpoint in the inventory API module for POST /inventory/lots. The handler should depend on get_current_user and get_db, parse InventoryLotCreate, call create_purchase_lot, and map service/domain errors to HTTPException with appropriate status codes. Return the InventoryLotRead representation of the created lot, and keep the route limited to manual purchases with grocery_trip_id always null.",
-            "status": "pending",
-            "testStrategy": "FastAPI TestClient tests for successful POST, auth handling, and HTTP error mapping for invalid food item, unit mismatch, and invalid location."
+            "status": "done",
+            "testStrategy": "FastAPI TestClient tests for successful POST, auth handling, and HTTP error mapping for invalid food item, unit mismatch, and invalid location.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.865Z"
           },
           {
             "id": 4,
@@ -2131,31 +2215,33 @@
               3
             ],
             "details": "Implement the Add Lot form in the inventory frontend, mirroring existing food-item form patterns. Include a food item selector, quantity, total cost, purchase date, expiration date, location dropdown sourced from the locations API, store, and notes fields. On submit, post to /inventory/lots, then invalidate relevant inventory and value queries so the new lot appears immediately in the inventory list and detail views. Handle loading, validation, and error states consistently with the app's existing form conventions.",
-            "status": "pending",
-            "testStrategy": "Frontend integration test or component test to confirm the form posts correct payload, refreshes inventory queries on success, and shows validation errors from the API."
+            "status": "done",
+            "testStrategy": "Frontend integration test or component test to confirm the form posts correct payload, refreshes inventory queries on success, and shows validation errors from the API.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.870Z"
           }
         ],
-        "updatedAt": "2026-08-14T13:52:40.000Z"
+        "updatedAt": "2026-08-14T15:12:59.870Z"
       },
       {
-        "id": 10,
+        "id": "10",
         "title": "Comprehensive Testing and Validation of Inventory System",
         "description": "Write comprehensive test suite covering FIFO correctness, inventory invariants, concurrent access, and end-to-end workflows. Ensure system meets all acceptance criteria.",
         "details": "pytest + FastAPI TestClient, existing conftest/auth patterns (see backend/tests/test_food_items_api.py). SQLAlchemy Session fixtures, not Django TestCase/factory_boy unless already in repo.\n\nMust cover PRD tests: FIFO one/multi/partial; value after issue; Available clamp + Shortfall; waste FIFO cost; concurrent issue with with_for_update (two Sessions/connections); unit compatibility on adjust; Actual never negative.\n\nAlso: household isolation, append-only transactions, zero-qty lots persist, Decimal not float.\n\nDo not require Jest/RTL. Acceptance: lots in aggregate with value; drill-down lots/costs/expirations/txns; decrease/waste FIFO+history; never negative Actual; use-soon visible.\n\nPseudo-code:\nwith pytest.raises(InsufficientInventoryError):\n    adjust_inventory(db, ..., quantity_delta=Decimal('-10'))\n",
         "testStrategy": "Run pytest backend/tests/test_inventory*.py until FIFO, aggregates, concurrency, and API acceptance are green.",
         "priority": "high",
         "dependencies": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -2163,8 +2249,10 @@
             "description": "Create a backend test module for FIFO correctness covering one-lot, multi-lot, and partial-issue scenarios against the inventory adjustment service.",
             "dependencies": [],
             "details": "Add a new file such as backend/tests/test_inventory_fifo.py. Use existing pytest fixtures and SQLAlchemy Session patterns from backend/tests/test_food_items_api.py. Verify FIFO consumption order, remaining lot quantities, and cost allocation for single-lot, multi-lot, and partial-lot issues. Keep assertions on Decimal values and lot-level history.",
-            "status": "pending",
-            "testStrategy": "Run the FIFO-focused pytest module and assert exact lot depletion/order and Decimal cost breakdowns."
+            "status": "done",
+            "testStrategy": "Run the FIFO-focused pytest module and assert exact lot depletion/order and Decimal cost breakdowns.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.875Z"
           },
           {
             "id": 2,
@@ -2174,8 +2262,10 @@
               1
             ],
             "details": "Create backend/tests/test_inventory_aggregates.py (or extend the service tests already in repo). Cover actual/allocated/available/shortfall calculations, ensure available never goes below zero, confirm shortfall is reported correctly, verify zero-qty lots still persist and remain visible where required, and ensure all computed values are Decimal rather than float. Include tests for value after issue and empty-inventory cases.",
-            "status": "pending",
-            "testStrategy": "Use pytest assertions on aggregate query results with mixed-cost lots; verify clamped availability, shortfall values, and Decimal typing."
+            "status": "done",
+            "testStrategy": "Use pytest assertions on aggregate query results with mixed-cost lots; verify clamped availability, shortfall values, and Decimal typing.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.880Z"
           },
           {
             "id": 3,
@@ -2186,8 +2276,10 @@
               2
             ],
             "details": "Add backend/tests/test_inventory_waste.py to validate waste removal consumes oldest lots first, returns the correct FIFO cost breakdown, and persists required reasons such as Spoiled, Discarded, Giveaway, and Correction. Assert that waste creates transaction records without mutating history in place, and that actual inventory never becomes negative after waste operations.",
-            "status": "pending",
-            "testStrategy": "Exercise waste API/service paths with known lot costs and check transaction rows, reason fields, and remaining quantities after each waste event."
+            "status": "done",
+            "testStrategy": "Exercise waste API/service paths with known lot costs and check transaction rows, reason fields, and remaining quantities after each waste event.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.886Z"
           },
           {
             "id": 4,
@@ -2199,8 +2291,10 @@
               3
             ],
             "details": "Add backend/tests/test_inventory_concurrency.py. Use two sessions/connections to verify with_for_update behavior on concurrent issue/adjust operations, preventing lost updates and preserving correct remaining quantities. Ensure the test covers contention on the same food item and asserts final state consistency after both sessions complete.",
-            "status": "pending",
-            "testStrategy": "Use transaction-scoped sessions to interleave reads/writes and confirm one session blocks or serializes correctly, then validate final inventory state."
+            "status": "done",
+            "testStrategy": "Use transaction-scoped sessions to interleave reads/writes and confirm one session blocks or serializes correctly, then validate final inventory state.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.891Z"
           },
           {
             "id": 5,
@@ -2212,8 +2306,10 @@
               4
             ],
             "details": "Create backend/tests/test_inventory_api.py using FastAPI TestClient and existing auth/conftest patterns. Validate GET /inventory and GET /inventory/{food_item_id}, including aggregate rows, lot drill-down, cost/expiration/transaction visibility, use-soon visibility, and household isolation (404 or no cross-household data leakage). Also verify decrease and waste flows surface updated history and append-only transactions.",
-            "status": "pending",
-            "testStrategy": "Drive the API through authenticated requests, compare response payloads to seeded fixtures, and ensure household-scoped access plus drill-down data completeness."
+            "status": "done",
+            "testStrategy": "Drive the API through authenticated requests, compare response payloads to seeded fixtures, and ensure household-scoped access plus drill-down data completeness.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.897Z"
           },
           {
             "id": 6,
@@ -2227,17 +2323,23 @@
               5
             ],
             "details": "Add or update backend/tests/test_inventory_acceptance.py to serve as a thin acceptance gate over the implemented behaviors: FIFO one/multi/partial, value after issue, available clamp and shortfall, waste FIFO cost, concurrency locking, unit compatibility on adjust, actual never negative, household isolation, append-only transactions, zero-qty lot persistence, and Decimal handling. Keep it aligned with the existing backend test layout and ensure the suite can be run selectively with pytest markers or file patterns.",
-            "status": "pending",
-            "testStrategy": "Run the full backend inventory test set together and confirm each acceptance criterion has at least one passing assertion path."
+            "status": "done",
+            "testStrategy": "Run the full backend inventory test set together and confirm each acceptance criterion has at least one passing assertion path.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:12:59.902Z"
           }
         ],
-        "updatedAt": "2026-08-14T13:52:40.000Z"
+        "updatedAt": "2026-08-14T15:12:59.902Z"
       }
     ],
     "metadata": {
-      "created": "2026-08-14T13:49:18.186Z",
-      "updated": "2026-08-14T13:52:40.000Z",
-      "description": "Tasks for phase-3-inventory context"
+      "version": "1.0.0",
+      "lastModified": "2026-08-14T15:12:59.902Z",
+      "taskCount": 10,
+      "completedCount": 10,
+      "tags": [
+        "phase-3-inventory"
+      ]
     }
   },
   "phase-4": {

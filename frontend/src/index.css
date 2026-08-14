@@ -603,6 +603,45 @@ code {
   opacity: 0.72;
 }
 
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 28, 20, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 40;
+}
+
+.modal-card {
+  width: min(100%, 32rem);
+  max-height: min(90vh, 44rem);
+  overflow: auto;
+  padding: 1.1rem 1.2rem 1.25rem;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: 0 16px 40px rgba(20, 28, 20, 0.18);
+}
+
+.modal-card h3 {
+  margin: 0;
+}
+
+.inventory-filters {
+  margin: 0 0 1rem;
+}
+
+.pill-warn {
+  background: rgba(180, 120, 20, 0.14);
+  color: #8a5a00;
+}
+
+.pill-danger {
+  background: rgba(160, 40, 40, 0.12);
+  color: var(--danger);
+}
+
 @media (max-width: 800px) {
   .app-body {
     grid-template-columns: 1fr;

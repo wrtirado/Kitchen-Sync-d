@@ -18,6 +18,11 @@ const setupLinks = [
     title: "Locations",
     description: "Match the seeded storage tree to your house.",
   },
+  {
+    to: paths.inventory,
+    title: "Inventory",
+    description: "Lots, FIFO value, adjustments, and use-soon visibility.",
+  },
 ] as const;
 
 export function HomePage() {
@@ -29,8 +34,8 @@ export function HomePage() {
       <h2>Welcome{user ? `, ${user.email.split("@")[0]}` : ""}</h2>
       <p className="lede">
         {household
-          ? `${household.name} already has starter categories and storage locations. Configure the catalog — no inventory, shopping, or recipe setup required.`
-          : "Starter categories and locations are ready. Configure the catalog without inventory workflows."}
+          ? `${household.name} already has starter categories and storage locations. Configure the catalog, then stock inventory.`
+          : "Starter categories and locations are ready. Configure the catalog, then stock inventory."}
       </p>
 
       <div className="setup-grid">
@@ -43,8 +48,8 @@ export function HomePage() {
       </div>
 
       <p className="status">
-        Phase 2 is catalog-only. Inventory lots, FIFO, grocery trips, recipes,
-        and shopping arrive in later phases.
+        Phase 3 inventory is live: add lots, adjust/waste with FIFO costing, and
+        watch expirations. Grocery trips, recipes, and shopping come later.
       </p>
     </section>
   );

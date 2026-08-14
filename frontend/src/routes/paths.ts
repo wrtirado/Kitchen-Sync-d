@@ -8,6 +8,7 @@ export const paths = {
   categories: "/categories",
   locations: "/locations",
   inventory: "/inventory",
+  inventoryDetail: (id: string) => `/inventory/${id}`,
   recipes: "/recipes",
   mealPlan: "/meal-plan",
   shopping: "/shopping",
@@ -17,18 +18,18 @@ export const paths = {
 
 export type AppPath = (typeof paths)[keyof typeof paths];
 
-/** Phase 2 catalog surfaces — usable immediately after sign-in. */
+/** Phase 2/3 catalog + inventory surfaces. */
 export const catalogNavItems = [
   { to: paths.home, label: "Home" },
   { to: paths.foodItems, label: "Food items" },
   { to: paths.categories, label: "Categories" },
   { to: paths.locations, label: "Locations" },
+  { to: paths.inventory, label: "Inventory" },
 ] as const;
 
 /** Later-phase placeholders — not part of catalog setup. */
 export const laterNavItems = [
   { to: paths.dashboard, label: "Dashboard" },
-  { to: paths.inventory, label: "Inventory" },
   { to: paths.recipes, label: "Recipes" },
   { to: paths.mealPlan, label: "Meal plan" },
   { to: paths.shopping, label: "Shopping" },

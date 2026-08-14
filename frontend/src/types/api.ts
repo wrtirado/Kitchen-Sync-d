@@ -138,3 +138,151 @@ export type StorageLocationUpdate = {
   sort_order?: number;
   active?: boolean;
 };
+
+export type InventoryLocation = {
+  id: string;
+  name: string;
+};
+
+export type InventoryListItem = {
+  food_item_id: string;
+  name: string;
+  category_id: string;
+  category_name: string;
+  canonical_unit: string;
+  actual: string;
+  allocated: string;
+  available: string;
+  shortfall: string;
+  value: string;
+  locations: InventoryLocation[];
+  last_purchase_date: string | null;
+};
+
+export type InventoryListResponse = {
+  items: InventoryListItem[];
+};
+
+export type InventoryLot = {
+  id: string;
+  household_id: string;
+  food_item_id: string;
+  grocery_trip_id: string | null;
+  original_quantity: string;
+  remaining_quantity: string;
+  canonical_unit: string;
+  total_purchase_cost: string;
+  unit_cost: string;
+  purchase_date: string;
+  expiration_date: string | null;
+  storage_location_id: string | null;
+  store: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+  expiration_status: "expired" | "expiring_soon" | "ok" | "no_expiration" | null;
+  days_until_expiration: number | null;
+  storage_location: InventoryLocation | null;
+};
+
+export type InventoryTransaction = {
+  id: string;
+  household_id: string;
+  food_item_id: string;
+  inventory_lot_id: string;
+  transaction_type: string;
+  quantity_delta: string;
+  cost_delta: string;
+  source_type: string;
+  source_id: string | null;
+  reason: string | null;
+  created_by: string;
+  created_at: string;
+};
+
+export type InventoryDetail = {
+  food_item_id: string;
+  name: string;
+  category_id: string;
+  category_name: string;
+  canonical_unit: string;
+  actual: string;
+  allocated: string;
+  available: string;
+  shortfall: string;
+  value: string;
+  locations: InventoryLocation[];
+  last_purchase_date: string | null;
+  lots: InventoryLot[];
+  recent_transactions: InventoryTransaction[];
+};
+
+export type FifoBreakdownRow = {
+  lot_id: string;
+  quantity_consumed: string;
+  cost_consumed: string;
+};
+
+export type InventoryAdjustmentCreate = {
+  food_item_id: string;
+  quantity_delta: string;
+  canonical_unit: string;
+  reason: string;
+  notes?: string | null;
+};
+
+export type InventoryAdjustment = {
+  food_item_id: string;
+  quantity_delta: string;
+  canonical_unit: string;
+  reason: string;
+  notes: string | null;
+  fifo_breakdown: FifoBreakdownRow[];
+  actual: string;
+  value: string;
+};
+
+export type WasteReason = "Spoiled" | "Discarded" | "Giveaway" | "Correction";
+
+export type InventoryWasteCreate = {
+  food_item_id: string;
+  quantity: string;
+  canonical_unit: string;
+  reason: WasteReason;
+  notes?: string | null;
+};
+
+export type InventoryWaste = {
+  food_item_id: string;
+  quantity: string;
+  canonical_unit: string;
+  reason: WasteReason;
+  notes: string | null;
+  cost_wasted: string;
+  fifo_breakdown: FifoBreakdownRow[];
+  actual: string;
+  value: string;
+};
+
+export type InventoryLotCreate = {
+  food_item_id: string;
+  original_quantity: string;
+  total_purchase_cost: string;
+  canonical_unit: string;
+  purchase_date: string;
+  expiration_date?: string | null;
+  storage_location_id?: string | null;
+  store?: string | null;
+  notes?: string | null;
+};
+
+export type ExpiringSoonGroup = {
+  food_item_id: string;
+  food_item_name: string;
+  canonical_unit: string;
+  lots: InventoryLot[];
+};
+
+export type ExpiringSoonResponse = {
+  items: ExpiringSoonGroup[];
+};
