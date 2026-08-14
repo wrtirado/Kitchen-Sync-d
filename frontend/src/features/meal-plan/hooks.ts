@@ -18,6 +18,7 @@ import type {
 import { useAuth } from "../auth/AuthProvider";
 import { inventoryQueryKey } from "../inventory/hooks";
 import { shoppingListQueryKey } from "../shopping/hooks";
+import { dashboardQueryKey } from "../dashboard/hooks";
 
 export const mealPlanQueryKey = ["meal-plan"] as const;
 
@@ -46,6 +47,7 @@ function useInvalidatePlanner() {
     void queryClient.invalidateQueries({ queryKey: mealPlanQueryKey });
     void queryClient.invalidateQueries({ queryKey: inventoryQueryKey });
     void queryClient.invalidateQueries({ queryKey: shoppingListQueryKey });
+    void queryClient.invalidateQueries({ queryKey: dashboardQueryKey });
   };
 }
 

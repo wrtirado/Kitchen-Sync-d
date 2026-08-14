@@ -596,6 +596,82 @@ code {
   font-size: 0.95rem;
 }
 
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.85rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.metric-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.5);
+  min-width: 0;
+}
+
+.metric-card:hover {
+  background: var(--accent-soft);
+}
+
+.metric-card h3 {
+  margin: 0.15rem 0 0.35rem;
+  font-size: 1.02rem;
+}
+
+.metric-value {
+  margin: 0;
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+}
+
+.shortcut-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.4rem 0 0.75rem;
+}
+
+.shortcut-chip {
+  text-decoration: none;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.shortcut-chip:hover,
+.shortcut-chip:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}
+
+.empty-state {
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 1.1rem 1.15rem;
+  background: rgba(255, 255, 255, 0.4);
+  display: grid;
+  gap: 0.45rem;
+  justify-items: start;
+}
+
+.empty-state h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.empty-state p {
+  margin: 0;
+  color: var(--muted);
+}
+
 .nav-section-label {
   margin: 0.75rem 0.7rem 0.2rem;
   font-size: 0.7rem;
@@ -835,6 +911,22 @@ code {
 
   .page-header-row {
     flex-direction: column;
+  }
+
+  .metric-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .shortcut-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shortcut-chip {
+    text-align: center;
+    min-height: 2.75rem;
+    display: grid;
+    place-items: center;
   }
 
   .planner-grid {

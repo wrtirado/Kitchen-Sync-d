@@ -17,6 +17,7 @@ from app.services.food_items import (
 from app.services.grocery_trip_errors import GroceryTripValidationError
 from app.services.inventory_errors import InventoryValidationError
 from app.services.inventory_lots import create_purchase_lot
+from app.services.messages import QTY_POSITIVE
 from app.services.units import (
     IncompatibleUnitError,
     UnknownUnitError,
@@ -126,7 +127,7 @@ def _write_purchase_line(
     unit_cost = line.actual_total_price / qty_canonical
     if unit_cost <= 0:
         raise GroceryTripValidationError(
-            "unit_cost must be greater than zero",
+            QTY_POSITIVE,
             field="actual_total_price",
             code="invalid_cost",
         )

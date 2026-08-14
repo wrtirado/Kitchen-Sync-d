@@ -1,4 +1,5 @@
 import { FormEvent, useState } from "react";
+import { copy } from "../../utils/copy";
 import { ApiError } from "../../api/client";
 import type { InventoryWaste, WasteReason } from "../../types/api";
 import { FifoBreakdownTable, Modal } from "./Modal";
@@ -31,7 +32,7 @@ export function WasteModal({
     event.preventDefault();
     setError(null);
     if (!quantity.trim() || Number(quantity) <= 0) {
-      setError("Quantity must be greater than zero");
+      setError(copy.qtyPositive);
       return;
     }
     try {

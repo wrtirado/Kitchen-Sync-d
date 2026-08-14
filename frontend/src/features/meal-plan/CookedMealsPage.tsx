@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ApiError } from "../../api/client";
+import { EmptyState } from "../../components/EmptyState";
 import { paths } from "../../routes/paths";
 import { formatQty } from "../inventory/format";
 import { useCookedMealsQuery } from "./hooks";
@@ -34,7 +35,12 @@ export function CookedMealsPage() {
         </p>
       )}
       {!query.isPending && items.length === 0 && (
-        <p className="status">No cooked meals yet.</p>
+        <EmptyState
+          title="No cooked meals yet"
+          explanation="Mark a planned meal cooked to issue FIFO lots and store Actual cost."
+          actionTo={paths.mealPlan}
+          actionLabel="Plan meal"
+        />
       )}
       <ul className="setup-grid">
         {items.map((row) => (

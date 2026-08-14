@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ApiError } from "../../api/client";
+import { EmptyState } from "../../components/EmptyState";
 import { paths } from "../../routes/paths";
 import { formatMoney } from "../inventory/format";
 import { useGroceryTripsQuery } from "./hooks";
@@ -37,7 +38,12 @@ export function GroceryTripListPage() {
         </p>
       )}
       {listQuery.isSuccess && listQuery.data.items.length === 0 && (
-        <p className="status">No trips yet. Record a purchase to see it here.</p>
+        <EmptyState
+          title="No trips yet"
+          explanation="Record a store run to create FIFO lots. Checkoff on the shopping list is not a purchase."
+          actionTo={paths.groceryTripNew}
+          actionLabel="Record trip"
+        />
       )}
       {listQuery.isSuccess && listQuery.data.items.length > 0 && (
         <div className="table-wrap">

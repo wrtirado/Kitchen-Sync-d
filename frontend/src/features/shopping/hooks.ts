@@ -11,6 +11,7 @@ import type {
   ShoppingListManualCreate,
 } from "../../types/api";
 import { useAuth } from "../auth/AuthProvider";
+import { dashboardQueryKey } from "../dashboard/hooks";
 
 export const shoppingListQueryKey = ["shopping-list"] as const;
 
@@ -40,6 +41,7 @@ export function useCreateManualShoppingItemMutation() {
       createManualShoppingItem(token!, payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: shoppingListQueryKey });
+      void queryClient.invalidateQueries({ queryKey: dashboardQueryKey });
     },
   });
 }
@@ -57,6 +59,7 @@ export function useUpdateShoppingListItemMutation() {
     }) => updateShoppingListItem(token!, id, payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: shoppingListQueryKey });
+      void queryClient.invalidateQueries({ queryKey: dashboardQueryKey });
     },
   });
 }
@@ -68,6 +71,7 @@ export function useDeleteShoppingListItemMutation() {
     mutationFn: (id: string) => deleteShoppingListItem(token!, id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: shoppingListQueryKey });
+      void queryClient.invalidateQueries({ queryKey: dashboardQueryKey });
     },
   });
 }

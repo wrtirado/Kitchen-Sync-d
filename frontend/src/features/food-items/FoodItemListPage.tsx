@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { EmptyState } from "../../components/EmptyState";
 import { paths } from "../../routes/paths";
 import { useCategoriesQuery, useFoodItemsQuery } from "./hooks";
 
@@ -40,9 +41,12 @@ export function FoodItemListPage() {
         </p>
       )}
       {itemsQuery.isSuccess && itemsQuery.data.length === 0 && (
-        <p className="status">
-          No food items yet. Add your first canonical item to start the catalog.
-        </p>
+        <EmptyState
+          title="No food items yet"
+          explanation="Canonical items are the vocabulary for lots, recipes, and shopping."
+          actionTo={paths.foodItemNew}
+          actionLabel="Add food item"
+        />
       )}
 
       {itemsQuery.isSuccess && itemsQuery.data.length > 0 && (

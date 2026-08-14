@@ -20,6 +20,7 @@ from app.services.inventory_errors import (
     InventoryNotFoundError,
     InventoryValidationError,
 )
+from app.services.messages import QTY_POSITIVE
 from app.services.units import (
     convert_units,
     validate_canonical_unit,
@@ -82,7 +83,7 @@ def consume_inventory(
     qty = _as_decimal(quantity)
     if qty <= 0:
         raise InventoryValidationError(
-            "quantity must be greater than zero",
+            QTY_POSITIVE,
             field="quantity",
             code="invalid_quantity",
         )

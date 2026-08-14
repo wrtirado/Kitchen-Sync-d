@@ -7,6 +7,7 @@ import {
 import type { GroceryTripCreate } from "../../types/api";
 import { useAuth } from "../auth/AuthProvider";
 import { inventoryQueryKey } from "../inventory/hooks";
+import { dashboardQueryKey } from "../dashboard/hooks";
 
 export const groceryTripsQueryKey = ["grocery-trips"] as const;
 
@@ -40,6 +41,7 @@ export function useCreateGroceryTripMutation() {
       void queryClient.invalidateQueries({ queryKey: inventoryQueryKey });
       void queryClient.invalidateQueries({ queryKey: ["food-items"] });
       void queryClient.invalidateQueries({ queryKey: ["shopping-list"] });
+      void queryClient.invalidateQueries({ queryKey: dashboardQueryKey });
     },
   });
 }

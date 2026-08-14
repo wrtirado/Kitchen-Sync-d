@@ -1,6 +1,7 @@
 export const paths = {
   login: "/login",
   home: "/",
+  catalog: "/catalog",
   foodItems: "/food-items",
   foodItemNew: "/food-items/new",
   foodItemDetail: (id: string) => `/food-items/${id}`,
@@ -28,7 +29,8 @@ export type AppPath = (typeof paths)[keyof typeof paths];
 
 /** Phase 2/3 catalog + inventory surfaces. */
 export const catalogNavItems = [
-  { to: paths.home, label: "Home" },
+  { to: paths.home, label: "Dashboard" },
+  { to: paths.catalog, label: "Catalog" },
   { to: paths.foodItems, label: "Food items" },
   { to: paths.categories, label: "Categories" },
   { to: paths.locations, label: "Locations" },
@@ -40,10 +42,8 @@ export const catalogNavItems = [
   { to: paths.shopping, label: "Shopping" },
 ] as const;
 
-/** Later-phase placeholders — not part of catalog setup. */
-export const laterNavItems = [
-  { to: paths.dashboard, label: "Dashboard" },
-] as const;
+/** @deprecated Prefer catalogNavItems */
+export const laterNavItems = [] as const;
 
-/** @deprecated Prefer catalogNavItems + laterNavItems */
-export const shellNavItems = [...catalogNavItems, ...laterNavItems] as const;
+/** @deprecated Prefer catalogNavItems */
+export const shellNavItems = [...catalogNavItems] as const;

@@ -653,3 +653,99 @@ export type ShoppingListPrefillTripResponse = {
   items: ShoppingListPrefillTripItem[];
 };
 
+export type DashboardPeriod = "current" | "last_month" | "last_week";
+
+export type MetricLabel =
+  | "Actual"
+  | "Allocated"
+  | "Available"
+  | "Shortfall"
+  | "Estimated"
+  | "On Shopping List";
+
+export type MoneyMetric = {
+  key: string;
+  name: string;
+  value: string;
+  unit: "USD";
+  label: MetricLabel;
+  period_scope: "current" | "month" | "week";
+  help_text: string | null;
+};
+
+export type CountMetric = {
+  key: string;
+  name: string;
+  value: number;
+  unit: "count";
+  label: MetricLabel;
+  period_scope: "current" | "month" | "week";
+  help_text: string | null;
+};
+
+export type PlannedMealCostMetric = MoneyMetric & {
+  breakdown: {
+    stocked_cost: string;
+    stocked_label: MetricLabel;
+    unresolved_shortfall_qty: string;
+    unresolved_shortfall_label: MetricLabel;
+  };
+};
+
+export type ShoppingRequiredLine = {
+  food_item_id: string;
+  food_item_name: string;
+  quantity: string;
+  unit: string;
+  estimated_cash: string | null;
+  label: MetricLabel;
+  cash_label: MetricLabel | null;
+};
+
+export type ShoppingRequiredMetric = {
+  key: string;
+  name: string;
+  quantity: string;
+  quantity_label: MetricLabel;
+  estimated_cash: string | null;
+  cash_label: MetricLabel | null;
+  unit: "mixed";
+  period_scope: "current" | "month" | "week";
+  help_text: string | null;
+  lines: ShoppingRequiredLine[];
+};
+
+export type ExpiringSoonLotMetric = {
+  lot_id: string;
+  food_item_id: string;
+  food_item_name: string;
+  remaining_quantity: string;
+  canonical_unit: string;
+  expiration_date: string | null;
+  days_until_expiration: number | null;
+  expiration_status: string;
+};
+
+export type ExpiringSoonMetric = CountMetric & {
+  lots: ExpiringSoonLotMetric[];
+};
+
+export type DashboardResponse = {
+  period: {
+    requested: DashboardPeriod;
+    month_start: string;
+    month_end: string;
+    week_start: string;
+    week_end: string;
+  };
+  inventory_value: MoneyMetric;
+  purchases: MoneyMetric;
+  consumed: MoneyMetric;
+  waste: MoneyMetric;
+  planned_meal_cost: PlannedMealCostMetric;
+  additional_shopping: ShoppingRequiredMetric;
+  planned_meals: CountMetric;
+  expiring_soon: ExpiringSoonMetric;
+};
+
+

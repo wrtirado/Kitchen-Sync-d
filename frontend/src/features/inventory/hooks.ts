@@ -53,6 +53,7 @@ export function useExpiringSoonQuery() {
 
 function invalidateInventory(queryClient: ReturnType<typeof useQueryClient>) {
   void queryClient.invalidateQueries({ queryKey: inventoryQueryKey });
+  void queryClient.invalidateQueries({ queryKey: ["dashboard"] });
 }
 
 export function usePostAdjustmentMutation() {

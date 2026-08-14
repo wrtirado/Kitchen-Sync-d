@@ -1,7 +1,9 @@
 import { FormEvent, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiError } from "../../api/client";
+import { EmptyState } from "../../components/EmptyState";
 import { paths } from "../../routes/paths";
+import { copy } from "../../utils/copy";
 import type { ShoppingListItem } from "../../types/api";
 import { useFoodItemsQuery } from "../food-items/hooks";
 import { formatQty } from "../inventory/format";
@@ -39,11 +41,11 @@ export function ShoppingListPage() {
     event.preventDefault();
     setError(null);
     if (!foodItemId) {
-      setError("Pick a food item");
+      setError(copy.pickFoodItem);
       return;
     }
     if (!qty.trim() || Number(qty) <= 0) {
-      setError("Quantity must be greater than zero");
+      setError(copy.qtyPositive);
       return;
     }
     try {
@@ -183,9 +185,12 @@ export function ShoppingListPage() {
       {error && <p className="form-error">{error}</p>}
 
       {listQuery.isSuccess && items.length === 0 && (
-        <p className="status">
-          Nothing to buy. Plan meals with shortfall, or add a manual item.
-        </p>
+        <EmptyState
+          title="Nothing to buy"
+          explanation={copy.shoppingHint}
+          actionTo={paths.mealPlan}
+          actionLabel="Plan meal"
+        />
       )}
 
       {listQuery.isSuccess && items.length > 0 && (
@@ -241,7 +246,7 @@ export function ShoppingListPage() {
                       }
                     >
                       {item.source_type === "MEAL_PLAN_DERIVED"
-                        ? "Meal plan"
+                        ? "Shortfall"
                         : "Manual"}
                     </span>
                   </td>

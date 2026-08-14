@@ -27,6 +27,7 @@ from app.services.meal_plan_errors import (
     MealPlanNotFoundError,
     MealPlanValidationError,
 )
+from app.services.messages import QTY_POSITIVE
 from app.services.units import (
     IncompatibleUnitError,
     UnknownUnitError,
@@ -98,7 +99,7 @@ def _canonical_quantity(
     qty = _as_decimal(quantity)
     if qty <= 0:
         raise MealPlanValidationError(
-            "quantity must be greater than zero",
+            QTY_POSITIVE,
             field=f"{field_prefix}.quantity",
             code="invalid_quantity",
         )

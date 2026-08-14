@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { ApiError } from "../../api/client";
+import { copy } from "../../utils/copy";
 import type { InventoryAdjustment } from "../../types/api";
 import { FifoBreakdownTable, Modal } from "./Modal";
 import { usePostAdjustmentMutation } from "./hooks";
@@ -26,7 +27,7 @@ export function AdjustModal({
     setError(null);
     const abs = quantity.trim();
     if (!abs || Number(abs) === 0) {
-      setError("Enter a nonzero quantity");
+      setError(copy.nonzeroQty);
       return;
     }
     const signed = direction === "increase" ? abs : `-${abs.replace(/^-/, "")}`;

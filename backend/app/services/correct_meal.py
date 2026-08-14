@@ -25,6 +25,7 @@ from app.services.food_items import get_food_item
 from app.services.inventory_aggregates import get_inventory_summary
 from app.services.inventory_errors import InsufficientInventoryError
 from app.services.meal_plan_errors import MealPlanValidationError
+from app.services.messages import QTY_POSITIVE
 from app.services.units import convert_units, validate_unit_compatibility
 
 
@@ -69,7 +70,7 @@ def _canonical(
     qty = _as_decimal(quantity)
     if qty <= 0:
         raise MealPlanValidationError(
-            "quantity must be greater than zero",
+            QTY_POSITIVE,
             field=f"{field_prefix}.quantity",
             code="invalid_quantity",
         )
@@ -284,6 +285,7 @@ def correct_cooked_meal(
                 source_id=correction.id,
                 reason="reversal",
             )
+        db.flush()
 
         issues: list[IngredientIssueDetail] = []
         deficiencies: list[dict] = []

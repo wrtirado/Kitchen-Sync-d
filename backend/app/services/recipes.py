@@ -21,6 +21,7 @@ from app.services.recipe_errors import (
     RecipeNotFoundError,
     RecipeValidationError,
 )
+from app.services.messages import QTY_POSITIVE
 from app.services.units import (
     IncompatibleUnitError,
     UnknownUnitError,
@@ -98,7 +99,7 @@ def _validate_ingredient_against_food_item(
         )
     if quantity <= 0:
         raise RecipeValidationError(
-            "quantity must be greater than zero",
+            QTY_POSITIVE,
             field=f"{field_prefix}.quantity",
             code="invalid_quantity",
         )

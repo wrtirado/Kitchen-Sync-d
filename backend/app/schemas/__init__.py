@@ -7,6 +7,11 @@ from app.schemas.auth import (
     MeResponse,
     TokenResponse,
 )
+from app.schemas.dashboard import (
+    DashboardPeriod,
+    DashboardResponse,
+    MetricLabel,
+)
 from app.schemas.category import (
     FoodCategoryCreate,
     FoodCategoryRead,
@@ -74,6 +79,9 @@ from app.schemas.units import (
 
 __all__ = [
     "CanonicalUnitValidationResult",
+    "DashboardPeriod",
+    "DashboardResponse",
+    "MetricLabel",
     "ExpiringSoonResponse",
     "FieldErrorDetail",
     "FoodCategoryCreate",

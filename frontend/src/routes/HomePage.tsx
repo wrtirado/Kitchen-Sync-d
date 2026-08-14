@@ -73,8 +73,9 @@ export function HomePage() {
       </div>
 
       <p className="status">
-        Phase 8 cook is live: mark planned meals cooked to issue FIFO lots,
-        then correct with an audit trail. Shopping follows remaining shortfalls.
+        Phase 9 dashboard is live: Actual inventory value, cooked cost, waste,
+        Estimated planned cost, and Shortfall shopping — all projections of
+        domain records.
       </p>
     </section>
   );

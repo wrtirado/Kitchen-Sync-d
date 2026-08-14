@@ -28,6 +28,7 @@ from app.services.meal_plan_errors import (
     MealPlanNotFoundError,
     MealPlanValidationError,
 )
+from app.services.messages import QTY_POSITIVE
 from app.services.recipes import get_recipe
 from app.services.shopping_reconciliation import (
     AllocationSummary,
@@ -132,7 +133,7 @@ def _canonical_quantity(
         )
     if quantity <= 0:
         raise MealPlanValidationError(
-            "quantity must be greater than zero",
+            QTY_POSITIVE,
             field=f"{field_prefix}.quantity",
             code="invalid_quantity",
         )

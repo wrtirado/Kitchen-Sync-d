@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ApiError } from "../../api/client";
+import { EmptyState } from "../../components/EmptyState";
 import { paths } from "../../routes/paths";
 import { useRecipesQuery } from "./hooks";
 
@@ -33,7 +34,12 @@ export function RecipeListPage() {
         </p>
       )}
       {listQuery.isSuccess && listQuery.data.items.length === 0 && (
-        <p className="status">No recipes yet. Create a template to get started.</p>
+        <EmptyState
+          title="No recipes yet"
+          explanation="Create a template from canonical food items. Saving never moves inventory."
+          actionTo={paths.recipeNew}
+          actionLabel="Create recipe"
+        />
       )}
       {listQuery.isSuccess && listQuery.data.items.length > 0 && (
         <div className="table-wrap">

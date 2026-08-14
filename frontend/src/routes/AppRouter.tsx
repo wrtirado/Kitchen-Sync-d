@@ -1,6 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "../components/AppShell";
-import { PlaceholderPage } from "../components/PlaceholderPage";
 import { ProtectedRoute } from "../components/ProtectedRoute";
 import { LoginPage } from "../features/auth/LoginPage";
 import { FoodItemDetailPage } from "../features/food-items/FoodItemDetailPage";
@@ -21,6 +20,7 @@ import { ShoppingListPage } from "../features/shopping/ShoppingListPage";
 import { RecipeDetailPage } from "../features/recipes/RecipeDetailPage";
 import { RecipeFormPage } from "../features/recipes/RecipeFormPage";
 import { RecipeListPage } from "../features/recipes/RecipeListPage";
+import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { HomePage } from "./HomePage";
 import { paths } from "./paths";
 
@@ -32,7 +32,8 @@ export function AppRouter() {
 
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>
-            <Route index element={<HomePage />} />
+            <Route index element={<DashboardPage />} />
+            <Route path={paths.catalog} element={<HomePage />} />
             <Route path={paths.foodItems} element={<FoodItemListPage />} />
             <Route
               path={paths.foodItemNew}
@@ -54,15 +55,7 @@ export function AppRouter() {
               path={paths.locations}
               element={<LocationManagementPage />}
             />
-            <Route
-              path={paths.dashboard}
-              element={
-                <PlaceholderPage
-                  title="Dashboard"
-                  description="Household food economics and operational metrics."
-                />
-              }
-            />
+            <Route path={paths.dashboard} element={<Navigate to={paths.home} replace />} />
             <Route
               path={paths.inventory}
               element={<InventoryListPage />}

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { EmptyState } from "../../components/EmptyState";
 import { paths } from "../../routes/paths";
 import { flattenLocationTree } from "../locations/treeUtils";
 import { useLocationTreeQuery } from "../locations/hooks";
@@ -101,7 +102,12 @@ export function InventoryListPage() {
         </p>
       )}
       {listQuery.isSuccess && listQuery.data.items.length === 0 && (
-        <p className="status">No stock yet. Add a purchase lot to get started.</p>
+        <EmptyState
+          title="No stock yet"
+          explanation="Actual remaining lots show up here after a grocery trip or added purchase."
+          actionTo={paths.groceryTripNew}
+          actionLabel="Add purchase"
+        />
       )}
 
       {listQuery.isSuccess && listQuery.data.items.length > 0 && (

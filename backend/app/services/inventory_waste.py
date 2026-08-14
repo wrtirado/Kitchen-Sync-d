@@ -10,6 +10,7 @@ from app.schemas.inventory import WasteReason
 from app.services.fifo import consume_inventory, load_food_item_or_raise
 from app.services.inventory_aggregates import get_aggregate
 from app.services.inventory_errors import InventoryValidationError
+from app.services.messages import QTY_POSITIVE
 from app.services.units import convert_units, validate_canonical_unit, validate_unit_compatibility
 
 
@@ -40,7 +41,7 @@ def record_waste(
     qty = _as_decimal(quantity)
     if qty <= 0:
         raise InventoryValidationError(
-            "quantity must be greater than zero",
+            QTY_POSITIVE,
             field="quantity",
             code="invalid_quantity",
         )

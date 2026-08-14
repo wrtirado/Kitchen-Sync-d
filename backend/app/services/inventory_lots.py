@@ -8,6 +8,7 @@ from app.models import InventoryLot, InventoryTransaction
 from app.services.fifo import load_food_item_or_raise
 from app.services.inventory_errors import InventoryValidationError
 from app.services.locations import get_location
+from app.services.messages import QTY_POSITIVE
 from app.services.units import convert_units, validate_canonical_unit, validate_unit_compatibility
 
 
@@ -44,7 +45,7 @@ def create_purchase_lot(
     cost = _as_decimal(total_purchase_cost)
     if qty <= 0:
         raise InventoryValidationError(
-            "original_quantity must be greater than zero",
+            QTY_POSITIVE,
             field="original_quantity",
             code="invalid_quantity",
         )

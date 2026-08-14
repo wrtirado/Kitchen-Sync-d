@@ -6,6 +6,7 @@ import uuid
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.schemas.inventory import InventoryLotRead, Money
+from app.services.messages import QTY_POSITIVE
 
 
 class InlineFoodItemCreate(BaseModel):
@@ -35,9 +36,9 @@ class PurchaseLineCreate(BaseModel):
         if empty_identity:
             raise ValueError("Each purchase line needs food_item_id or inline_food_item")
         if self.actual_qty is None or self.actual_qty <= 0:
-            raise ValueError("actual_qty must be greater than zero")
+            raise ValueError(QTY_POSITIVE)
         if self.actual_total_price is None or self.actual_total_price <= 0:
-            raise ValueError("actual_total_price must be greater than zero")
+            raise ValueError(QTY_POSITIVE)
         return self
 
     def is_stub(self) -> bool:

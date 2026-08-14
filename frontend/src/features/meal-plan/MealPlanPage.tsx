@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiError } from "../../api/client";
+import { EmptyState } from "../../components/EmptyState";
 import { paths } from "../../routes/paths";
 import { formatQty } from "../inventory/format";
 import { todayIso } from "../inventory/format";
@@ -123,7 +124,12 @@ export function MealPlanPage() {
           <div className="manage-section">
             <h3>Inventory impact this week</h3>
             {weekQuery.data.inventory_impact.length === 0 ? (
-              <p className="status">No planned allocations yet.</p>
+              <EmptyState
+                title="No planned allocations yet"
+                explanation="Add a meal to this week. Allocated quantities reduce Available immediately; Actual lots stay put until you cook or shop."
+                actionTo={paths.recipes}
+                actionLabel="Open recipes"
+              />
             ) : (
               <div className="table-wrap">
                 <table className="data-table">

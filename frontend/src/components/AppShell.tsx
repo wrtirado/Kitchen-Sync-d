@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../features/auth/AuthProvider";
 import { useLogoutAction } from "../features/auth/hooks";
-import { catalogNavItems, laterNavItems } from "../routes/paths";
+import { catalogNavItems } from "../routes/paths";
 
 export function AppShell() {
   const { user, household } = useAuth();
@@ -85,21 +85,6 @@ export function AppShell() {
                 isActive ? "nav-link active" : "nav-link"
               }
               end={item.to === "/"}
-              onClick={() => setNavOpen(false)}
-            >
-              {item.label}
-            </NavLink>
-          ))}
-          <p className="nav-section-label">Later phases</p>
-          {laterNavItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                isActive
-                  ? "nav-link nav-link-muted active"
-                  : "nav-link nav-link-muted"
-              }
               onClick={() => setNavOpen(false)}
             >
               {item.label}

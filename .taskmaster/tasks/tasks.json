@@ -5746,14 +5746,14 @@
   "phase-9": {
     "tasks": [
       {
-        "id": 1,
+        "id": "1",
         "title": "Build dashboard aggregation query endpoint",
         "description": "Verify the backend can expose a read-only dashboard projection endpoint that aggregates authoritative domain data for the current period and optional period filters.",
         "details": "Implement GET /dashboard?period=... as a pure projection over existing lots, transactions, planned meal instances, shopping shortfalls, and expiration data. Keep all math on the backend using decimal-safe arithmetic and avoid persisting dashboard-specific balances. Pseudocode: fetch lots/txs/instances by period; aggregate inventory value from remaining FIFO lots; sum purchases from grocery trip acquisition transactions; sum cooked consumption from FIFO cost issued to cooked instances; sum waste from waste transactions; compute planned meal cost from allocations with stocked vs unresolved shortage split; count planned PLANNED instances; derive expiring-soon lots by threshold. Return a payload that clearly labels actual vs estimated values and includes unresolved shortfall quantities and estimated cash only when explicitly labeled. Ensure projections reuse authoritative domain formulas rather than duplicating them in React.",
         "testStrategy": "Unit test aggregation helpers with fixture domain data; verify period filtering returns the expected subset; add snapshot/API contract tests to confirm all metric fields are present and labeled actual vs estimated; assert no dashboard-only persisted balance fields are read or written.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -5761,8 +5761,10 @@
             "description": "Review the existing FastAPI project structure and identify the exact files, domain models, and helper modules needed to implement the dashboard projection without introducing any persisted dashboard state.",
             "dependencies": [],
             "details": "Inspect backend/app/api/dashboard.py, services/dashboard.py, and the domain/service modules for lots, InventoryTransaction, MealPlanInstance, shopping shortfall, and inventory_aggregates. Confirm how period filters are represented, where Decimal-safe math already exists, and which existing authoritative formulas must be reused. Document the endpoint contract and map each KPI to the source data and helper it should call.",
-            "status": "pending",
-            "testStrategy": "Repo inspection checklist plus a short architecture note verifying the target modules, data sources, and reusable aggregation helpers are identified."
+            "status": "done",
+            "testStrategy": "Repo inspection checklist plus a short architecture note verifying the target modules, data sources, and reusable aggregation helpers are identified.",
+            "updatedAt": "2026-08-14T17:24:18.638Z",
+            "parentId": "undefined"
           },
           {
             "id": 2,
@@ -5772,8 +5774,10 @@
               1
             ],
             "details": "Create or extend backend/app/services/dashboard.py with a pure query service that loads lots, transactions, meal instances, and shortfalls for the requested period, then computes inventory value from remaining FIFO lots, purchases from acquisition transactions, cooked consumption from FIFO issued cost, waste from waste transactions, planned meal cost split into stocked versus unresolved shortage, planned meal count, and expiring-soon lots. Keep all math backend-side, avoid dashboard-specific persistence, and return a structured DTO with actual vs estimated labels and unresolved shortfall quantities.",
-            "status": "pending",
-            "testStrategy": "Unit tests with fixture graphs covering stocked, partial, and unresolved cases; assert Decimal outputs, FIFO correctness, period filtering behavior, and no persistence writes."
+            "status": "done",
+            "testStrategy": "Unit tests with fixture graphs covering stocked, partial, and unresolved cases; assert Decimal outputs, FIFO correctness, period filtering behavior, and no persistence writes.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:18.652Z"
           },
           {
             "id": 3,
@@ -5783,8 +5787,10 @@
               2
             ],
             "details": "Add or update the response models for GET /dashboard in backend/app/api/dashboard.py or the relevant schema module to include metric name, value, unit, label type, period scope, and supporting breakdown fields. Ensure estimated values are explicitly labeled, especially estimated cash and unresolved shortfall quantities, and preserve stable field names for current inventory value, purchases, consumed food, waste, planned meal cost, planned meal count, and expiring-soon data.",
-            "status": "pending",
-            "testStrategy": "Schema and contract tests verifying required fields, value types, label enums, and that estimated metrics are never emitted without explicit estimated labeling."
+            "status": "done",
+            "testStrategy": "Schema and contract tests verifying required fields, value types, label enums, and that estimated metrics are never emitted without explicit estimated labeling.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:18.660Z"
           },
           {
             "id": 4,
@@ -5795,22 +5801,25 @@
               3
             ],
             "details": "Wire backend/app/api/dashboard.py into the authenticated FastAPI routing layer so GET /dashboard?period=... validates allowed period values, defaults sensibly when omitted, and delegates entirely to the dashboard query service. Return 200 with the serialized DTO and clear validation errors for invalid input. Ensure the endpoint remains read-only, does not expose or write dashboard balances, and keeps all accounting logic out of React.",
-            "status": "pending",
-            "testStrategy": "Integration tests for authenticated access, valid/invalid period parameters, default period handling, and response shape matching fixture data."
+            "status": "done",
+            "testStrategy": "Integration tests for authenticated access, valid/invalid period parameters, default period handling, and response shape matching fixture data.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:18.715Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T17:24:18.715Z"
       },
       {
-        "id": 2,
+        "id": "2",
         "title": "Define dashboard payload and metric labeling",
         "description": "Define and serialize the dashboard response contract so the UI can render all MVP metrics with consistent terminology and safe labeling.",
         "details": "Create a stable response schema for GET /dashboard that includes metric name, numeric value, unit, label type (Actual / Allocated / Available / Shortfall / Estimated), period scope, and any supporting breakdown needed by cards. Keep terminology consistent with the PRD and avoid false precision on estimated shopping cash by forcing explicit labels in the payload. Include fields for current inventory value, purchases this month, food consumed this month, food waste this month, planned meal cost this week, additional shopping required, planned meals this week, and items expiring soon. Pseudocode: map backend aggregates into a dashboard DTO; format decimals without rounding away authoritative precision; attach metadata for period and label semantics; validate that unresolved shortages never masquerade as actual cash.",
         "testStrategy": "Schema/contract tests for required response fields and types; API tests for estimate labeling and currency/quantity formatting; regression tests that compare payload values to known fixture records and ensure no field is ambiguously labeled.",
         "priority": "high",
         "dependencies": [
-          1
+          "1"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -5818,8 +5827,10 @@
             "description": "Create a dedicated Pydantic model module for the dashboard response contract, including a top-level DashboardResponse and reusable nested metric/breakdown schemas.",
             "dependencies": [],
             "details": "Add a file-level schema definition in the backend API layer (for example, app/schemas/dashboard.py) that models GET /dashboard as a read-only DTO. Include fields for metric name, numeric value, unit, label type, period scope, and optional supporting breakdown objects for card rendering. Keep the schema stable and serializable, and make the metric/value typing explicit enough to preserve authoritative decimal precision without UI-side recalculation.",
-            "status": "pending",
-            "testStrategy": "Schema tests that instantiate the models, serialize them to JSON, and verify required fields and nested structures are present with the expected types."
+            "status": "done",
+            "testStrategy": "Schema tests that instantiate the models, serialize them to JSON, and verify required fields and nested structures are present with the expected types.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:18.758Z"
           },
           {
             "id": 2,
@@ -5829,8 +5840,10 @@
               1
             ],
             "details": "Add a serializer/mapper file that takes the existing dashboard aggregate result object and maps it into DashboardResponse. Preserve authoritative precision by formatting decimals only at serialization time and never rounding away source precision. Explicitly set label types such as Actual, Allocated, Available, Shortfall, and Estimated for each metric, and attach period metadata so the UI can distinguish month vs week semantics. Ensure unresolved shortages are labeled as estimated or shortfall where appropriate and cannot be serialized as actual cash.",
-            "status": "pending",
-            "testStrategy": "Mapper unit tests using fixture aggregate objects to confirm field-by-field serialization, decimal preservation, and explicit label type assignment for estimated versus actual metrics."
+            "status": "done",
+            "testStrategy": "Mapper unit tests using fixture aggregate objects to confirm field-by-field serialization, decimal preservation, and explicit label type assignment for estimated versus actual metrics.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:18.771Z"
           },
           {
             "id": 3,
@@ -5841,23 +5854,26 @@
               2
             ],
             "details": "Create tests for the API response shape and labeling rules covering current inventory value, purchases this month, food consumed this month, food waste this month, planned meal cost this week, additional shopping required, planned meals this week, and items expiring soon. Validate that the payload includes only the required schema fields, that period metadata is populated consistently, and that unresolved shortages never appear as actual cash. Add fixture-based regression assertions to lock terminology to the PRD and to verify the schema remains stable across representative household states.",
-            "status": "pending",
-            "testStrategy": "API contract tests plus fixture regression tests that deserialize GET /dashboard responses, assert required metric names/units/labels, and confirm ambiguous or mis-labeled values are rejected."
+            "status": "done",
+            "testStrategy": "API contract tests plus fixture regression tests that deserialize GET /dashboard responses, assert required metric names/units/labels, and confirm ambiguous or mis-labeled values are rejected.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:18.787Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T17:24:18.787Z"
       },
       {
-        "id": 3,
+        "id": "3",
         "title": "Implement authoritative dashboard KPI computation",
         "description": "Implement the dashboard service layer that translates authoritative domain records into the exact KPI calculations required by the PRD.",
         "details": "Add a backend service or application-layer query handler that performs all KPI derivations in one place. Include FIFO inventory value from remaining lots, monthly purchases from acquisition transactions, monthly cooked consumption cost from actual FIFO issues, monthly waste cost, weekly planned meal cost using allocated quantities with a stocked-versus-unresolved split, unresolved shortfall quantity, planned meal count, and expiring-soon lot detection. Pseudocode: load data within requested period; for each lot compute remaining FIFO value; for each purchase transaction sum acquisition cost; for each cooked instance sum consumed FIFO cost; for each waste tx sum disposed FIFO cost; for each planned instance sum allocation estimates and unresolved shortfalls; for each lot compare expiration date to threshold; return domain-verified aggregates only. Keep logic deterministic and side-effect free.",
         "testStrategy": "Service-level tests using controlled fixture graphs covering stocked, partially stocked, and unresolved meals; verify each KPI matches hand-calculated FIFO outputs; include edge-case tests for zero inventory, mixed periods, and expiring-soon thresholds.",
         "priority": "high",
         "dependencies": [
-          1,
-          2
+          "1",
+          "2"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -5865,8 +5881,10 @@
             "description": "Inspect the existing dashboard.py module and related service interfaces to identify the authoritative domain records and helper methods already available for KPI derivation.",
             "dependencies": [],
             "details": "Map the current data access patterns for lots, purchase transactions, cook_issue transactions, waste transactions, planned meal instances, and expiration helpers. Note any existing decimal-safe utilities, repository methods, or application-layer query handlers that should be reused instead of duplicated.",
-            "status": "pending",
-            "testStrategy": "Static review plus a small smoke test to confirm dashboard.py imports and existing service calls resolve without circular dependencies."
+            "status": "done",
+            "testStrategy": "Static review plus a small smoke test to confirm dashboard.py imports and existing service calls resolve without circular dependencies.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:18.879Z"
           },
           {
             "id": 2,
@@ -5876,8 +5894,10 @@
               1
             ],
             "details": "Compute current inventory value from remaining FIFO lots by multiplying remaining quantity by unit cost and summing the result. Compute monthly purchases from acquisition transactions within the requested period using purchase cost totals, ensuring the calculations are deterministic and side-effect free.",
-            "status": "pending",
-            "testStrategy": "Fixture-based unit tests with known lot balances and acquisition transactions; assert exact decimal outputs for inventory value and monthly purchases."
+            "status": "done",
+            "testStrategy": "Fixture-based unit tests with known lot balances and acquisition transactions; assert exact decimal outputs for inventory value and monthly purchases.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:18.936Z"
           },
           {
             "id": 3,
@@ -5887,8 +5907,10 @@
               1
             ],
             "details": "Sum monthly cooked consumption cost from actual FIFO issues tied to cook_issue transactions, sum monthly waste cost from waste transactions, and compute weekly planned meal cost from allocated quantities. Include the stocked-versus-unresolved split so planned meal cost only counts stocked quantities while unresolved shortfalls are tracked separately.",
-            "status": "pending",
-            "testStrategy": "Service tests covering fully stocked, partially stocked, and unresolved planned meals; verify cooked and waste costs match hand-calculated FIFO outputs."
+            "status": "done",
+            "testStrategy": "Service tests covering fully stocked, partially stocked, and unresolved planned meals; verify cooked and waste costs match hand-calculated FIFO outputs.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:18.975Z"
           },
           {
             "id": 4,
@@ -5898,8 +5920,10 @@
               1
             ],
             "details": "Count planned meal instances for the requested weekly scope, aggregate unresolved shortfall quantity from the allocation split, and detect expiring-soon lots by comparing each lot expiration date to the configured threshold using the shared expiration helper.",
-            "status": "pending",
-            "testStrategy": "Targeted tests for weekly meal counts, shortfall totals, and lots expiring inside and outside the threshold window."
+            "status": "done",
+            "testStrategy": "Targeted tests for weekly meal counts, shortfall totals, and lots expiring inside and outside the threshold window.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:18.986Z"
           },
           {
             "id": 5,
@@ -5911,23 +5935,26 @@
               4
             ],
             "details": "Create a single pure query handler or backend service method that loads requested-period data once, computes all KPIs in one place, and returns a domain-verified payload containing inventory value, purchases, cooked consumption, waste, planned meal cost, shortfall quantity, planned meal count, and expiring-soon lots. Keep the implementation deterministic, side-effect free, and free of presentation concerns.",
-            "status": "pending",
-            "testStrategy": "End-to-end service tests using controlled fixture graphs and mixed-period data; confirm the full dashboard projection matches expected totals and no persistence writes occur."
+            "status": "done",
+            "testStrategy": "End-to-end service tests using controlled fixture graphs and mixed-period data; confirm the full dashboard projection matches expected totals and no persistence writes occur.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.049Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T17:24:19.049Z"
       },
       {
-        "id": 4,
+        "id": "4",
         "title": "Wire dashboard endpoint into authenticated API",
         "description": "Expose the dashboard data through the authenticated API with period support and no divergent client-side accounting.",
         "details": "Wire the service layer into the authenticated GET /dashboard?period=... endpoint. Support the PRD period semantics for current month and current week metrics, and return only read-only projections. Enforce that the API accepts a period parameter, validates allowed values, and defaults sensibly when omitted. Pseudocode: authenticate request; parse period; call dashboard query service; serialize DTO; return 200 with metrics and metadata; on invalid period return a clear validation error. Do not recompute inventory or cost balances in the client; the endpoint is the source of truth for the dashboard view.",
         "testStrategy": "Integration tests for authenticated requests, valid/invalid period parameters, and response shape; verify the endpoint matches underlying fixture records and that changing the period changes only the intended metrics.",
         "priority": "high",
         "dependencies": [
-          1,
-          3
+          "1",
+          "3"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -5938,8 +5965,10 @@
               3
             ],
             "details": "Create or update the dashboard router module, register it in api_router, and protect the endpoint with the existing current-user dependency. Keep the route household-scoped by resolving the requesting user's household context before invoking the handler. Return a clear 404 or authorization error if the household context cannot be resolved.",
-            "status": "pending",
-            "testStrategy": "Router/integration test that the dashboard route is reachable only with authentication and is included in api_router. Verify unauthenticated requests are rejected and authenticated requests reach the handler."
+            "status": "done",
+            "testStrategy": "Router/integration test that the dashboard route is reachable only with authentication and is included in api_router. Verify unauthenticated requests are rejected and authenticated requests reach the handler.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.065Z"
           },
           {
             "id": 2,
@@ -5949,8 +5978,10 @@
               1
             ],
             "details": "Define the allowed period values for current month and current week, normalize incoming query input, and map omissions to the expected default period. On invalid input, return a consistent validation error payload without calling the dashboard service. Keep validation close to the endpoint layer so the service only receives a known-good period enum or value.",
-            "status": "pending",
-            "testStrategy": "Parameter validation tests covering missing, valid, and invalid period values. Assert the default period is applied when omitted and invalid values produce a 4xx validation response."
+            "status": "done",
+            "testStrategy": "Parameter validation tests covering missing, valid, and invalid period values. Assert the default period is applied when omitted and invalid values produce a 4xx validation response.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.079Z"
           },
           {
             "id": 3,
@@ -5961,22 +5992,25 @@
               2
             ],
             "details": "Call the dashboard query service with the authenticated household context and validated period, then map the returned DTO into the API response shape including metrics and metadata. Ensure the endpoint is read-only, returns 200 on success, and does not duplicate inventory or cost calculations in the controller or client-facing layer. Keep the response source-of-truth aligned with backend projections only.",
-            "status": "pending",
-            "testStrategy": "Integration tests asserting the endpoint response matches the service DTO exactly for a fixed fixture household. Confirm the handler does not alter values and returns the expected JSON shape for each supported period."
+            "status": "done",
+            "testStrategy": "Integration tests asserting the endpoint response matches the service DTO exactly for a fixed fixture household. Confirm the handler does not alter values and returns the expected JSON shape for each supported period.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.093Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T17:24:19.093Z"
       },
       {
-        "id": 5,
+        "id": "5",
         "title": "Create dashboard landing page and metric cards",
         "description": "Build the household landing page dashboard UI that renders the KPI cards and surfaces the operational state as the default authenticated home.",
         "details": "Create the authenticated landing page that fetches GET /dashboard?period=... and renders the core metric cards with clear labels and drill-down-friendly values. Present actual vs estimated values explicitly, avoid false precision, and keep calculations out of React. Pseudocode: on page load request dashboard payload; render cards for inventory value, purchases, consumed, waste, planned meal cost, additional shopping required, planned meals, and expiring soon; show loading and error states; provide concise help text for each metric if needed. Make the dashboard the default authenticated route and ensure the UI agrees with inventory/transaction drill-down records.",
         "testStrategy": "Frontend integration tests with mocked API responses; verify every metric card renders correctly and matches payload values; add navigation tests confirming the dashboard is the default authenticated home and drill-down links preserve metric consistency.",
         "priority": "high",
         "dependencies": [
-          4
+          "4"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -5984,8 +6018,10 @@
             "description": "Create the authenticated dashboard route page under frontend/src/features/dashboard/ and replace the existing HomePage placeholder so paths.home resolves to the dashboard landing page.",
             "dependencies": [],
             "details": "Add the route-level page component, connect it to the authenticated app shell, and ensure the dashboard is the default home for signed-in users. Keep the page focused on orchestration only: read the period from route or query state, invoke the dashboard data hook, and pass payload data into presentational sections.",
-            "status": "pending",
-            "testStrategy": "Route rendering test that verifies the authenticated home path renders the dashboard page instead of the placeholder."
+            "status": "done",
+            "testStrategy": "Route rendering test that verifies the authenticated home path renders the dashboard page instead of the placeholder.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.106Z"
           },
           {
             "id": 2,
@@ -5995,8 +6031,10 @@
               1
             ],
             "details": "Create a dedicated query module in frontend/src/features/dashboard/ that builds the request URL with the selected period, handles loading and error states, and exposes a typed result to the page component. Keep calculations out of React and do not transform metric values beyond display-safe formatting.",
-            "status": "pending",
-            "testStrategy": "Mocked query tests covering request parameters, success state, loading state, and error propagation."
+            "status": "done",
+            "testStrategy": "Mocked query tests covering request parameters, success state, loading state, and error propagation.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.115Z"
           },
           {
             "id": 3,
@@ -6007,8 +6045,10 @@
               2
             ],
             "details": "Implement a reusable card set for inventory value, purchases, consumed, waste, planned meal cost, additional shopping required, planned meals, and expiring soon. Show clear labels, units, and value types from the API payload, avoid false precision, and include concise help text or secondary text where needed without computing anything client-side.",
-            "status": "pending",
-            "testStrategy": "Component tests verifying each card renders the correct label, value type, and payload-derived content for mocked API data."
+            "status": "done",
+            "testStrategy": "Component tests verifying each card renders the correct label, value type, and payload-derived content for mocked API data.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.126Z"
           },
           {
             "id": 4,
@@ -6020,22 +6060,25 @@
               3
             ],
             "details": "Render a clear loading state while the query is in flight, an accessible error state when the request fails, and consistent empty/partial handling if metrics are missing. Ensure card interactions or links preserve the selected period and route users to the correct inventory or transaction drill-down views without altering metric meaning.",
-            "status": "pending",
-            "testStrategy": "Integration tests with mocked API failures and successful card clicks that confirm loading, error, and drill-down navigation behavior."
+            "status": "done",
+            "testStrategy": "Integration tests with mocked API failures and successful card clicks that confirm loading, error, and drill-down navigation behavior.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.138Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T17:24:19.138Z"
       },
       {
-        "id": 6,
+        "id": "6",
         "title": "Polish responsive layout, terminology, and empty states",
         "description": "Refine the dashboard and related screens for mobile and desktop responsiveness, including consistent terminology and accessible empty states.",
         "details": "Update shared layout and card components to adapt cleanly across desktop and mobile breakpoints. Add empty states for inventory, recipes, plan, shopping, trips, and dashboard sections where data is missing, using clear human language, one primary next action, and supportive explanations. Standardize terms across the UI to Actual / Allocated / Available / Shortfall / On Shopping List. Pseudocode: define responsive grid rules; add breakpoint-specific card stacking; render empty-state component when a collection is empty; pass contextual CTA routes from each screen. Keep the states lightweight and aligned with the existing product language, without introducing future-feature scaffolding.",
         "testStrategy": "Visual regression tests across common viewport sizes; accessibility checks for keyboard navigation, focus order, and readable contrast; empty-state tests confirming correct copy, CTA presence, and no broken layouts when collections are empty.",
         "priority": "medium",
         "dependencies": [
-          5
+          "5"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -6043,8 +6086,10 @@
             "description": "Audit the shared AppShell, dashboard, and card layouts to identify the breakpoints, spacing, and stacking behavior that need adjustment for mobile and desktop.",
             "dependencies": [],
             "details": "Update the common layout primitives first so every screen inherits the same responsive behavior. Focus on grid templates, card min-widths, padding, heading truncation, and how sections collapse when horizontal space is limited. Keep changes aligned with the current design system and avoid introducing new layout variants unless they are required by multiple screens.",
-            "status": "pending",
-            "testStrategy": "Manually verify the layout at common viewport widths (mobile, tablet, desktop) and confirm cards reflow without overlap or overflow."
+            "status": "done",
+            "testStrategy": "Manually verify the layout at common viewport widths (mobile, tablet, desktop) and confirm cards reflow without overlap or overflow.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.149Z"
           },
           {
             "id": 2,
@@ -6054,8 +6099,10 @@
               1
             ],
             "details": "Update all visible metric labels, table headers, helper text, and empty-state references to match the approved product language. Ensure the terminology is applied consistently in shared components so the same concept is not named differently on different screens. Keep wording concise and avoid adding explanatory jargon beyond what is needed for clarity.",
-            "status": "pending",
-            "testStrategy": "Review rendered UI text across screens and confirm the same term is used for each concept in all contexts; add copy assertions where text is component-driven."
+            "status": "done",
+            "testStrategy": "Review rendered UI text across screens and confirm the same term is used for each concept in all contexts; add copy assertions where text is component-driven.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.158Z"
           },
           {
             "id": 3,
@@ -6066,8 +6113,10 @@
               2
             ],
             "details": "Implement a single empty-state pattern with a short human-readable title, supportive explanation, and exactly one primary call to action. Allow each screen to provide its own contextual route or action text so the empty state leads users to the next useful step. Keep the component lightweight, visually consistent with existing product language, and free of future-feature scaffolding or speculative actions.",
-            "status": "pending",
-            "testStrategy": "Add component and integration tests for empty collections to verify copy, CTA presence, accessible heading structure, and correct routing targets on each screen."
+            "status": "done",
+            "testStrategy": "Add component and integration tests for empty collections to verify copy, CTA presence, accessible heading structure, and correct routing targets on each screen.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.165Z"
           },
           {
             "id": 4,
@@ -6079,23 +6128,26 @@
               3
             ],
             "details": "Update the screen-level containers and card sections to use the new responsive rules, including breakpoint-specific stacking for metric cards and content blocks. Render the empty-state component wherever a collection or section is empty, and pass the correct route or action for each context. Keep the changes localized to the relevant page and component files so the result remains easy to maintain and consistent with the current app structure.",
-            "status": "pending",
-            "testStrategy": "Verify each target screen renders correctly with populated and empty data at multiple viewport sizes, and confirm there are no broken layouts, clipped cards, or missing CTAs."
+            "status": "done",
+            "testStrategy": "Verify each target screen renders correctly with populated and empty data at multiple viewport sizes, and confirm there are no broken layouts, clipped cards, or missing CTAs.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.178Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T17:24:19.178Z"
       },
       {
-        "id": 7,
+        "id": "7",
         "title": "Improve validation and feedback messaging",
         "description": "Improve validation and feedback messages for common workflows so users understand automatic changes and recover quickly from mistakes.",
         "details": "Review the main entry/edit flows linked from the dashboard and align validation copy with the product terminology. Clarify messages for add purchase, adjust, plan meal, edit planned, mark cooked, record waste, and open shopping list actions. Pseudocode: centralize form validation message templates; surface field-level errors near the relevant input; include contextual guidance when an action affects inventory, allocations, or shopping shortfalls; ensure success and error states use consistent wording. Keep messages concise and actionable, avoiding jargon and ambiguous accounting language.",
         "testStrategy": "Form validation tests covering required fields, invalid quantities/dates, and server-side rejection messages; UX review tests ensuring the same terminology appears across flows; accessibility checks for inline error announcement and focus behavior.",
         "priority": "medium",
         "dependencies": [
-          5,
-          6
+          "5",
+          "6"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -6103,8 +6155,10 @@
             "description": "Inventory the dashboard-linked entry and edit flows for add purchase, adjust, plan meal, edit planned, mark cooked, record waste, and open shopping list, then identify every validation and feedback string currently shown in backend exceptions and frontend forms.",
             "dependencies": [],
             "details": "Inspect the relevant API handlers, Pydantic models, form components, and shared message constants. Create a mapping of current message text to product terminology, noting where copy is inconsistent, overly technical, or missing contextual guidance. Capture where field-level errors, toast/banner errors, and success states originate so later changes can be centralized cleanly.",
-            "status": "pending",
-            "testStrategy": "Create a coverage checklist or snapshot of all existing validation and feedback strings across the targeted flows to confirm every user-facing message is accounted for before changes are made."
+            "status": "done",
+            "testStrategy": "Create a coverage checklist or snapshot of all existing validation and feedback strings across the targeted flows to confirm every user-facing message is accounted for before changes are made.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.188Z"
           },
           {
             "id": 2,
@@ -6114,8 +6168,10 @@
               1
             ],
             "details": "Add a centralized message module for form validation and server-side rejection text, with reusable templates for required fields, invalid quantities/dates, inventory impact, shopping shortfalls, and allocation changes. Update backend exceptions and schema validation messages to reference these templates, keeping terminology aligned with the product language and avoiding accounting jargon. Ensure the helpers support contextual variants for each action type without duplicating phrasing.",
-            "status": "pending",
-            "testStrategy": "Add unit tests for the shared message helpers and backend validation paths to verify each action returns the expected concise wording and contextual guidance."
+            "status": "done",
+            "testStrategy": "Add unit tests for the shared message helpers and backend validation paths to verify each action returns the expected concise wording and contextual guidance.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.196Z"
           },
           {
             "id": 3,
@@ -6125,25 +6181,28 @@
               2
             ],
             "details": "Modify the dashboard-linked forms for add purchase, adjust, plan meal, edit planned, mark cooked, record waste, and open shopping list so they render inline errors beside the relevant field and show accessible announcements for failures. Align success messages with the new terminology, preserve focus behavior for invalid inputs, and show brief guidance when an action changes inventory, allocations, or shopping shortfalls. Keep the UI copy consistent across toast, banner, and inline states, and ensure the same wording appears in desktop and mobile layouts.",
-            "status": "pending",
-            "testStrategy": "Write frontend integration tests covering required-field errors, invalid quantity/date input, server-rejected submissions, inline error placement, focus management, and consistent success/error copy across each workflow."
+            "status": "done",
+            "testStrategy": "Write frontend integration tests covering required-field errors, invalid quantity/date input, server-rejected submissions, inline error placement, focus management, and consistent success/error copy across each workflow.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.204Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T17:24:19.204Z"
       },
       {
-        "id": 8,
+        "id": "8",
         "title": "Add common-action shortcuts",
         "description": "Add quick-access shortcuts for the most common operational actions so the landing experience supports fast household management.",
         "details": "Expose dashboard-adjacent shortcuts for add purchase, adjust, plan meal, edit planned, mark cooked, record waste, and open shopping list. Place shortcuts where they are easy to discover on desktop and mobile without overwhelming the layout. Pseudocode: define a shortcut registry with label, icon, route/action, and visibility rules; render primary actions near the dashboard header; ensure keyboard and touch support; route directly into the existing workflow screens. Keep shortcuts as thin navigation affordances only and avoid duplicating domain logic.",
         "testStrategy": "Navigation tests confirming each shortcut opens the correct workflow; responsive tests verifying shortcut placement and tap targets on mobile; usability checks that the shortcuts are discoverable without crowding the dashboard.",
         "priority": "medium",
         "dependencies": [
-          4,
-          5,
-          6,
-          7
+          "4",
+          "5",
+          "6",
+          "7"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -6153,8 +6212,10 @@
               5
             ],
             "details": "Add a new shortcut registry module in the dashboard or shared UI layer. Define entries for add purchase, adjust inventory, plan meal, edit planned meal, mark cooked, record waste, and open shopping list. Each entry should include a stable key, display label, icon token/component reference, destination route or callback, and a small visibility predicate that can check authentication state, viewport, or feature availability. Ensure the registry only maps actions to existing workflows and does not implement any domain behavior.",
-            "status": "pending",
-            "testStrategy": "Unit test the registry to confirm all expected shortcuts exist, each has required fields, and visibility predicates return the expected values for representative contexts."
+            "status": "done",
+            "testStrategy": "Unit test the registry to confirm all expected shortcuts exist, each has required fields, and visibility predicates return the expected values for representative contexts.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.218Z"
           },
           {
             "id": 2,
@@ -6164,8 +6225,10 @@
               1
             ],
             "details": "Update the dashboard header or AppShell dashboard region to consume the shortcut registry and render a small shortcut bar or grid adjacent to the page title. Use responsive breakpoints so desktop can show a horizontal row while mobile collapses to a wrap or two-column arrangement. Keep the component presentation-only and ensure it can be hidden or reduced when space is constrained. Limit the visible set to the most important actions while still exposing access to the full registry through overflow or compact presentation if needed.",
-            "status": "pending",
-            "testStrategy": "Responsive UI tests should verify shortcut placement in desktop and mobile layouts, confirm the component does not overlap metric cards, and check that the primary actions remain visible at the intended breakpoints."
+            "status": "done",
+            "testStrategy": "Responsive UI tests should verify shortcut placement in desktop and mobile layouts, confirm the component does not overlap metric cards, and check that the primary actions remain visible at the intended breakpoints.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.226Z"
           },
           {
             "id": 3,
@@ -6176,8 +6239,10 @@
               2
             ],
             "details": "Wire each registry entry to its corresponding route or router action for grocery trips, inventory adjustments, meal planning, planned meal editing, cook completion, waste recording, and shopping list access. Ensure the shortcut component uses the app's existing navigation mechanism rather than custom state handling. Include keyboard activation, touch interaction, and focus styling so the shortcuts work consistently with accessibility expectations. If any shortcut opens a modal or drawer in the existing app, invoke the current route/action hook rather than re-implementing the workflow.",
-            "status": "pending",
-            "testStrategy": "Navigation integration tests should assert each shortcut opens the correct existing screen or modal, and accessibility tests should verify keyboard Enter/Space activation and visible focus states."
+            "status": "done",
+            "testStrategy": "Navigation integration tests should assert each shortcut opens the correct existing screen or modal, and accessibility tests should verify keyboard Enter/Space activation and visible focus states.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.233Z"
           },
           {
             "id": 4,
@@ -6188,29 +6253,32 @@
               3
             ],
             "details": "Review the dashboard header/AppShell composition to confirm the shortcut area is concise, consistent with the design system, and does not overwhelm the landing page. Tune spacing, icon sizes, labels, and any overflow behavior so the shortcuts remain discoverable on both desktop and mobile. Add or update any shared styling, story, or component export files needed for clean integration. Keep the implementation limited to presentation and routing glue, with no new domain calculations or duplicated workflow state.",
-            "status": "pending",
-            "testStrategy": "End-to-end smoke tests should confirm the dashboard loads with the shortcut area visible, the layout stays readable at common mobile and desktop widths, and no regression occurs in the existing metric card area."
+            "status": "done",
+            "testStrategy": "End-to-end smoke tests should confirm the dashboard loads with the shortcut area visible, the layout stays readable at common mobile and desktop widths, and no regression occurs in the existing metric card area.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.242Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T17:24:19.242Z"
       },
       {
-        "id": 9,
+        "id": "9",
         "title": "Run full MVP acceptance scenario under Docker Compose",
         "description": "Cover the PRD 21-point closed-loop acceptance scenario so dashboard metrics agree with domain records and the app runs locally via Compose.",
         "details": "pytest + FastAPI TestClient (and Compose smoke if practical). Walk: two users login; categories/locations; grocery trip; FIFO lots; aggregate inventory; recipe; plan instance allocates; Shortfall on shopping list; later trip satisfies shortage; edit before cook; Mark Cooked FIFO; actual cost history; allocations/shopping update; Correct Meal; waste; expiring lots visible; dashboard KPIs match fixtures. No future-enhancement features. Entire stack via docker compose.",
         "testStrategy": "backend/tests/test_mvp_acceptance.py covering the loop; dashboard totals vs domain fixtures; compose up health.",
         "priority": "high",
         "dependencies": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -6218,8 +6286,10 @@
             "description": "Set up a dedicated backend acceptance test module that exercises the full PRD loop through FastAPI TestClient under the same assumptions as Compose-based local startup.",
             "dependencies": [],
             "details": "Create backend/tests/test_mvp_acceptance.py with fixtures for a seeded household, users, ingredients, recipes, plans, trips, and dashboard snapshots. Use TestClient against the FastAPI app and keep the flow independent from Django or Jest. Structure the file so the acceptance scenario can run end-to-end in one test or a small number of sequential tests.",
-            "status": "pending",
-            "testStrategy": "Run pytest on the new acceptance file and confirm the app boots in test mode with the expected seeded fixtures."
+            "status": "done",
+            "testStrategy": "Run pytest on the new acceptance file and confirm the app boots in test mode with the expected seeded fixtures.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.252Z"
           },
           {
             "id": 2,
@@ -6229,8 +6299,10 @@
               1
             ],
             "details": "Cover the early PRD steps: two users authenticate, categories and locations are created, a grocery trip is recorded, FIFO lots are added, and aggregate inventory is derived from those lots. Assert the domain records reflect the expected quantities, prices, and locations before any meal planning occurs.",
-            "status": "pending",
-            "testStrategy": "Assert login responses succeed for both users and that created lots and inventory aggregates match fixture expectations exactly."
+            "status": "done",
+            "testStrategy": "Assert login responses succeed for both users and that created lots and inventory aggregates match fixture expectations exactly.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.260Z"
           },
           {
             "id": 3,
@@ -6240,8 +6312,10 @@
               2
             ],
             "details": "Create a recipe, instantiate a plan, verify allocations are made from available inventory, and confirm any shortage appears as a Shortfall on the shopping list. Then record a later trip that satisfies the shortage and assert the shopping list and allocation state update accordingly.",
-            "status": "pending",
-            "testStrategy": "Verify plan instance allocation records, shopping-list shortfall creation, and later replenishment removal using direct domain assertions plus API checks."
+            "status": "done",
+            "testStrategy": "Verify plan instance allocation records, shopping-list shortfall creation, and later replenishment removal using direct domain assertions plus API checks.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.267Z"
           },
           {
             "id": 4,
@@ -6251,8 +6325,10 @@
               3
             ],
             "details": "Implement the edit-before-cook step, mark the meal as cooked using FIFO depletion, and validate actual cost history, allocation updates, and shopping-list adjustments. Then execute the Correct Meal flow and confirm the correction reverses or adjusts the prior cooked state without breaking inventory integrity.",
-            "status": "pending",
-            "testStrategy": "Assert FIFO lots are consumed in order, cost history entries are created, and correction actions leave domain records and totals consistent."
+            "status": "done",
+            "testStrategy": "Assert FIFO lots are consumed in order, cost history entries are created, and correction actions leave domain records and totals consistent.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.274Z"
           },
           {
             "id": 5,
@@ -6262,16 +6338,23 @@
               4
             ],
             "details": "Record waste, ensure expiring lots are surfaced in the expected responses, and fetch dashboard metrics to compare all key KPIs with authoritative domain records. Include explicit checks that dashboard totals agree with the underlying fixtures for inventory value, purchases, consumed, waste, planned meal cost, shopping shortfall, and expiring inventory.",
-            "status": "pending",
-            "testStrategy": "Compare API dashboard payloads to domain fixture calculations and assert the full acceptance scenario completes without mismatched totals; optionally add a Compose smoke run for app startup and health."
+            "status": "done",
+            "testStrategy": "Compare API dashboard payloads to domain fixture calculations and assert the full acceptance scenario completes without mismatched totals; optionally add a Compose smoke run for app startup and health.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T17:24:19.282Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T17:24:19.282Z"
       }
     ],
     "metadata": {
-      "created": "2026-08-14T14:43:47.887Z",
-      "updated": "2026-08-14T14:46:46.000Z",
-      "description": "Tasks for phase-9 context"
+      "version": "1.0.0",
+      "lastModified": "2026-08-14T17:24:19.282Z",
+      "taskCount": 9,
+      "completedCount": 9,
+      "tags": [
+        "phase-9"
+      ]
     }
   }
 }

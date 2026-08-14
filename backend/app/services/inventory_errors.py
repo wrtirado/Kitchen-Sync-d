@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from app.services.messages import insufficient_available
 from app.services.units import CanonicalUnitValidation
 
 
@@ -50,9 +51,7 @@ class InsufficientInventoryError(InventoryError):
     ) -> None:
         self.shortfall = shortfall
         self.deficiencies = deficiencies or []
-        super().__init__(
-            f"Insufficient inventory; shortfall {format(shortfall, 'f')}"
-        )
+        super().__init__(insufficient_available(shortfall))
 
 
 InsufficientActual = InsufficientInventoryError
