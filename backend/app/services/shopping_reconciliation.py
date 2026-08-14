@@ -56,9 +56,49 @@ def on_allocation_changed(
     after_successful_mutation(db, summary.household_id)
 
 
+@dataclass(frozen=True, slots=True)
+class ShoppingRecalcResult:
+    recalculated: bool
+    item_count: int
+
+
 def on_cooked_meal_changed(
     db: Session,
     household_id: uuid.UUID,
 ) -> None:
     """Phase 8 cook/correction hook point. Already routes through reconciliation."""
     after_successful_mutation(db, household_id)
+
+
+def recompute(
+    db: Session,
+    instance_id: uuid.UUID,
+    household_id: uuid.UUID,
+) -> ShoppingRecalcResult:
+    """Shared post-commit shopping trigger. Must not run inside a rolled-back tx."""
+    _ = instance_id
+    after_successful_mutation(db, household_id)
+    from app.services.shopping_list import list_shopping_items
+
+    items = list_shopping_items(db, household_id)
+    return ShoppingRecalcResult(recalculated=True, item_count=len(items))
+
+
+def recompute_after_cook(
+    db: Session,
+    household_id: uuid.UUID,
+    instance_id: uuid.UUID,
+) -> ShoppingRecalcResult:
+    return recompute(db, instance_id, household_id)
+
+
+def recompute_after_correction(
+    db: Session,
+    household_id: uuid.UUID,
+    instance_id: uuid.UUID,
+    *,
+    inventory_changed: bool,
+) -> ShoppingRecalcResult:
+    if not inventory_changed:
+        return ShoppingRecalcResult(recalculated=False, item_count=0)
+    return recompute(db, instance_id, household_id)

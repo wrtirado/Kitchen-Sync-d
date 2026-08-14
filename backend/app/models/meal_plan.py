@@ -50,10 +50,16 @@ class MealPlanInstance(Base):
         Index("ix_meal_plan_instances_recipe_id", "recipe_id"),
         Index("ix_meal_plan_instances_planned_date", "planned_date"),
         Index("ix_meal_plan_instances_meal_type", "meal_type"),
+        Index("ix_meal_plan_instances_cooked_at", "cooked_at"),
         Index(
             "ix_meal_plan_instances_household_date",
             "household_id",
             "planned_date",
+        ),
+        Index(
+            "ix_meal_plan_instances_household_status",
+            "household_id",
+            "status",
         ),
     )
 
@@ -122,6 +128,16 @@ class MealPlanInstance(Base):
         back_populates="instance",
         cascade="all, delete-orphan",
         order_by="MealPlanIngredient.sort_order",
+    )
+    cooked_cost: Mapped["CookedMealCost | None"] = relationship(
+        back_populates="instance",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
+    corrections: Mapped[list["MealCorrection"]] = relationship(
+        back_populates="instance",
+        cascade="all, delete-orphan",
+        order_by="MealCorrection.created_at",
     )
 
 

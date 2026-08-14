@@ -511,6 +511,98 @@ export type MealPlanDeleteResponse = {
   week: MealPlanWeek | null;
 };
 
+export type CookIngredientIn = {
+  food_item_id: string;
+  quantity: string;
+  unit: string;
+  notes?: string | null;
+};
+
+export type CookLotBreakdown = {
+  lot_id: string;
+  quantity_consumed: string;
+  cost_consumed: string;
+};
+
+export type CookIssue = {
+  food_item_id: string;
+  food_item_name: string;
+  quantity: string;
+  unit: string;
+  quantity_canonical: string;
+  canonical_unit: string;
+  cost: string;
+  lots: CookLotBreakdown[];
+};
+
+export type IngredientDeficiency = {
+  food_item_id: string;
+  food_item_name: string;
+  requested: string;
+  available: string;
+  shortfall: string;
+  unit: string;
+};
+
+export type ShoppingRecalcSummary = {
+  recalculated: boolean;
+  item_count: number;
+};
+
+export type CookMealResponse = {
+  instance: MealPlanInstance;
+  cooked_at: string;
+  total_actual_cost: string;
+  issues: CookIssue[];
+  shopping: ShoppingRecalcSummary;
+  deficiencies: IngredientDeficiency[];
+};
+
+export type CorrectMealResponse = {
+  instance_id: string;
+  correction_id: string | null;
+  total_actual_cost: string;
+  issues: CookIssue[];
+  shopping: ShoppingRecalcSummary;
+  inventory_changed: boolean;
+  instance: MealPlanInstance | null;
+};
+
+export type CookedLotEvent = {
+  transaction_id: string;
+  food_item_id: string;
+  food_item_name: string;
+  inventory_lot_id: string;
+  transaction_type: string;
+  source_type: string;
+  source_id: string | null;
+  quantity_delta: string;
+  cost_delta: string;
+  created_at: string;
+};
+
+export type CookedMealHistorySummary = {
+  id: string;
+  name_snapshot: string;
+  planned_date: string;
+  cooked_at: string | null;
+  total_actual_cost: string | null;
+  ingredient_count: number;
+};
+
+export type CookedMealHistoryDetail = {
+  instance: MealPlanInstance;
+  total_actual_cost: string | null;
+  planned_cost_label: string;
+  actual_cost_label: string;
+  lot_events: CookedLotEvent[];
+  actual_quantities: Record<string, string>;
+};
+
+export type CookedMealHistoryListResponse = {
+  items: CookedMealHistorySummary[];
+};
+
 export type ShoppingListSourceType = "MEAL_PLAN_DERIVED" | "MANUAL";
 
 export type ShoppingListItem = {

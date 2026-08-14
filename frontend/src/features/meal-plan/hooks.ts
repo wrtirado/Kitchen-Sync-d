@@ -1,17 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   cancelMealPlanInstance,
+  cookMealPlanInstance,
+  correctMealPlanInstance,
   createMealPlanInstance,
+  getCookedMeal,
   getMealPlanInstance,
   getMealPlanWeek,
+  listCookedMeals,
   updateMealPlanInstance,
 } from "../../api/meal-plan";
 import type {
+  CookIngredientIn,
   MealPlanInstanceCreate,
   MealPlanInstanceUpdate,
 } from "../../types/api";
 import { useAuth } from "../auth/AuthProvider";
 import { inventoryQueryKey } from "../inventory/hooks";
+import { shoppingListQueryKey } from "../shopping/hooks";
 
 export const mealPlanQueryKey = ["meal-plan"] as const;
 
@@ -39,6 +45,7 @@ function useInvalidatePlanner() {
   return () => {
     void queryClient.invalidateQueries({ queryKey: mealPlanQueryKey });
     void queryClient.invalidateQueries({ queryKey: inventoryQueryKey });
+    void queryClient.invalidateQueries({ queryKey: shoppingListQueryKey });
   };
 }
 
@@ -67,6 +74,54 @@ export function useCancelMealPlanInstanceMutation() {
   const invalidate = useInvalidatePlanner();
   return useMutation({
     mutationFn: (id: string) => cancelMealPlanInstance(token!, id),
+    onSuccess: invalidate,
+  });
+}
+
+export function useCookedMealsQuery(filters: {
+  cookedFrom?: string;
+  cookedTo?: string;
+} = {}) {
+  const { token, user } = useAuth();
+  return useQuery({
+    queryKey: [
+      ...mealPlanQueryKey,
+      "cooked",
+      user?.household_id,
+      filters.cookedFrom,
+      filters.cookedTo,
+    ],
+    enabled: Boolean(token && user?.household_id),
+    queryFn: ({ signal }) => listCookedMeals(token!, filters, signal),
+  });
+}
+
+export function useCookedMealQuery(instanceId: string | undefined) {
+  const { token, user } = useAuth();
+  return useQuery({
+    queryKey: [...mealPlanQueryKey, "cooked-detail", user?.household_id, instanceId],
+    enabled: Boolean(token && user?.household_id && instanceId),
+    retry: false,
+    queryFn: ({ signal }) => getCookedMeal(token!, instanceId!, signal),
+  });
+}
+
+export function useCookMealMutation(id: string) {
+  const { token } = useAuth();
+  const invalidate = useInvalidatePlanner();
+  return useMutation({
+    mutationFn: (ingredients?: CookIngredientIn[] | null) =>
+      cookMealPlanInstance(token!, id, ingredients),
+    onSuccess: invalidate,
+  });
+}
+
+export function useCorrectMealMutation(id: string) {
+  const { token } = useAuth();
+  const invalidate = useInvalidatePlanner();
+  return useMutation({
+    mutationFn: (ingredients: CookIngredientIn[]) =>
+      correctMealPlanInstance(token!, id, ingredients),
     onSuccess: invalidate,
   });
 }

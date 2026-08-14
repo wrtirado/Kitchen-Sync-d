@@ -5,6 +5,7 @@ Import model modules here so Alembic autogenerate sees full metadata.
 
 from app.db.session import Base
 from app.models.category import FoodCategory
+from app.models.cooked_meal import CookedMealCost, MealCorrection
 from app.models.food_item import FoodItem
 from app.models.grocery_trip import GroceryTrip
 from app.models.household import Household, User
@@ -22,12 +23,14 @@ from app.models.shopping_list import ShoppingListItem, ShoppingListSourceType
 
 __all__ = [
     "Base",
+    "CookedMealCost",
     "FoodCategory",
     "FoodItem",
     "GroceryTrip",
     "Household",
     "InventoryLot",
     "InventoryTransaction",
+    "MealCorrection",
     "MealPlanIngredient",
     "MealPlanInstance",
     "MealPlanStatus",

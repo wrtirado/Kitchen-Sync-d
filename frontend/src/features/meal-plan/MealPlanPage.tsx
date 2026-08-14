@@ -38,6 +38,7 @@ export function MealPlanPage() {
           <p className="lede">
             Drop a recipe into a slot to reserve ingredients conceptually.
             Planning does not consume stock or create inventory transactions.
+            Mark cooked from a planned instance to issue FIFO lots.
           </p>
         </div>
         <div className="action-row">
@@ -67,7 +68,7 @@ export function MealPlanPage() {
 
       <p className="status planner-copy">
         {weekLabel}. Allocated quantities reduce Available immediately; Actual
-        lot remaining stays unchanged until you cook (later) or shop.
+        lot remaining stays unchanged until you mark cooked or shop.
       </p>
 
       {weekQuery.isPending && <p className="status">Loading planner…</p>}

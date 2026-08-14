@@ -5026,14 +5026,14 @@
   "phase-8": {
     "tasks": [
       {
-        "id": 1,
+        "id": "1",
         "title": "Create cooked meal history and cost persistence models",
         "description": "Add the backend data model changes needed to persist cooked meal history and auditable corrections without rewriting history.",
         "details": "Introduce an optional CookedMealCost summary entity with fields meal_plan_instance_id, total_actual_cost, and finalized_at. Reuse InventoryTransaction for all cook and correction events by extending or standardizing source_type/source_id linkage so each inventory movement can be traced to a meal instance and a correction event. Ensure all monetary fields use Decimal/precision-safe storage and that cooked meals remain immutable from normal update paths. Pseudo-code: `if event == cook or correct: create InventoryTransaction(source_type, source_id, lot_id, qty, unit_cost, total_cost)`; `if cook_finalized: upsert CookedMealCost(instance_id, sum(tx.total_cost), now())`. Add indexes for meal_plan_instance_id, source_type/source_id, and cooked_at to support history queries.",
         "testStrategy": "Verify schema migrations apply cleanly, CookedMealCost persists totals accurately, InventoryTransaction records are queryable by meal instance, and monetary precision remains exact across inserts and reads.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -5041,8 +5041,10 @@
             "description": "Create a new optional persisted summary model for finalized cooked meal cost history, including the meal plan instance reference, total actual cost, and finalized timestamp.",
             "dependencies": [],
             "details": "Add a SQLAlchemy 2.x model named CookedMealCost with columns meal_plan_instance_id (unique/nullable as required by business rules), total_actual_cost using Decimal-safe Numeric precision, and finalized_at. Define relationships back to the meal plan instance and ensure the table is created via Alembic migration. Keep the model read-oriented and do not add any mutating update workflow beyond controlled upsert/insert paths used by finalization logic.",
-            "status": "pending",
-            "testStrategy": "Verify the model maps correctly, migration creates the table, and persisted Decimal values round-trip without precision loss."
+            "status": "done",
+            "testStrategy": "Verify the model maps correctly, migration creates the table, and persisted Decimal values round-trip without precision loss.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:25.993Z"
           },
           {
             "id": 2,
@@ -5052,8 +5054,10 @@
               1
             ],
             "details": "Extend or standardize InventoryTransaction fields for source_type and source_id usage so cook_issue and cook_correction events both point to the relevant meal plan instance or correction record. Add any missing indexes on source_type/source_id and cooked_at-related access paths. Ensure historical transactions remain immutable by design and that no UPDATE path is introduced for already persisted movements.",
-            "status": "pending",
-            "testStrategy": "Assert new inventory transactions can be queried by meal instance and correction source, and confirm existing rows remain unchanged after correction flows."
+            "status": "done",
+            "testStrategy": "Assert new inventory transactions can be queried by meal instance and correction source, and confirm existing rows remain unchanged after correction flows.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.000Z"
           },
           {
             "id": 3,
@@ -5064,8 +5068,10 @@
               2
             ],
             "details": "Audit the affected models and migrations for any float-based or non-precision monetary fields and convert them to Decimal/Numeric with explicit precision and scale. Add safeguards in the ORM layer or domain service layer so cooked meal records cannot be edited through standard update flows after finalization. Include any relevant timestamp/index changes such as cooked_at indexing to support history queries efficiently.",
-            "status": "pending",
-            "testStrategy": "Insert and read sample monetary values to confirm exact Decimal behavior, and verify cooked records reject normal update attempts while remaining queryable."
+            "status": "done",
+            "testStrategy": "Insert and read sample monetary values to confirm exact Decimal behavior, and verify cooked records reject normal update attempts while remaining queryable.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.006Z"
           },
           {
             "id": 4,
@@ -5077,22 +5083,25 @@
               3
             ],
             "details": "Create the Alembic revision that adds CookedMealCost, updates InventoryTransaction linkage/indexes, and applies any precision or nullability changes needed for the new persistence rules. Ensure downgrade steps are safe and reversible, and preserve all existing inventory transaction history. Keep the migration compatible with SQLAlchemy 2.x and the current database conventions used by the project.",
-            "status": "pending",
-            "testStrategy": "Run upgrade and downgrade migration checks on a clean database and on a database with existing inventory data, then verify schema and indexes match expectations."
+            "status": "done",
+            "testStrategy": "Run upgrade and downgrade migration checks on a clean database and on a database with existing inventory data, then verify schema and indexes match expectations.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.013Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:54:26.013Z"
       },
       {
-        "id": 2,
+        "id": "2",
         "title": "Implement atomic Mark Cooked FIFO issuance",
         "description": "Implement the core cook_meal service as a single atomic transaction that validates stock, issues FIFO inventory, records costs, and releases allocation.",
         "details": "Build `cook_meal(instance_id, adjusted_ingredients, actor_id)` to run inside one DB transaction with row/lot locking. Validate each final ingredient against available Actual stock before issuing anything; if any ingredient is short, abort with a structured deficiency list. Use the central FIFO service only, never frontend-calculated costing. For each ingredient, consume lots in FIFO order, create inventory transactions, accumulate total actual cost, set instance status to COOKED, stamp cooked_at, and release the instance from PLANNED state. Pseudo-code: `lock instance; validate status==PLANNED; for ingredient in final_set: lot_plan = fifo.issue(ingredient, qty); if short => rollback; save txs; total += lot_plan.cost; update instance.status='COOKED'; update instance.cooked_at=now(); release allocation; save CookedMealCost(total)`.",
         "testStrategy": "Cover happy path cook, insufficient-stock rollback, multi-lot FIFO cost calculation, and status/allocation updates in one transaction. Assert no partial inventory mutations remain after failures.",
         "priority": "high",
         "dependencies": [
-          1
+          "1"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -5100,8 +5109,10 @@
             "description": "Define the service contract, domain inputs, and returned output for atomic cooked-meal issuance.",
             "dependencies": [],
             "details": "Create `backend/app/services/cook_meal.py` with a typed `cook_meal(instance_id, adjusted_ingredients, actor_id)` entrypoint, a structured `InsufficientInventoryError`, and a result object that includes total actual cost and per-ingredient issue details. Normalize incoming quantities into canonical units before any inventory work. Establish the transaction boundary and document required invariants: single DB session, no frontend cost inputs, and no partial mutation on failure.",
-            "status": "pending",
-            "testStrategy": "Unit test the function signature/contracts, canonical quantity normalization, and error payload shape for shortage cases."
+            "status": "done",
+            "testStrategy": "Unit test the function signature/contracts, canonical quantity normalization, and error payload shape for shortage cases.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.025Z"
           },
           {
             "id": 2,
@@ -5111,8 +5122,10 @@
               1
             ],
             "details": "Implement row-level locking for the meal-plan instance and verify the instance is currently `PLANNED` before issuing inventory. If the instance is not in the expected state, abort immediately and roll back. Ensure the allocation release is tied to the status transition so that once cooking succeeds the instance no longer counts as planned. Keep all reads and writes within the same session/transaction scope.",
-            "status": "pending",
-            "testStrategy": "Integration test that a non-PLANNED instance is rejected and leaves state unchanged; verify lock/transaction scope prevents concurrent double-cook."
+            "status": "done",
+            "testStrategy": "Integration test that a non-PLANNED instance is rejected and leaves state unchanged; verify lock/transaction scope prevents concurrent double-cook.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.031Z"
           },
           {
             "id": 3,
@@ -5123,8 +5136,10 @@
               2
             ],
             "details": "Use the central FIFO inventory service only to inspect available Actual stock and to issue lots in FIFO order. For each final ingredient, convert quantity to canonical form, reserve/consume lots, and build a per-ingredient lot plan. If any ingredient is short, raise `InsufficientInventoryError` with a deficiency list showing requested, available, and shortfall amounts, and roll back all prior work. Reuse `fifo.consume_inventory` and treat any remaining/imbalance handling consistently with waste rules.",
-            "status": "pending",
-            "testStrategy": "Test multi-ingredient stock validation, multi-lot FIFO allocation, and rollback on shortage with no persisted inventory mutations."
+            "status": "done",
+            "testStrategy": "Test multi-ingredient stock validation, multi-lot FIFO allocation, and rollback on shortage with no persisted inventory mutations.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.036Z"
           },
           {
             "id": 4,
@@ -5135,8 +5150,10 @@
               3
             ],
             "details": "For each successfully issued lot, create inventory transaction rows linked to the meal instance and actor. Accumulate total actual cost from the FIFO lot plans rather than any planned estimate, then write a `CookedMealCost` summary record with the final total and finalized timestamp. Update the instance to `COOKED`, stamp `cooked_at` in UTC, and ensure the allocation drops automatically because the instance is no longer `PLANNED`. Commit once after all writes succeed.",
-            "status": "pending",
-            "testStrategy": "Happy-path integration test asserting transactions, cost summary, status transition, UTC timestamp, and allocation release all occur in one commit."
+            "status": "done",
+            "testStrategy": "Happy-path integration test asserting transactions, cost summary, status transition, UTC timestamp, and allocation release all occur in one commit.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.042Z"
           },
           {
             "id": 5,
@@ -5149,22 +5166,25 @@
               4
             ],
             "details": "Write service-level tests covering a successful cook with multiple FIFO lots, a shortage case that raises the structured deficiency error, and a concurrent or repeated cook attempt that is prevented by locking/status validation. Assert that no partial inventory rows, cost summaries, or status changes remain after failures. Include checks that actual cost is derived from issued FIFO lots and that all timestamps and monetary values are precise.",
-            "status": "pending",
-            "testStrategy": "End-to-end service tests for success, insufficiency rollback, and idempotent/concurrency protection; verify database state after each scenario."
+            "status": "done",
+            "testStrategy": "End-to-end service tests for success, insufficiency rollback, and idempotent/concurrency protection; verify database state after each scenario.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.048Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:54:26.048Z"
       },
       {
-        "id": 3,
+        "id": "3",
         "title": "Add cook meal API endpoint",
         "description": "Expose the cook action through the required API endpoint and return enough information for UI confirmation and post-cook display.",
         "details": "Add `POST /meal-plan/instances/{id}/cook` that accepts the adjusted ingredient snapshot and performs server-side validation only. Return the cooked instance, actual cost, consumed lot breakdown, deficiency details when blocked, and any shopping recalculation summary needed by the client. Ensure idempotent failure behavior for repeated requests when the instance is no longer PLANNED. Pseudo-code: `POST cook -> service.cook_meal(); if short => 409 with deficiencies; else 200 with cooked_at, total_actual_cost, tx_summary`. Keep the endpoint thin and delegate all business logic to the service layer.",
         "testStrategy": "API tests for success, 409 deficiency response, invalid instance state, and permission/validation errors. Verify response includes cost and lot details required by the UI.",
         "priority": "high",
         "dependencies": [
-          2
+          "2"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -5172,8 +5192,10 @@
             "description": "Add the FastAPI router handler for POST /meal-plan/instances/{id}/cook with the required dependencies and request parsing.",
             "dependencies": [],
             "details": "Create the endpoint in the meal-plan router as a thin wrapper that injects get_current_user and get_db, parses the adjusted ingredient snapshot payload, and forwards all work to the service layer. Keep validation limited to request shape and auth/database wiring, and avoid any inventory or costing logic in the route itself.",
-            "status": "pending",
-            "testStrategy": "Route-level test that the endpoint is registered, requires auth, accepts the expected payload shape, and passes the parsed request to the service."
+            "status": "done",
+            "testStrategy": "Route-level test that the endpoint is registered, requires auth, accepts the expected payload shape, and passes the parsed request to the service.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.059Z"
           },
           {
             "id": 2,
@@ -5183,8 +5205,10 @@
               1
             ],
             "details": "Add Pydantic models for the adjusted ingredient snapshot request and the cook response payload. The response schema should include cooked instance data, cooked_at, actual cost, consumed lot breakdown, deficiency details, and any shopping recalculation summary. Ensure nullable fields and nested objects are explicit so 409 and 200 responses can be serialized consistently.",
-            "status": "pending",
-            "testStrategy": "Schema tests for valid serialization and deserialization of success and deficiency response payloads, including required and optional fields."
+            "status": "done",
+            "testStrategy": "Schema tests for valid serialization and deserialization of success and deficiency response payloads, including required and optional fields.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.065Z"
           },
           {
             "id": 3,
@@ -5195,8 +5219,10 @@
               2
             ],
             "details": "Wrap the service call so InsufficientInventoryError becomes a 409 response with structured deficiency details, while successful cooks return 200 with the cooked instance and computed summaries. Ensure repeated requests on non-PLANNED instances fail idempotently with a consistent error response and that permission or validation errors bubble through FastAPI's normal handlers.",
-            "status": "pending",
-            "testStrategy": "API tests for success, 409 deficiency mapping, repeated request on non-PLANNED instance, and auth or validation failure paths."
+            "status": "done",
+            "testStrategy": "API tests for success, 409 deficiency mapping, repeated request on non-PLANNED instance, and auth or validation failure paths.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.070Z"
           },
           {
             "id": 4,
@@ -5208,23 +5234,26 @@
               3
             ],
             "details": "Write FastAPI integration tests covering the happy path, insufficient stock, invalid instance state, and request validation errors. Assert the response includes cooked_at, total actual cost, consumed lot breakdown, deficiency information when blocked, and any shopping recalculation summary needed by the client. Confirm the endpoint remains thin by mocking the service layer and checking only delegation plus response translation.",
-            "status": "pending",
-            "testStrategy": "Integration tests with mocked service and DB fixtures to verify response contract, status codes, and thin-router behavior."
+            "status": "done",
+            "testStrategy": "Integration tests with mocked service and DB fixtures to verify response contract, status codes, and thin-router behavior.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.075Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:54:26.075Z"
       },
       {
-        "id": 4,
+        "id": "4",
         "title": "Implement pre-cook meal editor",
         "description": "Build the pre-cook instance editor flow so users can adjust planned ingredients before Mark Cooked without mutating inventory yet.",
         "details": "Implement the planned-instance editor to allow quantity add/remove against the snapshot ingredients only. Changes should update the in-memory or draft payload used by cook, not Actual inventory or allocations. Show planned vs adjusted quantities, calculate an estimated planned cost separately from actual cooked cost, and preserve the original planned snapshot for auditability. Pseudo-code: `draft = clone(instance.snapshot); on edit => draft.qty += delta; display planned_cost vs draft_estimate; submit draft to cook endpoint`. Keep the UI focused on preparing the final cook payload and preventing direct inventory edits.",
         "testStrategy": "UI/component tests for quantity adjustments, planned-vs-adjusted rendering, and ensuring edits do not persist to inventory until cook is submitted.",
         "priority": "medium",
         "dependencies": [
-          2,
-          3
+          "2",
+          "3"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -5232,8 +5261,10 @@
             "description": "Define the planned-instance editor route, page container, and TanStack Query data loading for a single meal plan instance snapshot.",
             "dependencies": [],
             "details": "Create a new frontend route/component under frontend/src/features/meal-plan/ for the pre-cook editor. Load the planned instance, its immutable snapshot ingredients, and any existing draft state through TanStack Query. Keep the page read-only by default except for quantity adjustment controls, and ensure the component is wired to the existing meal-plan navigation/entry point before Mark Cooked.",
-            "status": "pending",
-            "testStrategy": "Route/component render tests should verify the editor loads the planned instance, shows snapshot ingredients, and does not expose inventory mutation actions."
+            "status": "done",
+            "testStrategy": "Route/component render tests should verify the editor loads the planned instance, shows snapshot ingredients, and does not expose inventory mutation actions.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.088Z"
           },
           {
             "id": 2,
@@ -5243,8 +5274,10 @@
               1
             ],
             "details": "Build a draft state structure derived from instance.snapshot, with per-ingredient quantity deltas and computed adjusted quantities. Ensure edits update only the draft object used for submission, never any inventory or allocation store. Preserve the original snapshot separately so the UI can compare original planned quantities against adjusted values and retain auditability.",
-            "status": "pending",
-            "testStrategy": "Unit tests should confirm the draft is a deep clone of the snapshot and that editing quantities does not mutate the source snapshot or cached query data."
+            "status": "done",
+            "testStrategy": "Unit tests should confirm the draft is a deep clone of the snapshot and that editing quantities does not mutate the source snapshot or cached query data.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.101Z"
           },
           {
             "id": 3,
@@ -5254,8 +5287,10 @@
               2
             ],
             "details": "Add ingredient rows that show original planned quantity alongside the edited quantity, with clear visual distinction for additions and removals. Calculate an estimated planned cost from the draft quantities using the pre-cook pricing logic, and display it separately from the actual cooked cost, which remains unavailable until Mark Cooked succeeds. Include summary sections so users can see how the draft changes affect the cook payload.",
-            "status": "pending",
-            "testStrategy": "Component tests should validate planned vs adjusted values render correctly and that the estimated planned cost updates when quantities change."
+            "status": "done",
+            "testStrategy": "Component tests should validate planned vs adjusted values render correctly and that the estimated planned cost updates when quantities change.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.128Z"
           },
           {
             "id": 4,
@@ -5266,23 +5301,26 @@
               3
             ],
             "details": "Implement the submit handler to package the draft into the cook endpoint payload, using only adjusted snapshot quantities. If the UI receives a deficiency list or validation error, block submission and present the missing-ingredient details clearly. Ensure no API call or cache update mutates actual inventory or allocations from the editor; the only effect should be preparing and sending the final cook payload.",
-            "status": "pending",
-            "testStrategy": "Integration tests should confirm submit sends the draft payload, deficiency states block submission, and inventory/allocation query data remains unchanged before cook completes."
+            "status": "done",
+            "testStrategy": "Integration tests should confirm submit sends the draft payload, deficiency states block submission, and inventory/allocation query data remains unchanged before cook completes.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.146Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:54:26.146Z"
       },
       {
-        "id": 5,
+        "id": "5",
         "title": "Build cooked meal history view",
         "description": "Add the cooked-meal history view so historical meals show actual ingredient quantities, issued lots, and finalized actual cost.",
         "details": "Create a history surface reachable from meal-plan lists or a dedicated cooked-meals endpoint. Display only cooked instances with cooked_at, actual ingredient quantities, FIFO lot breakdown, and the CookedMealCost summary total if available. Ensure the history view is read-only and clearly distinguishes estimated planned cost from actual cooked cost. Pseudo-code: `query cooked instances order by cooked_at desc; for each instance join txs and CookedMealCost; render immutable detail page`. Support filtering by cooked state and date range as needed for discoverability.",
         "testStrategy": "Validate cooked meals appear in history, non-cooked meals do not, actual quantities match transactions, and displayed total equals persisted cost summary.",
         "priority": "medium",
         "dependencies": [
-          2,
-          3
+          "2",
+          "3"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -5290,8 +5328,10 @@
             "description": "Define the backend query shape for cooked meal history so only cooked meal-plan instances are returned, ordered by newest cooked_at first, and enriched with actual ingredient transactions plus any persisted CookedMealCost summary.",
             "dependencies": [],
             "details": "Add a repository/service method that filters instances by cooked status and optional date range. Join or load related InventoryTransaction rows for each cooked instance and eagerly fetch CookedMealCost when present. Keep the response DTO separate from planned-meal DTOs so the API can clearly represent immutable cooked history data.",
-            "status": "pending",
-            "testStrategy": "Unit test the query to ensure only cooked instances are returned, results are sorted by cooked_at desc, and planned/non-cooked instances are excluded."
+            "status": "done",
+            "testStrategy": "Unit test the query to ensure only cooked instances are returned, results are sorted by cooked_at desc, and planned/non-cooked instances are excluded.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.172Z"
           },
           {
             "id": 2,
@@ -5301,8 +5341,10 @@
               1
             ],
             "details": "Create GET endpoints for the history list and individual cooked meal detail. Return the cooked instance payload with cooked_at, actual ingredient quantities, FIFO lot breakdown from transactions, and actual cost total from CookedMealCost if available. Enforce read-only semantics by not adding any mutation routes here and by rejecting access to non-cooked instances with a 404 or equivalent not-found response.",
-            "status": "pending",
-            "testStrategy": "API tests should verify list/detail responses, date filtering, cooked-only enforcement, and read-only behavior for non-cooked instances."
+            "status": "done",
+            "testStrategy": "API tests should verify list/detail responses, date filtering, cooked-only enforcement, and read-only behavior for non-cooked instances.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.179Z"
           },
           {
             "id": 3,
@@ -5312,8 +5354,10 @@
               2
             ],
             "details": "Implement a cooked meals list page and a detail page that fetch from the new API endpoints. Show cooked_at, actual quantities, issued lots, and the persisted actual cost summary when present. Include navigation entry points from meal-plan lists and make the page clearly indicate it is history-only, with no edit or cook actions available.",
-            "status": "pending",
-            "testStrategy": "Component and integration tests should confirm the list renders cooked items, detail navigation works, and no edit controls or mutation actions appear on history pages."
+            "status": "done",
+            "testStrategy": "Component and integration tests should confirm the list renders cooked items, detail navigation works, and no edit controls or mutation actions appear on history pages.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.185Z"
           },
           {
             "id": 4,
@@ -5325,23 +5369,26 @@
               3
             ],
             "details": "Display planned estimated cost only as contextual reference while emphasizing the finalized actual cooked cost from CookedMealCost. Add safeguards in the backend and frontend so missing cost summaries are handled gracefully. Write end-to-end coverage for cooked history visibility, actual transaction quantities, FIFO lot breakdown rendering, and cost consistency between persisted totals and the UI.",
-            "status": "pending",
-            "testStrategy": "E2E tests should validate cooked meals appear in history, non-cooked meals do not, actual quantities match transactions, and the displayed total equals the persisted cost summary."
+            "status": "done",
+            "testStrategy": "E2E tests should validate cooked meals appear in history, non-cooked meals do not, actual quantities match transactions, and the displayed total equals the persisted cost summary.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.195Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:54:26.195Z"
       },
       {
-        "id": 6,
+        "id": "6",
         "title": "Implement auditable Correct Meal workflow",
         "description": "Implement the Correct Meal workflow so a cooked meal can be corrected through auditable reversal and recalculation rather than direct mutation.",
         "details": "Add `POST /meal-plan/instances/{id}/correct` and a correction service that loads the historical cooked meal, compares current values to corrected values, and creates compensating inventory transactions instead of overwriting prior history. Lock the cooked meal during correction, reverse affected issued quantities safely using the central FIFO-aware inventory transaction model, recalculate the cooked cost summary, and write a correction audit trail containing before/after values, actor, and timestamp. Pseudo-code: `begin tx; lock cooked instance; diff = compare(original, corrected); for each changed ingredient: create reversal tx(s) + replacement tx(s); recompute total; append audit record; commit`. The cooked status should remain cooked unless a business rule explicitly changes it.",
         "testStrategy": "Test correction on a single ingredient change, multi-ingredient correction, audit trail creation, and rollback when any reversal/reissue step fails. Confirm original transactions remain intact and traceable.",
         "priority": "high",
         "dependencies": [
-          2,
-          5
+          "2",
+          "5"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -5349,8 +5396,10 @@
             "description": "Define the backend correction request/response contracts for POST /meal-plan/instances/{id}/correct, including corrected ingredient payloads, actor context, and the audit-friendly response shape.",
             "dependencies": [],
             "details": "Add Pydantic schemas for correction input, per-ingredient before/after values, and a response that returns the cooked instance id, updated cost summary, and correction event id. Keep the request explicit about quantities and units so the service can compute diffs deterministically.",
-            "status": "pending",
-            "testStrategy": "Schema validation tests for required fields, invalid quantities, and response serialization."
+            "status": "done",
+            "testStrategy": "Schema validation tests for required fields, invalid quantities, and response serialization.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.210Z"
           },
           {
             "id": 2,
@@ -5360,8 +5409,10 @@
               1
             ],
             "details": "Add the FastAPI POST route under /meal-plan/instances/{id}/correct, load the authenticated actor, pass the instance id and corrected payload into the service, and map domain errors to proper HTTP responses. Ensure the endpoint does not mutate inventory or cost records directly.",
-            "status": "pending",
-            "testStrategy": "Endpoint tests for success, not-found, forbidden, and invalid-state scenarios."
+            "status": "done",
+            "testStrategy": "Endpoint tests for success, not-found, forbidden, and invalid-state scenarios.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.217Z"
           },
           {
             "id": 3,
@@ -5372,8 +5423,10 @@
               2
             ],
             "details": "Implement begin/commit transaction flow with row-level locking on the cooked instance. Load the original cooked meal snapshot and existing issued inventory transactions, compare them to the corrected input, and compute ingredient-level deltas. For each changed ingredient, create reversal transactions for the affected issued quantities and replacement transactions using the central FIFO-aware inventory model, never updating prior transaction rows.",
-            "status": "pending",
-            "testStrategy": "Service tests for single-ingredient correction, multi-ingredient correction, and lock/transaction rollback behavior."
+            "status": "done",
+            "testStrategy": "Service tests for single-ingredient correction, multi-ingredient correction, and lock/transaction rollback behavior.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.225Z"
           },
           {
             "id": 4,
@@ -5383,8 +5436,10 @@
               3
             ],
             "details": "After all reversal and reissue transactions are staged, recompute the CookedMealCost total from the resulting issued quantities and costs, then append a correction audit record containing before/after ingredient values, actor id, timestamp, and any derived totals. Keep the cooked instance status unchanged unless a separate business rule explicitly requests a state transition.",
-            "status": "pending",
-            "testStrategy": "Assertions that the cost summary matches recalculated totals and that audit rows contain complete before/after and actor metadata."
+            "status": "done",
+            "testStrategy": "Assertions that the cost summary matches recalculated totals and that audit rows contain complete before/after and actor metadata.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.240Z"
           },
           {
             "id": 5,
@@ -5395,23 +5450,26 @@
               4
             ],
             "details": "Create tests that verify a correction with one changed ingredient and a correction with multiple changed ingredients both produce compensating transactions without overwriting original ones. Also verify rollback when any reversal or reissue step fails, and confirm the meal instance remains COOKED after correction.",
-            "status": "pending",
-            "testStrategy": "Integration tests around the API and service layer, plus regression checks for immutable transaction history and rollback safety."
+            "status": "done",
+            "testStrategy": "Integration tests around the API and service layer, plus regression checks for immutable transaction history and rollback safety.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.249Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:54:26.249Z"
       },
       {
-        "id": 7,
+        "id": "7",
         "title": "Trigger shopping recalculation after cook and correction",
         "description": "Wire shopping requirement recalculation after cooking and correction so downstream planning reflects the changed inventory state.",
         "details": "Invoke the Phase 7 reconciliation process after successful cook and correction transactions. On cook, recompute shopping needs after inventory reduction and allocation release; on correction, recompute again if inventory deltas changed. Keep this as a service boundary call from the transaction success path so failed cooks or corrections never trigger downstream recalculation. Pseudo-code: `after commit => shoppingRecalc.recompute(instance_id)`; if the platform supports an outbox, enqueue after transactional success to avoid phantom updates. Ensure the reconciliation input includes the final cooked quantities and any corrected deltas.",
         "testStrategy": "Integration tests that verify shopping updates after cook and correction, and that no recalculation occurs when the transaction rolls back.",
         "priority": "high",
         "dependencies": [
-          2,
-          6
+          "2",
+          "6"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -5422,8 +5480,10 @@
               6
             ],
             "details": "Update the cook service boundary to call the Phase 7 reconciliation entrypoint after a successful commit. Keep the call outside the transactional block, pass the meal_plan_instance_id, and ensure failed cooks and rollbacks do not enqueue or execute recalculation. If the platform has an outbox or job queue, write the event only after commit to avoid phantom downstream updates.",
-            "status": "pending",
-            "testStrategy": "Integration test that a successful cook triggers exactly one shopping recalculation after commit, and a failing cook triggers none."
+            "status": "done",
+            "testStrategy": "Integration test that a successful cook triggers exactly one shopping recalculation after commit, and a failing cook triggers none.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.263Z"
           },
           {
             "id": 2,
@@ -5433,8 +5493,10 @@
               1
             ],
             "details": "Extend the correction success path to detect whether the correction changed inventory deltas and, if so, invoke the same reconciliation service boundary after commit. Preserve the existing correction transaction semantics, include the final corrected deltas in the payload, and avoid triggering recalculation for no-op corrections or rolled-back transactions.",
-            "status": "pending",
-            "testStrategy": "Integration test that a correction with inventory deltas triggers recalculation after commit, while a rollback or no-op correction does not."
+            "status": "done",
+            "testStrategy": "Integration test that a correction with inventory deltas triggers recalculation after commit, while a rollback or no-op correction does not.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.273Z"
           },
           {
             "id": 3,
@@ -5445,22 +5507,25 @@
               2
             ],
             "details": "Create or update the shoppingRecalc.recompute(instance_id) boundary to accept the final cooked quantities and corrected deltas from the committed state. Centralize the trigger logic in a small reusable helper or service method so cook and correction paths share the same interface, and ensure the implementation works with either direct invocation or an outbox-backed async enqueue.",
-            "status": "pending",
-            "testStrategy": "Unit test the shared reconciliation helper to confirm it receives the committed quantities/deltas and is not callable from inside a rolled-back transaction."
+            "status": "done",
+            "testStrategy": "Unit test the shared reconciliation helper to confirm it receives the committed quantities/deltas and is not callable from inside a rolled-back transaction.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.285Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:54:26.285Z"
       },
       {
-        "id": 8,
+        "id": "8",
         "title": "Release allocations on successful cook",
         "description": "Ensure allocation state is released when a planned instance is cooked and that planning records no longer treat it as PLANNED.",
         "details": "Update allocation handling so cook completion clears the planned allocation or marks it released in the same transaction as inventory issuance. The instance should transition out of PLANNED only after all ingredient issues succeed. Make the release idempotent and safe under retries, and ensure any allocation queries no longer count cooked instances as open demand. Pseudo-code: `if cook_success: allocation.status='RELEASED'; instance.plan_state='COOKED'; persist within same tx`. Avoid any separate asynchronous release that could drift from inventory reality.",
         "testStrategy": "Assert allocation disappears after successful cook, remains intact on rollback, and duplicate release calls do not corrupt state or double-release demand.",
         "priority": "medium",
         "dependencies": [
-          2
+          "2"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -5468,8 +5533,10 @@
             "description": "Update the cook completion path so allocation release is persisted in the same database transaction as inventory issuance, and the instance transitions from PLANNED to COOKED only after every ingredient issue succeeds.",
             "dependencies": [],
             "details": "Modify the cook service/transaction flow to set allocation.status to RELEASED and instance.plan_state to COOKED only after all FIFO inventory transactions and cost writes succeed. Keep the release logic inside the existing atomic unit of work so rollback restores both inventory and allocation state.",
-            "status": "pending",
-            "testStrategy": "Add transactional tests that verify allocation and plan_state change together on success and both revert on failure or exception before commit."
+            "status": "done",
+            "testStrategy": "Add transactional tests that verify allocation and plan_state change together on success and both revert on failure or exception before commit.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.304Z"
           },
           {
             "id": 2,
@@ -5479,8 +5546,10 @@
               1
             ],
             "details": "Guard release with current state checks and conditional updates, treating already RELEASED or COOKED records as safe no-ops. Make the update path resilient to repeated requests by using deterministic state transitions and avoiding any decrement-style side effects.",
-            "status": "pending",
-            "testStrategy": "Run duplicate-request tests that call the release path twice and confirm only one release occurs, with no negative counts or duplicate state mutations."
+            "status": "done",
+            "testStrategy": "Run duplicate-request tests that call the release path twice and confirm only one release occurs, with no negative counts or duplicate state mutations.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.312Z"
           },
           {
             "id": 3,
@@ -5491,23 +5560,26 @@
               2
             ],
             "details": "Update the query layer used by allocation summaries and planning dashboards to count only PLANNED instances, excluding COOKED and CANCELLED states. Verify any helper scopes or repository predicates consistently filter by plan_state so released allocations do not remain visible as open demand.",
-            "status": "pending",
-            "testStrategy": "Add query-level tests for allocation totals and planning lists that confirm PLANNED counts include only open demand and exclude COOKED/CANCELLED instances."
+            "status": "done",
+            "testStrategy": "Add query-level tests for allocation totals and planning lists that confirm PLANNED counts include only open demand and exclude COOKED/CANCELLED instances.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.322Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:54:26.322Z"
       },
       {
-        "id": 9,
+        "id": "9",
         "title": "Add concurrency and no-negative-inventory safeguards",
         "description": "Harden concurrency and inventory safety so multiple cooks or corrections cannot overspend stock or create negative Actual balances.",
         "details": "Use row-level locking on inventory lots and the relevant meal instance during cook and correction operations. Rely on the central FIFO service for all lot selection, and abort with a deterministic insufficient-stock error when a competing transaction consumes the remaining quantity first. Enforce no-negative-Actual as a server invariant, not a UI rule. Pseudo-code: `lock lots by sku ordered by fifo; recompute available; if qty_short => throw InsufficientActual; else consume`. Keep lock scope as small as possible while still protecting inventory correctness.",
         "testStrategy": "Run concurrent transaction tests that attempt to cook the same or overlapping ingredients simultaneously and verify only one succeeds, the other fails cleanly, and inventory never goes below zero.",
         "priority": "high",
         "dependencies": [
-          2,
-          6
+          "2",
+          "6"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -5515,8 +5587,10 @@
             "description": "Add a service-level transaction wrapper for cook and correction flows that acquires row-level locks on the target meal instance and inventory lots before any stock math is performed.",
             "dependencies": [],
             "details": "Update the backend cook/correction service to use `SELECT ... FOR UPDATE` (or ORM equivalent) on the meal instance row first, then lock all candidate inventory lots for the requested SKU ordered by FIFO. Keep the critical section limited to the smallest set of rows needed for correctness and ensure the same lock order is used everywhere to avoid deadlocks.",
-            "status": "pending",
-            "testStrategy": "Integration test that opens two DB sessions, attempts the same cook flow concurrently, and verifies one transaction blocks until the other commits/rolls back."
+            "status": "done",
+            "testStrategy": "Integration test that opens two DB sessions, attempts the same cook flow concurrently, and verifies one transaction blocks until the other commits/rolls back.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.342Z"
           },
           {
             "id": 2,
@@ -5526,8 +5600,10 @@
               1
             ],
             "details": "Refactor the backend so the cook/correction path never chooses lots in the caller. Instead, call the shared FIFO service after locks are acquired, recompute available quantity from the locked rows, and consume lots in FIFO order only from that canonical service. If the remaining quantity changes due to a competing transaction, abort with the same structured error every time.",
-            "status": "pending",
-            "testStrategy": "Unit test the service boundary to confirm lot ordering and quantity allocation come exclusively from the FIFO service, not from controller or UI inputs."
+            "status": "done",
+            "testStrategy": "Unit test the service boundary to confirm lot ordering and quantity allocation come exclusively from the FIFO service, not from controller or UI inputs.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.350Z"
           },
           {
             "id": 3,
@@ -5538,8 +5614,10 @@
               2
             ],
             "details": "Add a backend guard that recomputes the available Actual balance after locks are held and before any mutation is written. If the requested quantity exceeds what is still available, throw a deterministic `InsufficientActual` error and roll back the transaction. Apply the same invariant to correction flows so negative Actual balances are impossible regardless of client behavior.",
-            "status": "pending",
-            "testStrategy": "Concurrency and edge-case tests that request more than the locked balance and assert the transaction fails cleanly, no rows are mutated, and remaining_quantity never drops below zero."
+            "status": "done",
+            "testStrategy": "Concurrency and edge-case tests that request more than the locked balance and assert the transaction fails cleanly, no rows are mutated, and remaining_quantity never drops below zero.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.358Z"
           },
           {
             "id": 4,
@@ -5551,28 +5629,31 @@
               3
             ],
             "details": "Implement `backend/tests/test_cook_concurrency.py` with two-session transaction tests that simulate parallel cooks against the same or overlapping ingredients. Cover one-success-one-failure behavior, deterministic error reporting, and final inventory assertions showing no negative remaining_quantity. Include a case where a competing transaction consumes the last units first to prove the retry path fails safely.",
-            "status": "pending",
-            "testStrategy": "Use two database sessions or threads with transaction barriers to reproduce contention; assert one commit succeeds, the second raises `InsufficientActual`, and all inventory totals remain non-negative."
+            "status": "done",
+            "testStrategy": "Use two database sessions or threads with transaction barriers to reproduce contention; assert one commit succeeds, the second raises `InsufficientActual`, and all inventory totals remain non-negative.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.366Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:54:26.366Z"
       },
       {
-        "id": 10,
+        "id": "10",
         "title": "Deliver end-to-end cook and correction regression coverage",
         "description": "Complete end-to-end backend and UI validation for the cook, history, and correct flows to satisfy acceptance criteria and prevent regressions.",
         "details": "Create a focused test suite covering the full lifecycle: pre-cook edits, successful cook, deficiency blocking, FIFO multi-lot cost accuracy, allocation release, shopping recalculation, history display, and auditable correction. Include transactional rollback cases and state assertions at each stage. Pseudo-code scenarios: `planned -> adjust -> cook success -> history visible -> correct -> audit preserved`; `planned -> adjust -> cook shortfall -> rollback`; `parallel cooks -> one fails`. Keep the suite aligned with the exact API contracts and model fields introduced in this phase.",
         "testStrategy": "Combine API, service, and integration tests plus a small set of UI flow tests. Validate acceptance criteria explicitly: editable before cooking, cooked inventory issued via FIFO, actual cost preserved, shopping/allocation updated, insufficiency blocked, correction audited, and concurrency handled safely.",
         "priority": "medium",
         "dependencies": [
-          2,
-          3,
-          5,
-          6,
-          7,
-          8,
-          9
+          "2",
+          "3",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -5584,8 +5665,10 @@
               3
             ],
             "details": "Add pytest TestClient coverage in backend/tests/test_cook_happy_path.py. Verify a PLANNED instance can be adjusted before cook, then cooked successfully through the API, with response payload and persisted state matching exact model fields. Assert consumed lots follow FIFO order, no negative Actual inventory remains, allocations are released, shopping totals recalculate, cooked_at is set, and the cooked instance appears in history with the finalized actual cost summary.",
-            "status": "pending",
-            "testStrategy": "Run API/integration assertions against the cook endpoint and history endpoint; compare response payload, DB rows, inventory transactions, and cost summary values after each stage."
+            "status": "done",
+            "testStrategy": "Run API/integration assertions against the cook endpoint and history endpoint; compare response payload, DB rows, inventory transactions, and cost summary values after each stage.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.381Z"
           },
           {
             "id": 2,
@@ -5596,8 +5679,10 @@
               3
             ],
             "details": "Create backend/tests/test_cook_rollback.py with scenarios for planned -> adjust -> cook shortfall -> rollback. Ensure the endpoint returns the structured deficiency response and that no inventory transactions, cooked status changes, cost summary writes, allocation releases, or shopping recalculations persist after failure. Include assertions for transaction rollback on multi-ingredient failure so partial issuance never survives.",
-            "status": "pending",
-            "testStrategy": "Trigger deliberate shortages via fixtures, then assert the instance remains PLANNED, stock levels are unchanged, and no cook-side records were inserted."
+            "status": "done",
+            "testStrategy": "Trigger deliberate shortages via fixtures, then assert the instance remains PLANNED, stock levels are unchanged, and no cook-side records were inserted.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.388Z"
           },
           {
             "id": 3,
@@ -5608,8 +5693,10 @@
               3
             ],
             "details": "Implement backend/tests/test_cook_concurrency.py using two concurrent TestClient or service-level transactions against the same meal-plan instance and overlapping inventory lots. Validate locking and atomicity by asserting one cook succeeds, the other receives the expected conflict or insufficiency result, and final inventory, allocation, and cooked state remain consistent. Include a second scenario with parallel cooks on different instances sharing lots to confirm FIFO and row locking prevent double issuance.",
-            "status": "pending",
-            "testStrategy": "Run concurrent request or transaction simulations and verify exactly one successful outcome when contention exists, with no duplicate lot consumption or duplicated cooked records."
+            "status": "done",
+            "testStrategy": "Run concurrent request or transaction simulations and verify exactly one successful outcome when contention exists, with no duplicate lot consumption or duplicated cooked records.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.395Z"
           },
           {
             "id": 4,
@@ -5621,8 +5708,10 @@
               3
             ],
             "details": "Create backend/tests/test_cook_correction_audit.py to cover planned -> adjust -> cook success -> history visible -> correct -> audit preserved. Assert corrections create the expected inventory/correction transaction trail, retain the original cooked history entry, update any corrected totals appropriately, and keep the audit chain queryable by meal instance and correction event. Verify the correction path respects exact API contract fields and does not mutate historical cooked records in place.",
-            "status": "pending",
-            "testStrategy": "Perform cook, query history, submit correction, then verify persisted audit records, updated correction state, and immutable original cook history through direct DB assertions."
+            "status": "done",
+            "testStrategy": "Perform cook, query history, submit correction, then verify persisted audit records, updated correction state, and immutable original cook history through direct DB assertions.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.401Z"
           },
           {
             "id": 5,
@@ -5635,16 +5724,23 @@
               4
             ],
             "details": "Organize the new tests under backend/tests/test_cook_*.py with shared fixtures for meal plans, inventory lots, FIFO consumption, and correction audit setup. Ensure each scenario maps to the current API contracts and model fields introduced in this phase, and explicitly exclude Django/Jest-based testing. Add clear assertions for acceptance criteria: editable before cooking, FIFO actual cost accuracy, deficiency blocking, rollback, history display, correction audit, shopping recalculation, and no negative Actual inventory.",
-            "status": "pending",
-            "testStrategy": "Run the complete pytest subset for backend/tests/test_cook_*.py and confirm all acceptance criteria are exercised at least once across the suite."
+            "status": "done",
+            "testStrategy": "Run the complete pytest subset for backend/tests/test_cook_*.py and confirm all acceptance criteria are exercised at least once across the suite.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:54:26.408Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:54:26.408Z"
       }
     ],
     "metadata": {
-      "created": "2026-08-14T14:36:28.994Z",
-      "updated": "2026-08-14T14:36:28.994Z",
-      "description": "Tasks for phase-8 context"
+      "version": "1.0.0",
+      "lastModified": "2026-08-14T16:54:26.408Z",
+      "taskCount": 10,
+      "completedCount": 10,
+      "tags": [
+        "phase-8"
+      ]
     }
   },
   "phase-9": {

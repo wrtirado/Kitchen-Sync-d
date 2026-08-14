@@ -42,8 +42,17 @@ class InventoryValidationError(InventoryError):
 class InsufficientInventoryError(InventoryError):
     """Requested consumption exceeds available actual quantity."""
 
-    def __init__(self, shortfall: Decimal) -> None:
+    def __init__(
+        self,
+        shortfall: Decimal,
+        *,
+        deficiencies: list[dict] | None = None,
+    ) -> None:
         self.shortfall = shortfall
+        self.deficiencies = deficiencies or []
         super().__init__(
             f"Insufficient inventory; shortfall {format(shortfall, 'f')}"
         )
+
+
+InsufficientActual = InsufficientInventoryError

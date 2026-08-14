@@ -11,6 +11,7 @@ from sqlalchemy import (
     Uuid,
     func,
 )
+from sqlalchemy import event
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
@@ -36,6 +37,11 @@ class InventoryTransaction(Base):
         ),
         Index("ix_inventory_transactions_inventory_lot_id", "inventory_lot_id"),
         Index("ix_inventory_transactions_created_at", "created_at"),
+        Index(
+            "ix_inventory_transactions_source",
+            "source_type",
+            "source_id",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -91,3 +97,13 @@ class InventoryTransaction(Base):
     food_item: Mapped[FoodItem] = relationship()
     lot: Mapped[InventoryLot] = relationship()
     creator: Mapped[User] = relationship()
+
+
+@event.listens_for(InventoryTransaction, "before_update")
+def _forbid_transaction_update(mapper, connection, target) -> None:  # noqa: ARG001
+    raise RuntimeError("InventoryTransaction rows are immutable")
+
+
+@event.listens_for(InventoryTransaction, "before_delete")
+def _forbid_transaction_delete(mapper, connection, target) -> None:  # noqa: ARG001
+    raise RuntimeError("InventoryTransaction rows are immutable")

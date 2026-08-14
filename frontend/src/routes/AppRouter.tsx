@@ -15,6 +15,8 @@ import { GroceryTripEntryPage } from "../features/grocery-trips/GroceryTripEntry
 import { GroceryTripListPage } from "../features/grocery-trips/GroceryTripListPage";
 import { MealPlanInstancePage } from "../features/meal-plan/MealPlanInstancePage";
 import { MealPlanPage } from "../features/meal-plan/MealPlanPage";
+import { CookedMealDetailPage } from "../features/meal-plan/CookedMealDetailPage";
+import { CookedMealsPage } from "../features/meal-plan/CookedMealsPage";
 import { ShoppingListPage } from "../features/shopping/ShoppingListPage";
 import { RecipeDetailPage } from "../features/recipes/RecipeDetailPage";
 import { RecipeFormPage } from "../features/recipes/RecipeFormPage";
@@ -86,6 +88,11 @@ export function AppRouter() {
             <Route
               path="/meal-plan/:instanceId"
               element={<MealPlanInstancePage />}
+            />
+            <Route path={paths.cookedMeals} element={<CookedMealsPage />} />
+            <Route
+              path="/cooked-meals/:instanceId"
+              element={<CookedMealDetailPage />}
             />
             <Route path={paths.shopping} element={<ShoppingListPage />} />
             <Route

@@ -33,11 +33,16 @@ const setupLinks = [
     title: "Recipes",
     description: "Reusable templates. Saving never moves inventory.",
   },
-  {
-    to: paths.mealPlan,
-    title: "Meal plan",
-    description: "Clone templates into the week. Planning allocates, never consumes.",
-  },
+    {
+        to: paths.mealPlan,
+        title: "Meal plan",
+        description: "Clone templates into the week. Planning allocates, never consumes.",
+    },
+    {
+        to: paths.cookedMeals,
+        title: "Cooked meals",
+        description: "Actual FIFO cost history and auditable corrections.",
+    },
   {
     to: paths.shopping,
     title: "Shopping",
@@ -68,8 +73,8 @@ export function HomePage() {
       </div>
 
       <p className="status">
-        Phase 7 shopping is live: meal-plan shortfalls fill the list,
-        manual items stay independent, and grocery trips feed inventory.
+        Phase 8 cook is live: mark planned meals cooked to issue FIFO lots,
+        then correct with an audit trail. Shopping follows remaining shortfalls.
       </p>
     </section>
   );

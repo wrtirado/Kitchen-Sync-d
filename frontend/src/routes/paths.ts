@@ -15,6 +15,8 @@ export const paths = {
   recipeEdit: (id: string) => `/recipes/${id}/edit`,
   mealPlan: "/meal-plan",
   mealPlanDetail: (id: string) => `/meal-plan/${id}`,
+  cookedMeals: "/cooked-meals",
+  cookedMealDetail: (id: string) => `/cooked-meals/${id}`,
   shopping: "/shopping",
   groceryTrips: "/grocery-trips",
   groceryTripNew: "/grocery-trips/new",
@@ -34,6 +36,7 @@ export const catalogNavItems = [
   { to: paths.groceryTrips, label: "Grocery trips" },
   { to: paths.recipes, label: "Recipes" },
   { to: paths.mealPlan, label: "Meal plan" },
+  { to: paths.cookedMeals, label: "Cooked" },
   { to: paths.shopping, label: "Shopping" },
 ] as const;
 
