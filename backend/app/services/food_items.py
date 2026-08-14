@@ -129,6 +129,7 @@ def create_food_item(
     canonical_unit: str,
     notes: str | None = None,
     active: bool = True,
+    commit: bool = True,
 ) -> FoodItem:
     cleaned_name = name.strip()
     if not cleaned_name:
@@ -154,13 +155,17 @@ def create_food_item(
     )
     db.add(item)
     try:
-        db.commit()
+        if commit:
+            db.commit()
+        else:
+            db.flush()
     except IntegrityError as exc:
         db.rollback()
         raise FoodItemConflictError(
             "A food item with this name already exists in the household"
         ) from exc
-    db.refresh(item)
+    if commit:
+        db.refresh(item)
     return item
 
 

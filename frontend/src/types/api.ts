@@ -286,3 +286,48 @@ export type ExpiringSoonGroup = {
 export type ExpiringSoonResponse = {
   items: ExpiringSoonGroup[];
 };
+
+export type GroceryTripListItem = {
+  id: string;
+  household_id: string;
+  store: string;
+  purchase_date: string;
+  notes: string | null;
+  created_by: string;
+  created_at: string;
+  line_count: number;
+  total_cost: string;
+};
+
+export type GroceryTripListResponse = {
+  items: GroceryTripListItem[];
+};
+
+export type GroceryTrip = GroceryTripListItem & {
+  lots: InventoryLot[];
+};
+
+export type InlineFoodItemCreate = {
+  name: string;
+  category_id: string;
+  canonical_unit: string;
+  notes?: string | null;
+};
+
+export type PurchaseLineCreate = {
+  food_item_id?: string | null;
+  inline_food_item?: InlineFoodItemCreate | null;
+  actual_qty?: string | null;
+  actual_total_price?: string | null;
+  quantity_unit?: string | null;
+  storage_location_id?: string | null;
+  expiration_date?: string | null;
+};
+
+export type GroceryTripCreate = {
+  store: string;
+  purchase_date: string;
+  notes?: string | null;
+  purchase_lines: PurchaseLineCreate[];
+  prefill_source?: string | null;
+};

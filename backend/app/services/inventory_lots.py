@@ -35,6 +35,10 @@ def create_purchase_lot(
     storage_location_id: uuid.UUID | None = None,
     store: str | None = None,
     notes: str | None = None,
+    grocery_trip_id: uuid.UUID | None = None,
+    source_type: str = SOURCE_MANUAL,
+    source_id: uuid.UUID | None = None,
+    commit: bool = True,
 ) -> InventoryLot:
     qty = _as_decimal(original_quantity)
     cost = _as_decimal(total_purchase_cost)
@@ -96,7 +100,7 @@ def create_purchase_lot(
     lot = InventoryLot(
         household_id=household_id,
         food_item_id=food_item_id,
-        grocery_trip_id=None,
+        grocery_trip_id=grocery_trip_id,
         original_quantity=qty_canonical,
         remaining_quantity=qty_canonical,
         canonical_unit=item.canonical_unit,
@@ -118,12 +122,15 @@ def create_purchase_lot(
             transaction_type=TXN_PURCHASE,
             quantity_delta=qty_canonical,
             cost_delta=cost,
-            source_type=SOURCE_MANUAL,
-            source_id=None,
+            source_type=source_type,
+            source_id=source_id,
             reason=None,
             created_by=user_id,
         )
     )
-    db.commit()
-    db.refresh(lot)
+    if commit:
+        db.commit()
+        db.refresh(lot)
+    else:
+        db.flush()
     return lot

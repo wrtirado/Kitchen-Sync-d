@@ -20,7 +20,10 @@ def test_inventory_lot_and_transaction_metadata() -> None:
         c.name for c in lot_table.constraints if c.name
     }
     assert "grocery_trip_id" in lot_table.c
-    assert lot_table.c.grocery_trip_id.foreign_keys == set()
+    assert any(
+        str(fk.target_fullname) == "grocery_trips.id"
+        for fk in lot_table.c.grocery_trip_id.foreign_keys
+    )
 
     assert "updated_at" not in txn_table.c
     assert "created_at" in txn_table.c

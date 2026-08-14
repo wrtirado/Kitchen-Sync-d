@@ -18,6 +18,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
 from app.models.food_item import FoodItem
+from app.models.grocery_trip import GroceryTrip
 from app.models.household import Household
 from app.models.location import StorageLocation
 
@@ -59,7 +60,9 @@ class InventoryLot(Base):
     )
     grocery_trip_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(as_uuid=True),
+        ForeignKey("grocery_trips.id", ondelete="SET NULL"),
         nullable=True,
+        index=True,
     )
     original_quantity: Mapped[Decimal] = mapped_column(
         Numeric(14, 4),
@@ -105,3 +108,4 @@ class InventoryLot(Base):
     household: Mapped[Household] = relationship()
     food_item: Mapped[FoodItem] = relationship()
     storage_location: Mapped[StorageLocation | None] = relationship()
+    grocery_trip: Mapped[GroceryTrip | None] = relationship(back_populates="lots")

@@ -17,6 +17,11 @@ from app.schemas.food_item import (
     FoodItemRead,
     FoodItemUpdate,
 )
+from app.schemas.grocery_trip import (
+    GroceryTripCreate,
+    GroceryTripListResponse,
+    GroceryTripRead,
+)
 from app.schemas.household import (
     HouseholdCreate,
     HouseholdRead,
@@ -59,6 +64,9 @@ __all__ = [
     "FoodItemCreate",
     "FoodItemRead",
     "FoodItemUpdate",
+    "GroceryTripCreate",
+    "GroceryTripListResponse",
+    "GroceryTripRead",
     "HouseholdCreate",
     "HouseholdRead",
     "InventoryAdjustmentCreate",

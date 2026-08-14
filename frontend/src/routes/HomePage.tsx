@@ -23,6 +23,11 @@ const setupLinks = [
     title: "Inventory",
     description: "Lots, FIFO value, adjustments, and use-soon visibility.",
   },
+  {
+    to: paths.groceryTrips,
+    title: "Grocery trips",
+    description: "Record a store run into FIFO lots in one transaction.",
+  },
 ] as const;
 
 export function HomePage() {
@@ -48,8 +53,8 @@ export function HomePage() {
       </div>
 
       <p className="status">
-        Phase 3 inventory is live: add lots, adjust/waste with FIFO costing, and
-        watch expirations. Grocery trips, recipes, and shopping come later.
+        Phase 4 grocery trips are live: record a store run, convert units on
+        entry, and audit lots from trip history. Recipes and shopping come later.
       </p>
     </section>
   );

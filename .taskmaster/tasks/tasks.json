@@ -2345,14 +2345,14 @@
   "phase-4": {
     "tasks": [
       {
-        "id": 1,
+        "id": "1",
         "title": "Create GroceryTrip model and API endpoints",
         "description": "Add the GroceryTrip persistence model and expose the required trip APIs with household scoping.",
         "details": "Implement the GroceryTrip model with fields: id, household_id, store, purchase_date, notes, created_by, created_at. Add the InventoryLot relation field grocery_trip_id as nullable-safe for migration compatibility, but ensure new trip-created lots populate it. Implement API endpoints: GET /grocery-trips, POST /grocery-trips, GET /grocery-trips/{id}. The list/detail queries must scope by household_id and only return trips accessible to the current user. POST should validate required inputs, persist the trip header, and prepare for atomic line-item creation in the domain service layer rather than directly in the controller. Pseudocode: validate request -> load household context -> call record_grocery_trip service -> return created trip + linked lots. Keep monetary and quantity fields decimal-safe throughout.",
         "testStrategy": "Verify trip creation and retrieval with household scoping, ensure unauthorized households cannot access trips, and confirm API responses include the expected trip header fields.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -2360,8 +2360,10 @@
             "description": "Define the GroceryTrip ORM model and update InventoryLot with a nullable-safe grocery_trip_id relationship that can be migrated safely.",
             "dependencies": [],
             "details": "Create the SQLAlchemy 2.x mapped model in the same style as existing models like food_item.py, including id, household_id, store, purchase_date, notes, created_by, and created_at. Add the InventoryLot.grocery_trip_id column as nullable for backward-compatible Alembic migration behavior, then wire the ORM relationship so newly created trip lots can attach to the trip. Keep decimal-related fields and date fields typed consistently with the project’s existing patterns.",
-            "status": "pending",
-            "testStrategy": "Run model import and metadata checks, plus an Alembic autogenerate review to confirm the new table/column definitions and nullability are correct."
+            "status": "done",
+            "testStrategy": "Run model import and metadata checks, plus an Alembic autogenerate review to confirm the new table/column definitions and nullability are correct.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:26.740Z"
           },
           {
             "id": 2,
@@ -2371,8 +2373,10 @@
               1
             ],
             "details": "Author an Alembic revision that creates the grocery_trips table with indexes/constraints aligned to household scoping, and adds grocery_trip_id to inventory_lots as a nullable foreign key for safe rollout. Ensure downgrade logic cleanly removes the new table and foreign key, and that the migration order supports existing rows without data loss.",
-            "status": "pending",
-            "testStrategy": "Apply and downgrade the migration against a test database, then verify existing inventory_lots rows remain valid and the FK constraint is enforced for new rows."
+            "status": "done",
+            "testStrategy": "Apply and downgrade the migration against a test database, then verify existing inventory_lots rows remain valid and the FK constraint is enforced for new rows.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.055Z"
           },
           {
             "id": 3,
@@ -2383,8 +2387,10 @@
               2
             ],
             "details": "Add Pydantic v2 schemas for create, read, and list responses, enforcing required inputs for POST while keeping monetary and quantity values Decimal-safe where relevant. Implement thin persistence helpers or service-facing functions that can create a GroceryTrip header and fetch trips by id or household, so the router stays minimal and the domain service can later own the atomic line-item flow.",
-            "status": "pending",
-            "testStrategy": "Validate schema parsing/serialization, including required-field failures, Decimal preservation, and response shape for list/detail payloads."
+            "status": "done",
+            "testStrategy": "Validate schema parsing/serialization, including required-field failures, Decimal preservation, and response shape for list/detail payloads.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.068Z"
           },
           {
             "id": 4,
@@ -2394,8 +2400,10 @@
               3
             ],
             "details": "Build FastAPI routers that use get_current_user to derive household context, scope all list/detail queries by household_id, and reject access to trips outside the current user’s household. POST should validate the request, persist only the trip header in the controller layer, and delegate line-item recording to the future domain service path rather than performing any inventory writes directly. Return the created trip and any linked lots in the response contract expected by the API.",
-            "status": "pending",
-            "testStrategy": "Use TestClient to confirm successful list/create/detail flows, verify cross-household requests return unauthorized/not found as appropriate, and ensure POST only persists the trip header at this phase."
+            "status": "done",
+            "testStrategy": "Use TestClient to confirm successful list/create/detail flows, verify cross-household requests return unauthorized/not found as appropriate, and ensure POST only persists the trip header at this phase.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.081Z"
           },
           {
             "id": 5,
@@ -2405,22 +2413,25 @@
               4
             ],
             "details": "Create pytest coverage for the new routes, including successful creation, household-scoped listing, detail retrieval, missing-required-field validation, and access denial for trips outside the current user’s household. Include assertions that trip header fields are returned correctly and that decimal/date serialization matches project conventions, while also confirming the nullable grocery_trip_id field does not break existing InventoryLot behavior.",
-            "status": "pending",
-            "testStrategy": "Run endpoint tests with seeded households/users, checking response codes, payload fields, and household isolation for both authorized and unauthorized requests."
+            "status": "done",
+            "testStrategy": "Run endpoint tests with seeded households/users, checking response codes, payload fields, and household isolation for both authorized and unauthorized requests.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.091Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:31:27.091Z"
       },
       {
-        "id": 2,
+        "id": "2",
         "title": "Implement atomic record_grocery_trip service",
         "description": "Build the atomic domain service that converts a submitted grocery trip into lots and inventory transactions.",
         "details": "Create a record_grocery_trip domain service that owns the full transaction boundary. It should accept trip header data plus purchased line items, create the GroceryTrip, create one InventoryLot per purchased line, compute unit_cost as total_cost divided by quantity using decimal arithmetic, convert entered quantities into each food item’s canonical unit using the existing conversion service from Phase 3, and write the matching inventory purchase transactions. All database writes must happen in a single transaction so that any failure rolls back the entire trip. Pseudocode: begin transaction -> create GroceryTrip -> for each line: resolve food item, convert qty to canonical unit, compute unit_cost, create InventoryLot with grocery_trip_id, create inventory transaction -> commit; on any error rollback. Preserve FIFO-ready lot fields and ensure remaining/original quantity values are initialized consistently with Phase 3 conventions.",
         "testStrategy": "Simulate successful multi-line submissions and partial failure scenarios to confirm all-or-nothing rollback, correct unit_cost math, correct canonical-unit conversion, and correct lot/transaction counts.",
         "priority": "high",
         "dependencies": [
-          1
+          "1"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -2428,8 +2439,10 @@
             "description": "Define the service signature, expected inputs, return value, and module-level imports for backend/app/services/grocery_trips.py so the function can own the full transaction boundary.",
             "dependencies": [],
             "details": "Add or update the grocery trip service entry point to accept the trip header payload and purchased line items, plus the SQLAlchemy Session. Document the exact fields the function consumes, keep the interface compatible with the existing backend service layer, and prepare helpers for transaction control, decimal arithmetic, and canonical-unit conversion.",
-            "status": "pending",
-            "testStrategy": "Review the function contract against the task requirements and verify the module imports only the dependencies needed for session, Decimal, and existing Phase 3 service reuse."
+            "status": "done",
+            "testStrategy": "Review the function contract against the task requirements and verify the module imports only the dependencies needed for session, Decimal, and existing Phase 3 service reuse.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.124Z"
           },
           {
             "id": 2,
@@ -2439,8 +2452,10 @@
               1
             ],
             "details": "Use the provided Session directly to open one explicit transaction boundary for the entire operation. Create the GroceryTrip and all child records inside that boundary, ensure any exception triggers rollback, and avoid nested or framework-managed atomic helpers such as Django transaction.atomic. Preserve the service as the sole owner of the commit/rollback behavior.",
-            "status": "pending",
-            "testStrategy": "Simulate a successful submission and an injected failure mid-loop, then assert that commit occurs only once on success and that no records persist after rollback."
+            "status": "done",
+            "testStrategy": "Simulate a successful submission and an injected failure mid-loop, then assert that commit occurs only once on success and that no records persist after rollback.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.139Z"
           },
           {
             "id": 3,
@@ -2451,8 +2466,10 @@
               2
             ],
             "details": "Map the incoming store, purchase date, notes, and any other validated header fields into a new GroceryTrip row. Flush or otherwise obtain the trip identifier early so it can be attached to each generated inventory lot and purchase transaction, while keeping all writes inside the same open transaction.",
-            "status": "pending",
-            "testStrategy": "Verify the created GroceryTrip persists with the expected header values and that downstream line records reference the same trip id."
+            "status": "done",
+            "testStrategy": "Verify the created GroceryTrip persists with the expected header values and that downstream line records reference the same trip id.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.150Z"
           },
           {
             "id": 4,
@@ -2464,8 +2481,10 @@
               3
             ],
             "details": "For every submitted line, resolve the target FoodItem, reuse the Phase 3 unit conversion service to convert the entered quantity into the item's canonical unit, and calculate unit_cost as total_cost divided by quantity using Decimal to avoid floating-point drift. Validate that quantities and costs are usable for division, and keep the converted quantity and cost values in the exact shape required by existing lot and inventory writers.",
-            "status": "pending",
-            "testStrategy": "Use multi-line inputs with mixed units to confirm canonical quantities are correct, and check Decimal-based unit_cost results for exact division and expected precision."
+            "status": "done",
+            "testStrategy": "Use multi-line inputs with mixed units to confirm canonical quantities are correct, and check Decimal-based unit_cost results for exact division and expected precision.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.165Z"
           },
           {
             "id": 5,
@@ -2478,22 +2497,25 @@
               4
             ],
             "details": "For each converted line, write an InventoryLot linked to the GroceryTrip and the resolved food item, then create the corresponding inventory transaction using the existing Phase 3 lot/transaction writers. Ensure original quantity, remaining quantity, canonical unit, unit_cost, and any other FIFO-relevant fields are initialized consistently so later inventory consumption can rely on them without extra normalization.",
-            "status": "pending",
-            "testStrategy": "Assert that a submission with N lines creates N lots and N purchase transactions, with all FIFO fields initialized correctly and linked to the correct trip and food items."
+            "status": "done",
+            "testStrategy": "Assert that a submission with N lines creates N lots and N purchase transactions, with all FIFO fields initialized correctly and linked to the correct trip and food items.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.183Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:31:27.183Z"
       },
       {
-        "id": 3,
+        "id": "3",
         "title": "Add inline FoodItem creation during trip entry",
         "description": "Support creating unknown food items inline during trip entry without leaving the submission flow.",
         "details": "Add inline FoodItem creation to the trip submission workflow for unknown products. The service should accept food-item payloads per line when the item does not already exist, requiring at minimum name, category, and canonical unit. Resolve or create the FoodItem before lot creation so the trip submission remains single-step for the user. Keep the behavior compatible with the existing Phase 3 food-item model and unit conversion service. Pseudocode: for each line item -> if food_item_id missing and inline create payload present -> validate required attributes -> create FoodItem -> bind to line -> continue with quantity conversion and lot creation. Ensure created items are associated with the current household or otherwise constrained by household rules already established in the app.",
         "testStrategy": "Create trips containing both existing and newly created food items, confirm the new item is persisted and linked correctly, and verify invalid inline item data causes the entire trip transaction to fail.",
         "priority": "high",
         "dependencies": [
-          2
+          "2"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -2501,8 +2523,10 @@
             "description": "Review the existing backend/app/services/food_items.py create_food_item service and the current record_grocery_trip flow to identify the exact call site, required inputs, and transaction/session handling for inline creation.",
             "dependencies": [],
             "details": "Inspect the trip line-item processing path, the FoodItem model requirements from Phase 3, and the unit conversion service contract. Confirm how household scoping is enforced today so inline creation can reuse the same rules without introducing Django-specific patterns.",
-            "status": "pending",
-            "testStrategy": "Document expected inputs/outputs for create_food_item and verify the trip service currently has access to a single shared session/transaction scope."
+            "status": "done",
+            "testStrategy": "Document expected inputs/outputs for create_food_item and verify the trip service currently has access to a single shared session/transaction scope.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.203Z"
           },
           {
             "id": 2,
@@ -2512,8 +2536,10 @@
               1
             ],
             "details": "Update the trip service request parsing and per-line validation to accept an embedded food-item payload containing at minimum name, category, and canonical_unit. Preserve existing behavior for lines that already reference an existing food_item_id and fail fast when neither a food_item_id nor a valid inline payload is supplied.",
-            "status": "pending",
-            "testStrategy": "Add service-level tests for request parsing that cover existing item lines, inline-create lines, and invalid lines missing both identifiers."
+            "status": "done",
+            "testStrategy": "Add service-level tests for request parsing that cover existing item lines, inline-create lines, and invalid lines missing both identifiers.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.214Z"
           },
           {
             "id": 3,
@@ -2523,8 +2549,10 @@
               2
             ],
             "details": "For each line, validate the inline food-item fields, call backend/app/services/food_items.py create_food_item, enforce household ownership or app-specific household constraints, then attach the resulting FoodItem to the line before quantity conversion and InventoryLot creation. Ensure the same session/transaction is used so any failure rolls back the new FoodItem together with the trip.",
-            "status": "pending",
-            "testStrategy": "Verify a mixed trip creates new FoodItem records and lots atomically, and that a failure after inline creation rolls back both the FoodItem and the trip."
+            "status": "done",
+            "testStrategy": "Verify a mixed trip creates new FoodItem records and lots atomically, and that a failure after inline creation rolls back both the FoodItem and the trip.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.227Z"
           },
           {
             "id": 4,
@@ -2534,23 +2562,26 @@
               3
             ],
             "details": "Enforce required inline attributes with clear validation errors, keep canonical unit conversion aligned with the existing conversion service, and return consistent service errors when inline item data is invalid. Make sure the implementation remains compatible with the current Phase 3 food-item model and does not introduce Django dependencies.",
-            "status": "pending",
-            "testStrategy": "Add tests for missing name/category/canonical_unit, invalid canonical unit values, and conversion behavior after inline creation to confirm failures abort the full transaction."
+            "status": "done",
+            "testStrategy": "Add tests for missing name/category/canonical_unit, invalid canonical unit values, and conversion behavior after inline creation to confirm failures abort the full transaction.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.241Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:31:27.241Z"
       },
       {
-        "id": 4,
+        "id": "4",
         "title": "Define trip submission contract and validation",
         "description": "Define the trip entry contract and validation for quantities, costs, locations, expiration, and optional prefill support.",
         "details": "Implement the request/command schema for grocery trip submission, covering store, purchase_date, notes, and an array of purchase lines. Each line should support food item reference or inline creation payload, actual qty, actual total price, storage location, and optional expiration. Validate required fields, decimal arithmetic inputs, and that quantity and cost are positive. Add an optional prefill payload extension point so Phase 7 can inject rows later without adding shopping-list domain logic now; the UI and API should accept empty or stub rows. Pseudocode: validate trip header -> normalize line array -> ignore or preserve stub rows according to current workflow -> pass canonical command object into record_grocery_trip service. Keep the API flexible for mobile entry while preventing ambiguous calculations.",
         "testStrategy": "Exercise validation for missing store/date/line data, negative or zero qty/cost, optional expiration handling, and acceptance of empty starter rows or future prefill-shaped payloads.",
         "priority": "medium",
         "dependencies": [
-          2,
-          3
+          "2",
+          "3"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -2558,8 +2589,10 @@
             "description": "Create the FastAPI/Pydantic request schemas for grocery trip submission, including the trip header fields and the line-item shape with support for either an existing food item reference or an inline create payload.",
             "dependencies": [],
             "details": "Add a dedicated schema module for trip submission request bodies. Define GroceryTripCreate with store, purchase_date, notes, purchase_lines, and optional prefill_source. Define a PurchaseLineCreate model that supports food_item_id or inline_food_item payload, actual_qty, actual_total_price, storage_location, and optional expiration. Keep the contract API-oriented and avoid any Django serializer patterns.",
-            "status": "pending",
-            "testStrategy": "Schema instantiation tests for valid and invalid payload shapes, including mutual exclusivity/required-one-of behavior for food_item_id vs inline_food_item."
+            "status": "done",
+            "testStrategy": "Schema instantiation tests for valid and invalid payload shapes, including mutual exclusivity/required-one-of behavior for food_item_id vs inline_food_item.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.256Z"
           },
           {
             "id": 2,
@@ -2569,8 +2602,10 @@
               1
             ],
             "details": "Add Pydantic validators and/or field constraints for required store and purchase date, non-empty purchase line arrays where applicable, positive decimal values for actual_qty and actual_total_price, and safe decimal parsing that rejects ambiguous numeric inputs. Ensure validation errors are specific enough for mobile/API clients to correct entries without guessing. Preserve precision by using Decimal types end to end.",
-            "status": "pending",
-            "testStrategy": "Unit tests covering missing store/date, empty lines when disallowed, zero/negative qty and cost, malformed decimal strings, and successful Decimal preservation."
+            "status": "done",
+            "testStrategy": "Unit tests covering missing store/date, empty lines when disallowed, zero/negative qty and cost, malformed decimal strings, and successful Decimal preservation.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.269Z"
           },
           {
             "id": 3,
@@ -2581,8 +2616,10 @@
               2
             ],
             "details": "Implement a request normalization function in the FastAPI layer that validates the trip header, normalizes the purchase_lines array, preserves or filters stub rows according to the current workflow, and passes a canonical command object into record_grocery_trip. Include an optional prefill_source extension point that can be accepted now but remains unused by the domain service until Phase 7. Make sure the API can accept empty starter rows for the UI while still preventing ambiguous calculations from stub data.",
-            "status": "pending",
-            "testStrategy": "Integration tests for payload normalization with empty rows, stub rows, and future prefill_source values; verify the resulting command object is canonical and deterministic."
+            "status": "done",
+            "testStrategy": "Integration tests for payload normalization with empty rows, stub rows, and future prefill_source values; verify the resulting command object is canonical and deterministic.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.279Z"
           },
           {
             "id": 4,
@@ -2592,23 +2629,26 @@
               3
             ],
             "details": "Update the FastAPI route handler for trip creation to use the new request schema, invoke normalization, and forward the resulting canonical command object to record_grocery_trip. Keep the implementation isolated to the API/schema layer, with no inline business logic beyond validation and normalization. Place changes in the existing trip API and schema files used by the project so the task stays concrete and maintainable.",
-            "status": "pending",
-            "testStrategy": "End-to-end API tests confirming accepted payloads reach the service layer, invalid payloads are rejected before service invocation, and empty starter rows are handled per the chosen workflow."
+            "status": "done",
+            "testStrategy": "End-to-end API tests confirming accepted payloads reach the service layer, invalid payloads are rejected before service invocation, and empty starter rows are handled per the chosen workflow.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:31:27.289Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:31:27.289Z"
       },
       {
-        "id": 5,
+        "id": "5",
         "title": "Implement Record Grocery Trip entry UI",
         "description": "Build the mobile-friendly Record Grocery Trip UI for entering trip metadata, purchase lines, and submission summary.",
         "details": "Create the grocery trip entry screen optimized for quick in-store use on mobile. The flow should minimize navigation to an Add purchase action, support editable trip metadata (store, date, notes), and allow users to add multiple line items with food item, actual qty, actual total price, storage location, and optional expiration. Include empty starting rows so the form works without shopping-list prefill. Add a confirmation summary before submit showing entered items and totals so the user can review the trip before committing. Pseudocode: render trip header fields -> render editable line item rows -> allow add/remove line -> compute display totals locally -> show confirmation summary -> submit command -> on success navigate to detail/history. Keep the UI simple and avoid forcing lot-level concepts into the form.",
         "testStrategy": "Run mobile layout and interaction tests for adding/removing lines, editing fields, showing the confirmation summary, and completing a manual empty-starting-row submission end to end.",
         "priority": "medium",
         "dependencies": [
-          2,
-          4
+          "2",
+          "4"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -2616,8 +2656,10 @@
             "description": "Create the route and page shell for the Record Grocery Trip screen by replacing the placeholder page in the grocery trips area and wiring it into the existing React Router structure.",
             "dependencies": [],
             "details": "Add the new page component under the same feature-path pattern used in frontend/src/features/food-items/. Register the route in the groceryTrips area, ensure the placeholder page is removed/replaced, and set up the page wrapper so it can render the entry form and later receive submit callbacks.",
-            "status": "pending",
-            "testStrategy": "Verify the route resolves to the new page, the placeholder is no longer rendered, and the page mounts without console/runtime errors."
+            "status": "done",
+            "testStrategy": "Verify the route resolves to the new page, the placeholder is no longer rendered, and the page mounts without console/runtime errors.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.278Z"
           },
           {
             "id": 2,
@@ -2627,8 +2669,10 @@
               1
             ],
             "details": "Implement controlled inputs for store, purchase date, and notes with a compact layout optimized for narrow screens. Keep the header section visually separated from line items and ensure the controls are easy to tap, prefilled only with safe defaults like today’s date if desired by the app conventions.",
-            "status": "pending",
-            "testStrategy": "Check that store/date/notes inputs are editable on mobile viewport sizes and that the header layout remains usable without horizontal scrolling."
+            "status": "done",
+            "testStrategy": "Check that store/date/notes inputs are editable on mobile viewport sizes and that the header layout remains usable without horizontal scrolling.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.285Z"
           },
           {
             "id": 3,
@@ -2639,8 +2683,10 @@
               2
             ],
             "details": "Render at least one empty row on initial load so the form works without shopping-list prefill. Each row should support food item, actual quantity, actual total price, storage location, and optional expiration, with inline add/remove controls and local state management that keeps row editing fast and simple.",
-            "status": "pending",
-            "testStrategy": "Validate that an empty initial row is present, rows can be added and removed, and each required field is editable independently on a mobile viewport."
+            "status": "done",
+            "testStrategy": "Validate that an empty initial row is present, rows can be added and removed, and each required field is editable independently on a mobile viewport.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.296Z"
           },
           {
             "id": 4,
@@ -2651,8 +2697,10 @@
               3
             ],
             "details": "Compute display-only totals from the entered rows on the client, then show a confirmation summary panel or step listing each item, quantities, costs, and the aggregated total. Keep the summary lightweight and ensure it clearly reflects the exact data that will be submitted before the final commit action.",
-            "status": "pending",
-            "testStrategy": "Enter several rows and confirm the computed totals update correctly, then verify the confirmation summary matches the current form state before submit."
+            "status": "done",
+            "testStrategy": "Enter several rows and confirm the computed totals update correctly, then verify the confirmation summary matches the current form state before submit.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.303Z"
           },
           {
             "id": 5,
@@ -2665,23 +2713,26 @@
               4
             ],
             "details": "Hook the final action up to the task 4 submission contract, submit the assembled trip payload through TanStack Query mutation logic, handle loading and error states, and navigate on success to the appropriate destination. Keep the interaction minimal for mobile use and ensure the form remains simple without lot-level concepts or shopping-list assumptions.",
-            "status": "pending",
-            "testStrategy": "Run an end-to-end happy path test for an empty-starting-row submission, confirm the mutation is called with the expected payload, and verify successful navigation after completion."
+            "status": "done",
+            "testStrategy": "Run an end-to-end happy path test for an empty-starting-row submission, confirm the mutation is called with the expected payload, and verify successful navigation after completion.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.310Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:32:20.310Z"
       },
       {
-        "id": 6,
+        "id": "6",
         "title": "Add inline FoodItem creation UX",
         "description": "Enable inline food item creation in the UI so users can resolve unexpected purchases without leaving the trip flow.",
         "details": "Add an inline create-new-food-item interaction directly from the trip entry screen. When a line item references an unknown product, allow the user to open a compact form for name, category, and canonical unit, then save it and return focus to the trip line. The UI should minimize context switching and preserve entered trip data while the new food item is created. Pseudocode: detect missing item -> open inline create modal/panel -> submit create request -> on success populate the line’s food item selector -> continue editing. Ensure validation messages are local to the inline create flow and that the trip form state is not lost if creation fails.",
         "testStrategy": "Verify inline create works from the trip form, preserves the draft trip state after failures, and populates the newly created item back into the purchase line on success.",
         "priority": "medium",
         "dependencies": [
-          3,
-          5
+          "3",
+          "5"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -2689,8 +2740,10 @@
             "description": "Add the trip-line inline create trigger and compact form shell in the trip entry UI so unknown products can be created without leaving the flow.",
             "dependencies": [],
             "details": "Update the trip entry screen component to detect when a line item’s food item selector has no match and expose an inline 'Create new food item' action. Implement a compact modal/panel component with a single-column layout and only the required fields: name, category, and canonical unit. Keep the UI minimal and scannable to reduce context switching, and ensure the trip line remains visible/return-focus capable while the panel is open.",
-            "status": "pending",
-            "testStrategy": "Component test that an unknown product renders the inline create affordance and opens the compact panel without unmounting the trip form."
+            "status": "done",
+            "testStrategy": "Component test that an unknown product renders the inline create affordance and opens the compact panel without unmounting the trip form.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.318Z"
           },
           {
             "id": 2,
@@ -2700,8 +2753,10 @@
               1
             ],
             "details": "Create a dedicated hook or mutation module for inline FoodItem creation that reuses the existing food-item create endpoint and category list source. Use TanStack Query mutation handling for loading, success, and error states, and map the returned FoodItem into the selector option shape used by the trip line. Keep the implementation file-local to the trip feature where possible, with API adapters separated from UI components.",
-            "status": "pending",
-            "testStrategy": "Hook or integration test that submitting valid inline data calls the create mutation and returns a selectable food-item payload."
+            "status": "done",
+            "testStrategy": "Hook or integration test that submitting valid inline data calls the create mutation and returns a selectable food-item payload.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.323Z"
           },
           {
             "id": 3,
@@ -2712,8 +2767,10 @@
               2
             ],
             "details": "Add local form validation for the inline create fields and render errors only inside the compact create flow. Ensure the parent trip form state is not reset on validation or network failure by isolating inline form state from trip draft state. Reset only the inline create inputs on success or explicit cancel, and keep the trip line’s existing values intact throughout the mutation lifecycle.",
-            "status": "pending",
-            "testStrategy": "Simulate validation and server failure cases to confirm inline errors stay scoped to the create panel and the trip draft remains unchanged."
+            "status": "done",
+            "testStrategy": "Simulate validation and server failure cases to confirm inline errors stay scoped to the create panel and the trip draft remains unchanged.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.329Z"
           },
           {
             "id": 4,
@@ -2724,23 +2781,26 @@
               3
             ],
             "details": "After the create mutation succeeds, insert the returned FoodItem into the line’s selector options, set that line item to the new id, close the inline create UI, and programmatically return focus to the originating trip row or selector. Make sure this update is scoped to the active line only and does not disturb other draft rows, and clear any inline error state before returning the user to the trip flow.",
-            "status": "pending",
-            "testStrategy": "End-to-end UI test that creates a new item, verifies the line selector is populated with it, the panel closes, and focus returns to the trip line."
+            "status": "done",
+            "testStrategy": "End-to-end UI test that creates a new item, verifies the line selector is populated with it, the panel closes, and focus returns to the trip line.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.334Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:32:20.334Z"
       },
       {
-        "id": 7,
+        "id": "7",
         "title": "Build Grocery Trip history views",
         "description": "Expose grocery trip history pages showing past trips and their linked lots.",
         "details": "Implement the Grocery Trip History experience using the GET /grocery-trips and GET /grocery-trips/{id} APIs. The list view should show past trips in a household-scoped timeline or table, including store, purchase date, and high-level totals where available. The detail view should show the trip header plus associated lots and link them to the relevant inventory records. Keep the history view lightweight and focused on auditability rather than editing. Pseudocode: load trip list -> render selectable entries -> on selection fetch trip detail -> render linked lots and metadata. Ensure users can inspect what was created by a trip without exposing other households’ data.",
         "testStrategy": "Confirm the list and detail views render correct household-scoped records, linked lots appear on detail pages, and trip navigation works from history to detail without cross-household leakage.",
         "priority": "medium",
         "dependencies": [
-          1,
-          2
+          "1",
+          "2"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -2748,8 +2808,10 @@
             "description": "Create the route and page-level container for the grocery trip history area, using react-router to expose a household-scoped list route and a detail route.",
             "dependencies": [],
             "details": "Add file-level route wiring for the history section, including a list page at the trips history entry point and a nested or sibling detail route that accepts a trip id param. Ensure the page shell reads the current household context, handles loading and empty states, and keeps all navigation scoped to the active household.",
-            "status": "pending",
-            "testStrategy": "Verify both routes resolve correctly, the list page renders for a valid household, and direct navigation to a detail route respects the household context and shows appropriate loading/empty states."
+            "status": "done",
+            "testStrategy": "Verify both routes resolve correctly, the list page renders for a valid household, and direct navigation to a detail route respects the household context and shows appropriate loading/empty states.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.342Z"
           },
           {
             "id": 2,
@@ -2759,8 +2821,10 @@
               1
             ],
             "details": "Use TanStack Query to load the household-scoped trip collection and render selectable entries with store, purchase date, and any available high-level totals. Keep the presentation audit-focused, with clear row selection or click targets that navigate to the detail view. Include basic sorting or ordering by date if the API does not already provide it.",
-            "status": "pending",
-            "testStrategy": "Mock the list API and confirm rows render with the expected fields, ordering is stable, clicking an entry navigates to the correct trip detail route, and no data from other households appears."
+            "status": "done",
+            "testStrategy": "Mock the list API and confirm rows render with the expected fields, ordering is stable, clicking an entry navigates to the correct trip detail route, and no data from other households appears.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.347Z"
           },
           {
             "id": 3,
@@ -2771,8 +2835,10 @@
               2
             ],
             "details": "Load the selected trip with TanStack Query on the detail route, render the trip metadata header, and list each linked lot with relevant fields for auditability. For lots that include inventory record paths, render links to the inventory detail page using paths.inventory. Keep the page read-only and avoid any edit or mutation affordances.",
-            "status": "pending",
-            "testStrategy": "Stub the detail API and verify the header, lots list, and inventory links render correctly; confirm the page remains read-only and handles missing lot links gracefully."
+            "status": "done",
+            "testStrategy": "Stub the detail API and verify the header, lots list, and inventory links render correctly; confirm the page remains read-only and handles missing lot links gracefully.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.352Z"
           },
           {
             "id": 4,
@@ -2784,28 +2850,31 @@
               3
             ],
             "details": "Implement not-found, forbidden, and retryable error states for both list and detail views, ensuring query keys include household and trip identifiers so cached data cannot bleed across households. Add lightweight skeletons or placeholders during loading, and validate that selecting a trip from the list always leads to a detail fetch constrained by the active household.",
-            "status": "pending",
-            "testStrategy": "Test unauthorized or mismatched household access, confirm cached data is segregated by household in query keys, and verify loading/error states render as intended for list and detail views."
+            "status": "done",
+            "testStrategy": "Test unauthorized or mismatched household access, confirm cached data is segregated by household in query keys, and verify loading/error states render as intended for list and detail views.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.358Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:32:20.358Z"
       },
       {
-        "id": 8,
+        "id": "8",
         "title": "Add integration tests for atomic trip recording and scoping",
         "description": "Add end-to-end coverage for submission, rollback, inventory updates, unit conversion, and household isolation.",
         "details": "Create integration and service-level tests covering the full trip lifecycle and the critical Phase 4 invariants. Validate that a trip with N lines creates N inventory lots, each with the correct original and remaining quantities plus unit_cost; that unit conversion happens on entry using the Phase 3 service; that inline food-item creation succeeds in the same transaction; that a simulated failure rolls back every write; and that inventory aggregates update immediately after a successful submission. Add tests for household scoping on trip list/detail endpoints and for the fact that list-item checkoff does not create inventory in this phase. Pseudocode: seed household A/B -> submit trip for A -> assert A data visible only to A -> inject failure mid-transaction -> assert zero persisted changes. Use these tests as the acceptance gate for Phase 4.",
         "testStrategy": "Run API, service, and integration tests for happy path, rollback, conversion accuracy, inventory aggregate refresh, and household access control; require all acceptance criteria to pass before release.",
         "priority": "high",
         "dependencies": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -2813,8 +2882,10 @@
             "description": "Create a FastAPI integration test file for the happy-path trip submission flow, using pytest and TestClient, aligned with existing backend/tests/test_food_items_api.py style.",
             "dependencies": [],
             "details": "Add concrete test coverage in a new file such as backend/tests/test_grocery_trips_api.py. Seed a household, submit a trip with multiple purchase lines, and verify the response and persisted state end to end. Keep the test isolated, deterministic, and focused on one successful submission scenario.",
-            "status": "pending",
-            "testStrategy": "Run the new API test with pytest to confirm the trip can be created successfully and the response matches the expected trip header and line structure."
+            "status": "done",
+            "testStrategy": "Run the new API test with pytest to confirm the trip can be created successfully and the response matches the expected trip header and line structure.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.365Z"
           },
           {
             "id": 2,
@@ -2824,8 +2895,10 @@
               1
             ],
             "details": "Extend the happy-path integration coverage to assert database-side inventory effects after submission. Validate lot count equals line count, each lot has the expected original_quantity and remaining_quantity, and unit_cost is computed from total_cost divided by quantity using decimal-safe comparisons.",
-            "status": "pending",
-            "testStrategy": "Assert persisted InventoryLot rows after submission and compare numeric fields exactly or with decimal tolerance, depending on project conventions."
+            "status": "done",
+            "testStrategy": "Assert persisted InventoryLot rows after submission and compare numeric fields exactly or with decimal tolerance, depending on project conventions.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.371Z"
           },
           {
             "id": 3,
@@ -2836,8 +2909,10 @@
               2
             ],
             "details": "Write a focused service-level or integration test that submits a line entered in a non-canonical unit and verifies the stored lot quantity is in the canonical unit after conversion. Mock or spy only the conversion boundary if needed, but keep the rest of the flow real so the test proves the trip service calls the Phase 3 conversion path.",
-            "status": "pending",
-            "testStrategy": "Submit a line with a convertible unit and assert the persisted quantity equals the canonical-unit conversion result and that the conversion service was invoked as expected."
+            "status": "done",
+            "testStrategy": "Submit a line with a convertible unit and assert the persisted quantity equals the canonical-unit conversion result and that the conversion service was invoked as expected.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.376Z"
           },
           {
             "id": 4,
@@ -2849,8 +2924,10 @@
               3
             ],
             "details": "Introduce a controlled failure point in the record trip path, such as a stubbed repository write or injected exception after the first write. Assert that the transaction rolls back completely: no GroceryTrip row, no InventoryLot rows, no purchase transactions, and no partial inline food item records remain.",
-            "status": "pending",
-            "testStrategy": "Force a failure during submission and verify the database is unchanged after the request, using pre/post counts or direct queries for all affected tables."
+            "status": "done",
+            "testStrategy": "Force a failure during submission and verify the database is unchanged after the request, using pre/post counts or direct queries for all affected tables.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.382Z"
           },
           {
             "id": 5,
@@ -2863,16 +2940,23 @@
               4
             ],
             "details": "Create endpoint tests that seed two households, submit a trip for household A, and verify A can list and fetch its trip while household B cannot see or access it. Add a separate test covering list-item checkoff behavior to confirm it updates checklist state only and does not create any inventory records during Phase 4.",
-            "status": "pending",
-            "testStrategy": "Use two authenticated clients or tenant contexts to verify list/detail isolation and confirm no inventory rows are created by list-item checkoff actions."
+            "status": "done",
+            "testStrategy": "Use two authenticated clients or tenant contexts to verify list/detail isolation and confirm no inventory rows are created by list-item checkoff actions.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:32:20.388Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:32:20.388Z"
       }
     ],
     "metadata": {
-      "created": "2026-08-14T14:04:59.702Z",
-      "updated": "2026-08-14T14:04:59.702Z",
-      "description": "Tasks for phase-4 context"
+      "version": "1.0.0",
+      "lastModified": "2026-08-14T15:32:20.388Z",
+      "taskCount": 8,
+      "completedCount": 8,
+      "tags": [
+        "phase-4"
+      ]
     }
   },
   "phase-5": {

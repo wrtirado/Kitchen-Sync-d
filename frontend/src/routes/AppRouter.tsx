@@ -10,6 +10,9 @@ import { CategoryManagementPage } from "../features/categories/CategoryManagemen
 import { LocationManagementPage } from "../features/locations/LocationManagementPage";
 import { InventoryDetailPage } from "../features/inventory/InventoryDetailPage";
 import { InventoryListPage } from "../features/inventory/InventoryListPage";
+import { GroceryTripDetailPage } from "../features/grocery-trips/GroceryTripDetailPage";
+import { GroceryTripEntryPage } from "../features/grocery-trips/GroceryTripEntryPage";
+import { GroceryTripListPage } from "../features/grocery-trips/GroceryTripListPage";
 import { HomePage } from "./HomePage";
 import { paths } from "./paths";
 
@@ -89,12 +92,15 @@ export function AppRouter() {
             />
             <Route
               path={paths.groceryTrips}
-              element={
-                <PlaceholderPage
-                  title="Grocery trips"
-                  description="Record purchases into FIFO lots."
-                />
-              }
+              element={<GroceryTripListPage />}
+            />
+            <Route
+              path={paths.groceryTripNew}
+              element={<GroceryTripEntryPage />}
+            />
+            <Route
+              path="/grocery-trips/:tripId"
+              element={<GroceryTripDetailPage />}
             />
           </Route>
         </Route>

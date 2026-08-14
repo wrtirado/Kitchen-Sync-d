@@ -628,6 +628,25 @@ code {
   margin: 0;
 }
 
+.trip-line {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0 0 0.85rem;
+  padding: 0.85rem 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.trip-line legend {
+  font-weight: 600;
+}
+
+.trip-summary {
+  display: grid;
+  gap: 0.75rem;
+}
+
 .inventory-filters {
   margin: 0 0 1rem;
 }
