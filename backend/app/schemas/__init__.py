@@ -40,6 +40,13 @@ from app.schemas.inventory import (
     InventoryWasteCreate,
     InventoryWasteRead,
 )
+from app.schemas.meal_plan import (
+    MealPlanDeleteResponse,
+    MealPlanInstanceCreate,
+    MealPlanInstanceRead,
+    MealPlanInstanceUpdate,
+    MealPlanWeekResponse,
+)
 from app.schemas.recipe import (
     RecipeCreate,
     RecipeListResponse,
@@ -87,6 +94,11 @@ __all__ = [
     "InventoryWasteRead",
     "LoginRequest",
     "LoginResponse",
+    "MealPlanDeleteResponse",
+    "MealPlanInstanceCreate",
+    "MealPlanInstanceRead",
+    "MealPlanInstanceUpdate",
+    "MealPlanWeekResponse",
     "LogoutResponse",
     "MeResponse",
     "RecipeCreate",

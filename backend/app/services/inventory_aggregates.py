@@ -11,6 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import FoodCategory, FoodItem, InventoryLot, StorageLocation
+from app.models.meal_plan import MealPlanIngredient, MealPlanInstance, MealPlanStatus
 
 
 ZERO = Decimal("0")
@@ -38,14 +39,55 @@ class InventoryAggregate:
     last_purchase_date: date | None = None
 
 
+def get_allocated_map(
+    db: Session,
+    household_id: uuid.UUID,
+    food_item_ids: list[uuid.UUID] | None = None,
+) -> dict[uuid.UUID, Decimal]:
+    """Sum PLANNED snapshot canonical qty by food item. Cancelled/cooked excluded."""
+    if food_item_ids is not None and not food_item_ids:
+        return {}
+    statement = (
+        select(
+            MealPlanIngredient.food_item_id,
+            func.coalesce(func.sum(MealPlanIngredient.quantity_canonical), 0),
+        )
+        .join(
+            MealPlanInstance,
+            MealPlanInstance.id == MealPlanIngredient.meal_plan_instance_id,
+        )
+        .where(
+            MealPlanInstance.household_id == household_id,
+            MealPlanInstance.status == MealPlanStatus.PLANNED,
+        )
+        .group_by(MealPlanIngredient.food_item_id)
+    )
+    if food_item_ids is not None:
+        statement = statement.where(
+            MealPlanIngredient.food_item_id.in_(food_item_ids)
+        )
+    return {
+        food_item_id: _as_decimal(total)
+        for food_item_id, total in db.execute(statement)
+    }
+
+
 def get_allocated_quantity(
     db: Session,
     household_id: uuid.UUID,
     food_item_id: uuid.UUID,
 ) -> Decimal:
-    """Phase 6 will replace this stub. Always zero this phase."""
-    _ = (db, household_id, food_item_id)
-    return ZERO
+    mapped = get_allocated_map(db, household_id, [food_item_id])
+    return mapped.get(food_item_id, ZERO)
+
+
+def get_inventory_summary(
+    db: Session,
+    household_id: uuid.UUID,
+    food_item_id: uuid.UUID,
+) -> InventoryAggregate:
+    """Shared Actual/Allocated/Available/Shortfall source of truth."""
+    return get_aggregate(db, household_id, food_item_id)
 
 
 def _as_decimal(value: object | None) -> Decimal:
@@ -185,7 +227,6 @@ def list_aggregates(
     ) in db.execute(statement):
         actual = _as_decimal(actual_sum)
         value = _as_decimal(value_sum)
-        allocated = get_allocated_quantity(db, household_id, food_item_id)
         row = InventoryAggregate(
             food_item_id=food_item_id,
             name=name,
@@ -199,7 +240,30 @@ def list_aggregates(
             value=value,
             last_purchase_date=last_purchase,
         )
-        rows.append(_with_allocation(row, allocated))
+        rows.append(row)
+
+    allocated_map = get_allocated_map(db, household_id)
+    present = {row.food_item_id for row in rows}
+    for row in rows:
+        _with_allocation(row, allocated_map.get(row.food_item_id, ZERO))
+
+    missing_ids = [
+        food_item_id
+        for food_item_id in allocated_map
+        if food_item_id not in present
+    ]
+    if missing_ids and storage_location_id is None:
+        from app.services.categories import get_category
+        from app.services.food_items import get_food_item
+
+        for food_item_id in missing_ids:
+            item = get_food_item(db, household_id, food_item_id)
+            if item is None:
+                continue
+            category = get_category(db, household_id, item.category_id)
+            category_name = category.name if category is not None else ""
+            empty = _empty_aggregate(item, category_name)
+            rows.append(_with_allocation(empty, allocated_map[food_item_id]))
 
     locations = _location_map(
         db,

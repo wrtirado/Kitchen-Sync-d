@@ -699,6 +699,88 @@ code {
   margin: 0 0 1rem;
 }
 
+.planner-copy {
+  margin-top: 0;
+}
+
+.planner-scroll {
+  overflow-x: auto;
+}
+
+.planner-grid {
+  min-width: 56rem;
+  display: grid;
+  grid-template-columns: 6.2rem repeat(7, minmax(7.5rem, 1fr));
+  gap: 0.4rem;
+  align-items: stretch;
+}
+
+.planner-corner {
+  min-height: 2.5rem;
+}
+
+.planner-day-head,
+.planner-meal-label {
+  padding: 0.45rem 0.5rem;
+  font-size: 0.9rem;
+}
+
+.planner-day-head {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.planner-meal-row {
+  display: contents;
+}
+
+.planner-meal-label {
+  font-weight: 600;
+  color: var(--muted);
+  writing-mode: horizontal-tb;
+}
+
+.planner-slot {
+  min-height: 6.5rem;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 0.4rem;
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.planner-card {
+  display: grid;
+  gap: 0.2rem;
+  text-decoration: none;
+  color: inherit;
+  padding: 0.4rem 0.5rem;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.planner-card-meta {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.planner-add {
+  justify-self: start;
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  padding: 0.15rem 0;
+}
+
+.planner-add:hover {
+  text-decoration: underline;
+}
+
 .pill-warn {
   background: rgba(180, 120, 20, 0.14);
   color: #8a5a00;
@@ -748,5 +830,15 @@ code {
 
   .page-header-row {
     flex-direction: column;
+  }
+
+  .planner-grid {
+    min-width: 0;
+    grid-template-columns: 1fr;
+  }
+
+  .planner-meal-row {
+    display: grid;
+    gap: 0.4rem;
   }
 }

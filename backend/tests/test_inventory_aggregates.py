@@ -9,7 +9,7 @@ from app.services.inventory_aggregates import (
 from tests.inventory_helpers import add_lot, make_household_item
 
 
-def test_allocated_stub_is_decimal_zero() -> None:
+def test_allocated_without_plans_is_decimal_zero() -> None:
     db, household, item, _locations, _user = make_household_item()
     try:
         allocated = get_allocated_quantity(db, household.id, item.id)

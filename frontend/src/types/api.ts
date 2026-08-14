@@ -419,3 +419,95 @@ export type RecipePreview = {
   ingredients: RecipePreviewIngredient[];
 };
 
+export type MealType = "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK";
+
+export type MealPlanStatus = "PLANNED" | "COOKED" | "CANCELLED";
+
+export type InventoryImpact = {
+  food_item_id: string;
+  food_item_name: string;
+  canonical_unit: string;
+  actual: string;
+  allocated: string;
+  available: string;
+  shortfall: string;
+};
+
+export type MealPlanIngredient = {
+  id: string;
+  meal_plan_instance_id: string;
+  food_item_id: string;
+  food_item_name: string;
+  canonical_unit: string;
+  quantity: string;
+  unit: string;
+  quantity_canonical: string;
+  notes: string | null;
+  sort_order: number;
+  actual: string;
+  allocated: string;
+  available: string;
+  shortfall: string;
+};
+
+export type MealPlanInstanceSummary = {
+  id: string;
+  household_id: string;
+  recipe_id: string;
+  planned_date: string;
+  meal_type: MealType;
+  name_snapshot: string;
+  status: MealPlanStatus;
+  cooked_at: string | null;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+  ingredient_count: number;
+  impact: InventoryImpact[];
+};
+
+export type MealPlanInstance = MealPlanInstanceSummary & {
+  ingredients: MealPlanIngredient[];
+};
+
+export type MealPlanInstanceCreate = {
+  recipe_id: string;
+  planned_date: string;
+  meal_type: MealType;
+};
+
+export type MealPlanIngredientPatch = {
+  id?: string | null;
+  food_item_id: string;
+  quantity: string;
+  unit: string;
+  notes?: string | null;
+  sort_order: number;
+};
+
+export type MealPlanInstanceUpdate = {
+  planned_date?: string;
+  meal_type?: MealType;
+  ingredients?: MealPlanIngredientPatch[];
+};
+
+export type MealPlanDay = {
+  date: string;
+  meals: Record<MealType, MealPlanInstanceSummary[]>;
+};
+
+export type MealPlanWeek = {
+  week_start: string;
+  week_end: string;
+  meal_types: MealType[];
+  days: MealPlanDay[];
+  inventory_impact: InventoryImpact[];
+};
+
+export type MealPlanDeleteResponse = {
+  instance: MealPlanInstance | null;
+  deleted: boolean;
+  mode: "cancelled" | "hard_deleted";
+  week: MealPlanWeek | null;
+};
+

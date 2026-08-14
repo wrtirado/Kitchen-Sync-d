@@ -33,6 +33,11 @@ const setupLinks = [
     title: "Recipes",
     description: "Reusable templates. Saving never moves inventory.",
   },
+  {
+    to: paths.mealPlan,
+    title: "Meal plan",
+    description: "Clone templates into the week. Planning allocates, never consumes.",
+  },
 ] as const;
 
 export function HomePage() {
@@ -58,9 +63,9 @@ export function HomePage() {
       </div>
 
       <p className="status">
-        Phase 5 recipes are live: canonical-ingredient templates, unit checks,
-        and an estimated cost / missing-ingredient preview. Meal plan and
-        shopping come later.
+        Phase 6 meal planning is live: clone a recipe into a week slot,
+        edit snapshots, and watch Allocated / Available / Shortfall update
+        without touching lots. Shopping comes next.
       </p>
     </section>
   );

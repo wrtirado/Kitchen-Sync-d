@@ -11,6 +11,12 @@ from app.models.household import Household, User
 from app.models.inventory_lot import InventoryLot
 from app.models.inventory_transaction import InventoryTransaction
 from app.models.location import StorageLocation
+from app.models.meal_plan import (
+    MealPlanIngredient,
+    MealPlanInstance,
+    MealPlanStatus,
+    MealType,
+)
 from app.models.recipe import Recipe, RecipeIngredient
 
 __all__ = [
@@ -21,6 +27,10 @@ __all__ = [
     "Household",
     "InventoryLot",
     "InventoryTransaction",
+    "MealPlanIngredient",
+    "MealPlanInstance",
+    "MealPlanStatus",
+    "MealType",
     "Recipe",
     "RecipeIngredient",
     "StorageLocation",

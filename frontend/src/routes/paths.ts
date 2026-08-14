@@ -14,6 +14,7 @@ export const paths = {
   recipeDetail: (id: string) => `/recipes/${id}`,
   recipeEdit: (id: string) => `/recipes/${id}/edit`,
   mealPlan: "/meal-plan",
+  mealPlanDetail: (id: string) => `/meal-plan/${id}`,
   shopping: "/shopping",
   groceryTrips: "/grocery-trips",
   groceryTripNew: "/grocery-trips/new",
@@ -32,12 +33,12 @@ export const catalogNavItems = [
   { to: paths.inventory, label: "Inventory" },
   { to: paths.groceryTrips, label: "Grocery trips" },
   { to: paths.recipes, label: "Recipes" },
+  { to: paths.mealPlan, label: "Meal plan" },
 ] as const;
 
 /** Later-phase placeholders — not part of catalog setup. */
 export const laterNavItems = [
   { to: paths.dashboard, label: "Dashboard" },
-  { to: paths.mealPlan, label: "Meal plan" },
   { to: paths.shopping, label: "Shopping" },
 ] as const;
 

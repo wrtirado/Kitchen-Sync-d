@@ -3562,14 +3562,14 @@
   "phase-6": {
     "tasks": [
       {
-        "id": 1,
+        "id": "1",
         "title": "Create MealPlanInstance and MealPlanIngredient data models",
         "description": "Define persistent models for meal plan instances and their ingredient snapshots, including enums and timestamps, so planned meals are stored independently from templates.",
         "details": "Implement `MealPlanInstance` with fields: `id`, `household_id`, `recipe_id`, `planned_date`, `meal_type`, `name_snapshot`, `status`, `cooked_at`, `created_by`, `created_at`, `updated_at`. Implement `MealPlanIngredient` with fields: `id`, `meal_plan_instance_id`, `food_item_id`, `quantity`, `unit`, `quantity_canonical`, `notes`, `sort_order`. Use `status` enum values `PLANNED`, `COOKED`, `CANCELLED`. Add foreign keys and indexes for `household_id`, `recipe_id`, `planned_date`, `meal_type`, and `meal_plan_instance_id`. Ensure snapshots are authoritative for planned allocations and that templates are not referenced by mutable snapshot fields after creation. Pseudocode: `createMealPlanInstance(templateId, plannedDate, mealType) -> instance + cloned ingredient snapshots` and `updateMealPlanIngredient(instanceId, ingredientPatch) -> recompute quantity_canonical`.",
         "testStrategy": "Verify models persist and load correctly, enums reject invalid values, and foreign keys/indexes support instance and ingredient lookups. Assert snapshot rows are independent records, not shared references with templates.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -3577,8 +3577,10 @@
             "description": "Add SQLAlchemy 2.x persistent models for meal plan instances and ingredient snapshots in the meal planning models module, using Mapped/mapped_column patterns consistent with the existing codebase.",
             "dependencies": [],
             "details": "Create `MealPlanInstance` with `id`, `household_id`, `recipe_id`, `planned_date`, `meal_type`, `name_snapshot`, `status`, `cooked_at`, `created_by`, `created_at`, and `updated_at`. Create `MealPlanIngredient` with `id`, `meal_plan_instance_id`, `food_item_id`, `quantity`, `unit`, `quantity_canonical`, `notes`, and `sort_order`. Define relationships/back_populates where appropriate and ensure the models are independent records rather than template references.",
-            "status": "pending",
-            "testStrategy": "Import the models and assert required columns, nullability, and relationship attributes exist; create and persist a minimal instance to verify round-trip loading works."
+            "status": "done",
+            "testStrategy": "Import the models and assert required columns, nullability, and relationship attributes exist; create and persist a minimal instance to verify round-trip loading works.",
+            "updatedAt": "2026-08-14T16:05:32.176Z",
+            "parentId": "undefined"
           },
           {
             "id": 2,
@@ -3588,8 +3590,10 @@
               1
             ],
             "details": "Implement a `status` enum or string-constrained type with values `PLANNED`, `COOKED`, and `CANCELLED`. Set `cooked_at` nullable and unused for now, and ensure timestamps are managed with created/updated defaults. Add any model validation needed to keep snapshot fields authoritative after creation, preventing later mutation from re-linking to template ingredient sources.",
-            "status": "pending",
-            "testStrategy": "Attempt to assign an invalid status value and confirm validation fails; verify `cooked_at` can remain null while `status` is `PLANNED`."
+            "status": "done",
+            "testStrategy": "Attempt to assign an invalid status value and confirm validation fails; verify `cooked_at` can remain null while `status` is `PLANNED`.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.186Z"
           },
           {
             "id": 3,
@@ -3600,8 +3604,10 @@
               2
             ],
             "details": "Create or update the Alembic revision to add FKs for `household_id`, `recipe_id`, `meal_plan_instance_id`, and `food_item_id` as applicable. Add indexes on `household_id`, `recipe_id`, `planned_date`, `meal_type`, and `meal_plan_instance_id`, matching the planned query patterns for planner and allocation lookups. Ensure delete behavior is explicit and appropriate for snapshot rows versus parent instance rows.",
-            "status": "pending",
-            "testStrategy": "Inspect generated migration SQL and verify indexes/constraints are present; run a migration against a test database and confirm schema creation succeeds."
+            "status": "done",
+            "testStrategy": "Inspect generated migration SQL and verify indexes/constraints are present; run a migration against a test database and confirm schema creation succeeds.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.194Z"
           },
           {
             "id": 4,
@@ -3613,22 +3619,25 @@
               3
             ],
             "details": "Add file-level service functions such as `createMealPlanInstance(templateId, plannedDate, mealType)` and `updateMealPlanIngredient(instanceId, ingredientPatch)` in the meal planning service module. The create flow should clone the template recipe name into `name_snapshot`, insert the instance, copy template ingredients into `MealPlanIngredient` rows, and recompute `quantity_canonical` using the existing unit conversion logic. Keep the operation transactional so instance and ingredients are committed or rolled back together, and ensure later edits only mutate the snapshot rows.",
-            "status": "pending",
-            "testStrategy": "Create a template, clone it, mutate the template afterward, and confirm the stored snapshot stays unchanged; also verify quantity_canonical is populated and updates after ingredient edits."
+            "status": "done",
+            "testStrategy": "Create a template, clone it, mutate the template afterward, and confirm the stored snapshot stays unchanged; also verify quantity_canonical is populated and updates after ingredient edits.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.204Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:05:32.204Z"
       },
       {
-        "id": 2,
+        "id": "2",
         "title": "Implement template-to-instance cloning service",
         "description": "Build the service that clones a recipe template into an editable meal plan instance with ingredient snapshots and immediate allocation impact.",
         "details": "Implement a create-from-template service that loads the recipe template, copies the recipe name into `name_snapshot`, creates a `MealPlanInstance`, and clones all template ingredients into `MealPlanIngredient` rows. Recompute `quantity_canonical` for each cloned ingredient using the Phase 3 unit conversion logic. Ensure creation is transactional so instance and ingredients are committed together. Pseudocode: `beginTransaction(); template = getTemplate(recipeId); instance = insertInstance(...); for ingredient in template.ingredients: insertSnapshot(instance.id, convert(ingredient)); commit();`. Return the new instance with its snapshot ingredients for UI rendering.",
         "testStrategy": "Create a template with multiple ingredients, clone it, then mutate the original template and confirm the instance snapshot stays unchanged. Verify canonical quantities are populated and the service rolls back cleanly on partial failure.",
         "priority": "high",
         "dependencies": [
-          1
+          "1"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -3636,8 +3645,10 @@
             "description": "Create the service entrypoint for `create_instance_from_template` in `backend/app/services/meal_plan.py`, including the public function signature, required imports, and the initial template lookup plus transactional wrapper.",
             "dependencies": [],
             "details": "Add a dedicated service function that accepts the source recipe/template identifier and any planned-instance inputs needed by the UI/API. Wire it to the existing SQLAlchemy session pattern used elsewhere in the backend, and ensure the implementation uses a single transaction boundary so instance and ingredient inserts succeed or fail together. Keep the function isolated in `meal_plan.py` and do not touch Recipe or RecipeIngredient records.",
-            "status": "pending",
-            "testStrategy": "Unit test that the service can be invoked with a valid template id and that it opens a transaction before any inserts occur."
+            "status": "done",
+            "testStrategy": "Unit test that the service can be invoked with a valid template id and that it opens a transaction before any inserts occur.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.212Z"
           },
           {
             "id": 2,
@@ -3647,8 +3658,10 @@
               1
             ],
             "details": "Implement the template read path so the service fetches the immutable source recipe data, then constructs a new `MealPlanInstance` without mutating template tables. Populate snapshot fields required for rendering and auditing, including the recipe name snapshot and any other instance metadata already defined by the model. Make sure the new instance is inserted before cloning ingredients so child rows can reference its primary key.",
-            "status": "pending",
-            "testStrategy": "Integration test that cloning creates a new instance row with the expected snapshot name and leaves the source recipe unchanged."
+            "status": "done",
+            "testStrategy": "Integration test that cloning creates a new instance row with the expected snapshot name and leaves the source recipe unchanged.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.218Z"
           },
           {
             "id": 3,
@@ -3658,8 +3671,10 @@
               2
             ],
             "details": "Iterate over the source template ingredients and insert corresponding `MealPlanIngredient` snapshot rows for the new instance. For every cloned ingredient, use the existing `units.py` conversion helper to derive `quantity_canonical` from the original quantity and unit, and persist the converted value on the snapshot row. Preserve all fields needed for immediate allocation impact and UI display, but never update the original template ingredient rows.",
-            "status": "pending",
-            "testStrategy": "Fixture-based test with multiple ingredient units verifying cloned snapshot rows are created and canonical quantities match the unit conversion helper."
+            "status": "done",
+            "testStrategy": "Fixture-based test with multiple ingredient units verifying cloned snapshot rows are created and canonical quantities match the unit conversion helper.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.224Z"
           },
           {
             "id": 4,
@@ -3671,23 +3686,26 @@
               3
             ],
             "details": "Ensure the transaction is committed only after the instance and all ingredient snapshots are successfully inserted; on any exception, roll back the entire operation so no partial clone remains. Return the created `MealPlanInstance` together with its cloned `MealPlanIngredient` snapshot collection in the shape expected by the planner UI or API response. Add explicit guardrails so the service never mutates `Recipe` or `RecipeIngredient` and stays aligned with the same session/commit conventions used by food item operations.",
-            "status": "pending",
-            "testStrategy": "Failure-mode test that simulates an insert error mid-clone and asserts the rollback leaves no instance or ingredient rows persisted; success test confirms the returned payload includes the instance plus cloned ingredients."
+            "status": "done",
+            "testStrategy": "Failure-mode test that simulates an insert error mid-clone and asserts the rollback leaves no instance or ingredient rows persisted; success test confirms the returned payload includes the instance plus cloned ingredients.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.230Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:05:32.230Z"
       },
       {
-        "id": 3,
+        "id": "3",
         "title": "Wire planned allocations into inventory aggregates",
         "description": "Add allocation and inventory aggregate queries that calculate Actual, Allocated, Available, and Shortfall from live planned instances.",
         "details": "Update shared inventory aggregation logic so `Allocated` is derived from the sum of `quantity_canonical` across all `PLANNED` meal plan ingredients grouped by `food_item_id`. Compute `Available = max(Actual - Allocated, 0)` and `Shortfall = max(Allocated - Actual, 0)` without mutating actual stock values. Keep Actual sourced from inventory/lot data only. Ensure cancelled instances are excluded and planned ingredients are included immediately after creation. Pseudocode: `actual = sumLots(foodItem); allocated = sumPlannedSnapshots(foodItem); available = max(actual-allocated,0); shortfall = max(allocated-actual,0);`.",
         "testStrategy": "Use fixtures with overlapping meal plans to verify multi-instance allocation math, clamp Available at zero, and produce correct Shortfall when planned demand exceeds Actual. Confirm Actual lot quantities remain unchanged after planning.",
         "priority": "high",
         "dependencies": [
-          1,
-          2
+          "1",
+          "2"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -3695,8 +3713,10 @@
             "description": "Replace the current allocation stub in the shared inventory aggregation module with a live SQLAlchemy query that sums `MealPlanIngredient.quantity_canonical` for `PLANNED` instances grouped by `food_item_id`. Ensure cancelled instances are filtered out and the function returns zero when no rows match.",
             "dependencies": [],
             "details": "Edit `inventory_aggregates.py` to implement `get_allocated_quantity(food_item_id, ...)` using `func.sum` over joined planned instance/ingredient rows. Join ingredient snapshots to meal plan instances, filter `instance.status == PLANNED`, and group by `food_item_id` or query per item as appropriate for the existing API. Preserve the current contract for callers, but remove the stub behavior. Add the minimum query shape needed so newly created planned ingredients are visible immediately after commit.",
-            "status": "pending",
-            "testStrategy": "Unit test the query against seeded planned, cooked, and cancelled instances to confirm only `PLANNED` snapshots contribute and that newly created planned rows are included without extra updates."
+            "status": "done",
+            "testStrategy": "Unit test the query against seeded planned, cooked, and cancelled instances to confirm only `PLANNED` snapshots contribute and that newly created planned rows are included without extra updates.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.237Z"
           },
           {
             "id": 2,
@@ -3706,8 +3726,10 @@
               1
             ],
             "details": "Refactor the shared aggregate builder so it computes `actual = sumLots(foodItem)`, `allocated = sumPlannedSnapshots(foodItem)`, `available = max(actual - allocated, 0)`, and `shortfall = max(allocated - actual, 0)`. Keep the lot/stock query unchanged except for reading it as input; do not write back to inventory or lot remaining fields. Ensure the aggregate object or DTO exposes the four values consistently for every food item.",
-            "status": "pending",
-            "testStrategy": "Create fixture cases where allocated exceeds actual and where actual exceeds allocated, then assert clamped values for Available and Shortfall while verifying lot quantities remain unchanged after aggregation."
+            "status": "done",
+            "testStrategy": "Create fixture cases where allocated exceeds actual and where actual exceeds allocated, then assert clamped values for Available and Shortfall while verifying lot quantities remain unchanged after aggregation.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.243Z"
           },
           {
             "id": 3,
@@ -3718,8 +3740,10 @@
               2
             ],
             "details": "Identify the endpoints/services/repositories that surface inventory summaries and replace any old allocation source with the shared aggregate helper. Make sure consumer code reads the computed fields from the aggregation result and no longer relies on persisted `Available` or `Shortfall` columns, if any exist. Preserve backward compatibility at the API boundary if field names are already in use.",
-            "status": "pending",
-            "testStrategy": "Integration test the inventory summary endpoint or repository method to confirm returned `Allocated`, `Available`, and `Shortfall` match the live planned data across multiple food items."
+            "status": "done",
+            "testStrategy": "Integration test the inventory summary endpoint or repository method to confirm returned `Allocated`, `Available`, and `Shortfall` match the live planned data across multiple food items.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.249Z"
           },
           {
             "id": 4,
@@ -3730,23 +3754,26 @@
               3
             ],
             "details": "Create file-level tests around `inventory_aggregates.py` and the aggregate service layer using fixtures with multiple planned instances for the same food item, one cancelled instance, and mixed actual stock levels. Verify multi-instance summation, zero clamping, and that the computed values update as soon as a planned ingredient snapshot is inserted. Also assert that actual inventory/lot rows are not changed by any aggregation call.",
-            "status": "pending",
-            "testStrategy": "Run unit and integration tests covering overlapping meal plans, cancelled records, and post-create visibility; include assertions that no inventory mutation occurs during reads."
+            "status": "done",
+            "testStrategy": "Run unit and integration tests covering overlapping meal plans, cancelled records, and post-create visibility; include assertions that no inventory mutation occurs during reads.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.255Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:05:32.255Z"
       },
       {
-        "id": 4,
+        "id": "4",
         "title": "Add meal planner API endpoints",
         "description": "Expose meal-plan APIs for listing a weekly view, creating instances, reading instance details, updating planned ingredients, and removing/cancelling instances.",
         "details": "Implement `GET /meal-plan?week=YYYY-MM-DD` to return a week grid grouped by date and meal type, including instance summaries and inventory impact. Implement `POST /meal-plan/instances` to create a planned instance from a template. Implement `GET /meal-plan/instances/{id}` to fetch a single instance with ingredient snapshots and calculated allocation context. Implement `PATCH /meal-plan/instances/{id}` to support editing planned ingredients, meal type, planned date, and notes as allowed by business rules. Implement `DELETE /meal-plan/instances/{id}` as a removal/cancellation operation that sets status to `CANCELLED` and releases allocations. Pseudocode: `router -> service -> transaction -> refreshAggregates() -> return updated planner state`.",
         "testStrategy": "Exercise each endpoint with success and failure cases: create, fetch, patch, and delete. Verify week responses include the correct meal slot grouping and reflect allocation changes after each mutation.",
         "priority": "high",
         "dependencies": [
-          2,
-          3
+          "2",
+          "3"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -3754,8 +3781,10 @@
             "description": "Create the FastAPI router module for meal planning under `backend/app/api/meal_plan.py`, using `APIRouter(prefix='/meal-plan')` and dependency injection for the current user and DB session.",
             "dependencies": [],
             "details": "Define the router object, import the meal plan service layer, and wire shared dependencies like `Depends(get_current_user)` and `Depends(get_db)` at the router or endpoint level. Keep this file focused on HTTP concerns only: request parsing, response models, status codes, and delegation to the service layer. Do not introduce a ViewSet or class-based controller; use explicit route functions for each endpoint.",
-            "status": "pending",
-            "testStrategy": "Import the module in a test to confirm the router prefix and endpoint registrations exist without circular import errors."
+            "status": "done",
+            "testStrategy": "Import the module in a test to confirm the router prefix and endpoint registrations exist without circular import errors.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.262Z"
           },
           {
             "id": 2,
@@ -3765,8 +3794,10 @@
               1
             ],
             "details": "Parse and validate the `week` query parameter as the start anchor for the requested week, then call the service layer to build a date-by-meal-type response shape. Ensure the response includes per-slot instance summaries, status, and inventory impact fields derived from the allocation aggregates. Keep the response deterministic and aligned with the app's configured meal types.",
-            "status": "pending",
-            "testStrategy": "Add endpoint tests for a valid week response, missing/invalid `week` parameter, and correct grouping of returned items by date and meal type."
+            "status": "done",
+            "testStrategy": "Add endpoint tests for a valid week response, missing/invalid `week` parameter, and correct grouping of returned items by date and meal type.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.268Z"
           },
           {
             "id": 3,
@@ -3776,8 +3807,10 @@
               1
             ],
             "details": "For creation, accept the template/recipe reference plus planned date, meal type, and any initial notes needed by business rules, then persist the planned instance inside a transaction and refresh planner aggregates before returning the created record. For reads, fetch the instance by ID within the current household/user scope and return the snapshot fields, ingredient snapshots, and calculated allocation context needed by the planner UI.",
-            "status": "pending",
-            "testStrategy": "Test successful creation from a template, validation failures, authorized fetch by ID, and not-found or forbidden access cases."
+            "status": "done",
+            "testStrategy": "Test successful creation from a template, validation failures, authorized fetch by ID, and not-found or forbidden access cases.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.275Z"
           },
           {
             "id": 4,
@@ -3788,8 +3821,10 @@
               3
             ],
             "details": "Accept partial updates for allowed fields only, enforce state and ownership rules in the service layer, and apply changes inside a database transaction. When planned ingredients change, update the snapshot rows and ensure allocation-derived inventory values are recalculated before the updated planner state is returned. Reject disallowed edits for cancelled or otherwise immutable instances.",
-            "status": "pending",
-            "testStrategy": "Verify partial update success for each editable field, validation of forbidden field combinations, and rejection of edits on immutable instances."
+            "status": "done",
+            "testStrategy": "Verify partial update success for each editable field, validation of forbidden field combinations, and rejection of edits on immutable instances.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.281Z"
           },
           {
             "id": 5,
@@ -3801,25 +3836,28 @@
               4
             ],
             "details": "Treat deletion as cancellation rather than hard removal: update status to `CANCELLED`, preserve historical records, and trigger aggregate refresh so inventory impacts disappear from active allocations. Keep the operation idempotent where practical and ensure the endpoint uses the same service/transaction pattern as the other instance mutations.",
-            "status": "pending",
-            "testStrategy": "Test cancellation success, repeat cancellation behavior, and confirm planner/inventory aggregates no longer count cancelled allocations after the operation."
+            "status": "done",
+            "testStrategy": "Test cancellation success, repeat cancellation behavior, and confirm planner/inventory aggregates no longer count cancelled allocations after the operation.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.287Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:05:32.287Z"
       },
       {
-        "id": 5,
+        "id": "5",
         "title": "Implement weekly meal planner UI",
         "description": "Create the weekly planner UI that lets users place recipes into meal slots and see inventory impact immediately.",
         "details": "Build a responsive week calendar view with meal slots for Breakfast, Lunch, Dinner, and Snack (or the app’s configured equivalent). Allow users to open the weekly planner, choose a date and meal slot, select a recipe template, and create an instance in one action. Show the instance name snapshot, status, and the allocation impact alongside each planned meal. Include inline explanatory text that planning reserves conceptually but does not consume stock. Pseudocode: `onSlotClick(date, mealType) -> openTemplatePicker(); onTemplateSelect(templateId) -> POST /meal-plan/instances; refreshWeekView();`.",
         "testStrategy": "Validate the planner renders a full week correctly on desktop and mobile widths, supports adding a meal to each slot, and refreshes inventory figures immediately after creation. Confirm the UX messaging about non-consumptive planning is visible.",
         "priority": "medium",
         "dependencies": [
-          1,
-          2,
-          3,
-          4
+          "1",
+          "2",
+          "3",
+          "4"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -3827,8 +3865,10 @@
             "description": "Create the main meal-planner route/view for the weekly calendar and replace the existing placeholder page in the frontend feature folder.",
             "dependencies": [],
             "details": "Add a React page component under frontend/src/features/meal-plan/ that is wired to paths.mealPlan via react-router. Ensure the old PlaceholderPage is removed or no longer referenced, and that the route renders the planner shell, loading/error states, and responsive layout entry points for the weekly grid.",
-            "status": "pending",
-            "testStrategy": "Verify the meal-plan route loads the new page instead of the placeholder and that navigation to paths.mealPlan renders without runtime errors."
+            "status": "done",
+            "testStrategy": "Verify the meal-plan route loads the new page instead of the placeholder and that navigation to paths.mealPlan renders without runtime errors.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.334Z"
           },
           {
             "id": 2,
@@ -3838,8 +3878,10 @@
               1
             ],
             "details": "Implement a week view component that displays seven dates and meal rows for Breakfast, Lunch, Dinner, and Snack, or equivalent configured meal types. The grid should adapt for desktop and mobile widths, keep day headers readable, and expose each slot as a clickable cell that receives a date and meal type.",
-            "status": "pending",
-            "testStrategy": "Render the grid at desktop and mobile viewport widths and confirm all seven days and meal slots appear correctly with click targets for each slot."
+            "status": "done",
+            "testStrategy": "Render the grid at desktop and mobile viewport widths and confirm all seven days and meal slots appear correctly with click targets for each slot.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.425Z"
           },
           {
             "id": 3,
@@ -3850,8 +3892,10 @@
               2
             ],
             "details": "Wire slot clicks to open a template picker modal or drawer, then call the meal-plan creation mutation with the selected date, meal type, and templateId. Follow the intended flow of onSlotClick(date, mealType) -> openTemplatePicker(); onTemplateSelect(templateId) -> POST /meal-plan/instances; refreshWeekView(); using TanStack Query for mutation and invalidation.",
-            "status": "pending",
-            "testStrategy": "Mock the create-instance mutation, choose a slot and template, and verify the request contains the correct date and meal type and triggers a week-view refresh afterward."
+            "status": "done",
+            "testStrategy": "Mock the create-instance mutation, choose a slot and template, and verify the request contains the correct date and meal type and triggers a week-view refresh afterward.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.453Z"
           },
           {
             "id": 4,
@@ -3863,8 +3907,10 @@
               3
             ],
             "details": "For each planned meal display the instance name snapshot, current status, and allocation impact in the slot card or row. Include any calculated inventory impact summary returned by the API and keep the presentation compact enough to fit the weekly grid layout.",
-            "status": "pending",
-            "testStrategy": "Seed the view with planned meal data and verify each slot renders name snapshot, status, and allocation impact fields consistently across the week."
+            "status": "done",
+            "testStrategy": "Seed the view with planned meal data and verify each slot renders name snapshot, status, and allocation impact fields consistently across the week.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.479Z"
           },
           {
             "id": 5,
@@ -3877,24 +3923,27 @@
               4
             ],
             "details": "Place concise explanatory copy near the planner controls or above the week grid stating that planning reserves conceptually but does not consume stock. Finish the page with responsive spacing, accessible labels, and any empty-state or instructional text needed to make the planner understandable in the frontend/src/features/meal-plan/ implementation.",
-            "status": "pending",
-            "testStrategy": "Confirm the explanatory text is visible in the planner UI and remains present on common responsive breakpoints without overlapping the grid."
+            "status": "done",
+            "testStrategy": "Confirm the explanatory text is visible in the planner UI and remains present on common responsive breakpoints without overlapping the grid.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.493Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:05:32.493Z"
       },
       {
-        "id": 6,
+        "id": "6",
         "title": "Support inline editing of planned ingredients",
         "description": "Enable fast editing of planned meal ingredients directly from the instance view while keeping allocations synchronized.",
         "details": "Provide an editable ingredient list for each planned instance with quantity, unit, notes, and sort order controls. On save, recalculate `quantity_canonical` for each modified row using the Phase 3 conversion logic, persist the snapshot changes, and trigger aggregate recalculation so Allocated/Available/Shortfall update immediately. Restrict edits to planned instances only; cooked instances are out of scope. Pseudocode: `validateEditable(instance.status == PLANNED); updateSnapshotRows(patch); recomputeCanonicalQuantities(); refreshInventoryAggregates();`.",
         "testStrategy": "Edit quantities and units across several ingredients and verify the canonical totals and inventory aggregates update correctly. Confirm validation rejects edits to non-planned instances and that the UI reflects saved changes without a full page reload.",
         "priority": "medium",
         "dependencies": [
-          2,
-          4,
-          5
+          "2",
+          "4",
+          "5"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -3906,8 +3955,10 @@
               5
             ],
             "details": "Implement the view/model wiring for a row-based inline editor that only activates when instance.status === PLANNED. Include per-row inputs for quantity, unit, notes, and sort order, plus save/cancel actions and dirty-state tracking. Reuse existing instance snapshot data so the UI edits the planned ingredient snapshot rather than creating inventory transactions.",
-            "status": "pending",
-            "testStrategy": "Render planned and cooked instances and verify inline controls appear only for planned ones; ensure cooked instances have no editable inputs or save actions."
+            "status": "done",
+            "testStrategy": "Render planned and cooked instances and verify inline controls appear only for planned ones; ensure cooked instances have no editable inputs or save actions.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.507Z"
           },
           {
             "id": 2,
@@ -3917,8 +3968,10 @@
               1
             ],
             "details": "Add server-side validation to reject edits unless the target instance is PLANNED, and to reject payloads that try to mutate cooked or non-editable fields. Support partial row updates for quantity, unit, notes, and sort order, and map each request to the existing planned ingredient snapshot structure. Keep the update path separate from any inventory lot or transaction code.",
-            "status": "pending",
-            "testStrategy": "Send PATCH requests for planned and non-planned instances and confirm only planned instances succeed; verify invalid fields and missing rows are rejected with appropriate errors."
+            "status": "done",
+            "testStrategy": "Send PATCH requests for planned and non-planned instances and confirm only planned instances succeed; verify invalid fields and missing rows are rejected with appropriate errors.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.516Z"
           },
           {
             "id": 3,
@@ -3928,8 +3981,10 @@
               2
             ],
             "details": "Integrate the units.py conversion flow into the planned ingredient save path so each updated row recomputes quantity_canonical from the edited quantity and unit. Ensure the recalculation runs only for changed rows, preserves unaffected rows, and writes the revised canonical values back into the snapshot payload atomically with the row updates.",
-            "status": "pending",
-            "testStrategy": "Edit quantities across multiple units and verify quantity_canonical matches the Phase 3 conversion output for each modified row; confirm unchanged rows keep their prior canonical values."
+            "status": "done",
+            "testStrategy": "Edit quantities across multiple units and verify quantity_canonical matches the Phase 3 conversion output for each modified row; confirm unchanged rows keep their prior canonical values.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.527Z"
           },
           {
             "id": 4,
@@ -3939,25 +3994,28 @@
               3
             ],
             "details": "Save the edited snapshot rows in one transaction, then trigger the shared aggregate recalculation path for affected food items so inventory summaries reflect the new planned totals immediately. Ensure the update flow does not create or modify inventory transactions, and that the client receives refreshed data for an in-place UI update without a full page reload.",
-            "status": "pending",
-            "testStrategy": "Save an inline edit and verify the snapshot is persisted, the aggregate refresh runs, and the UI shows updated Allocated/Available/Shortfall values immediately without reloading."
+            "status": "done",
+            "testStrategy": "Save an inline edit and verify the snapshot is persisted, the aggregate refresh runs, and the UI shows updated Allocated/Available/Shortfall values immediately without reloading.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.537Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:05:32.537Z"
       },
       {
-        "id": 7,
+        "id": "7",
         "title": "Add cancel/remove planned meal behavior",
         "description": "Implement cancellation and deletion behavior so removing a planned meal releases allocations and updates inventory availability.",
         "details": "Treat cancellation/removal as a state change on the instance rather than a physical inventory transaction. When an instance is cancelled, set `status = CANCELLED` and leave `cooked_at` null (Phase 8 only). Exclude cancelled ingredient snapshots from allocation queries. Ensure deleting or cancelling a planned meal causes a full aggregate refresh. Pseudocode: `cancelInstance(id) { update status; recalcAggregatesExcluding(instance.id); }`. If hard delete is supported, perform it only for draft-safe cases and still recompute allocations afterward.",
         "testStrategy": "Cancel a planned instance and verify Allocated decreases, Available increases, and Shortfall is recalculated correctly. Confirm the instance no longer appears in planner queries and that no inventory lot quantities are mutated.",
         "priority": "high",
         "dependencies": [
-          2,
-          3,
-          4,
-          6
+          "2",
+          "3",
+          "4",
+          "6"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -3970,8 +4028,10 @@
               6
             ],
             "details": "Implement `cancelInstance(id)` in the meal-plan service layer so it loads the instance, verifies it is cancelable, sets `status = CANCELLED`, leaves `cooked_at` unchanged/null, persists the change, and calls the aggregate recomputation pipeline excluding the cancelled instance. Ensure the same refresh path is used after any supported removal flow so allocation/availability math is rebuilt from snapshots rather than mutated inventory rows.",
-            "status": "pending",
-            "testStrategy": "Unit test the service method to confirm status changes, cooked_at remains null, and aggregate refresh is invoked exactly once."
+            "status": "done",
+            "testStrategy": "Unit test the service method to confirm status changes, cooked_at remains null, and aggregate refresh is invoked exactly once.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.549Z"
           },
           {
             "id": 2,
@@ -3981,8 +4041,10 @@
               1
             ],
             "details": "Modify the allocation query/repository logic to filter out ingredient snapshots belonging to cancelled instances from allocated calculations, shortfall computation, and any planner listing endpoints that surface active planned meals. Keep the data model intact; do not create inventory transactions or adjust lot remaining quantities when cancellation occurs.",
-            "status": "pending",
-            "testStrategy": "Add repository/query tests proving cancelled instances do not contribute to Allocated, are absent from planner result sets, and do not alter Available or lot balances."
+            "status": "done",
+            "testStrategy": "Add repository/query tests proving cancelled instances do not contribute to Allocated, are absent from planner result sets, and do not alter Available or lot balances.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.558Z"
           },
           {
             "id": 3,
@@ -3993,8 +4055,10 @@
               2
             ],
             "details": "Wire the existing meal-plan endpoint(s) so UI and backend can request soft cancel by default, with optional hard delete only when the instance is draft-safe. Hard delete should be blocked for non-draft states, and successful delete/cancel operations must still call the same aggregate recalculation path used by soft cancel. Preserve the behavior contract that cancellation is a state change, not an inventory transaction.",
-            "status": "pending",
-            "testStrategy": "Integration test the cancel/delete endpoint for soft cancel, blocked hard delete on non-draft items, and post-operation aggregate refresh."
+            "status": "done",
+            "testStrategy": "Integration test the cancel/delete endpoint for soft cancel, blocked hard delete on non-draft items, and post-operation aggregate refresh.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.566Z"
           },
           {
             "id": 4,
@@ -4006,25 +4070,28 @@
               3
             ],
             "details": "Add a confirm dialog for removal actions, call the cancel/remove API, and refresh the weekly planner and instance detail views after success so Allocated, Available, and Shortfall update immediately. Ensure cancelled meals no longer appear in active planner slots, and show the correct canceled state if the detail view is still accessible through navigation or cache.",
-            "status": "pending",
-            "testStrategy": "End-to-end test that cancelling a meal prompts confirmation, updates the visible planner totals, removes the instance from active slots, and leaves inventory lots unchanged."
+            "status": "done",
+            "testStrategy": "End-to-end test that cancelling a meal prompts confirmation, updates the visible planner totals, removes the instance from active slots, and leaves inventory lots unchanged.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.576Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:05:32.576Z"
       },
       {
-        "id": 8,
+        "id": "8",
         "title": "Unify inventory and planner allocation displays",
         "description": "Ensure all inventory and planner displays use the same allocation math so Actual, Allocated, Available, and Shortfall stay consistent everywhere.",
         "details": "Centralize the aggregate query logic in a shared service or repository so both inventory screens and planner screens call the same calculation path. Render the four values together in inventory lists, planner cards, and any relevant detail views. Avoid persisting Available or Shortfall as source-of-truth values; compute them from Actual and Allocated at read time. Pseudocode: `getInventorySummary(foodItemId) -> {actual, allocated, available, shortfall}` used by all UI consumers.",
         "testStrategy": "Compare inventory and planner views for the same food item after multiple planned instances, edits, and cancellations to ensure values match exactly. Add regression tests proving the UI never shows negative Available.",
         "priority": "medium",
         "dependencies": [
-          3,
-          4,
-          6,
-          7
+          "3",
+          "4",
+          "6",
+          "7"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -4032,8 +4099,10 @@
             "description": "Create a shared inventory summary API that returns actual, allocated, available, and shortfall for a given food item using the existing inventory_aggregates source of truth.",
             "dependencies": [],
             "details": "Add or update a single repository/service method such as getInventorySummary(foodItemId) that encapsulates the aggregate query logic. Ensure it derives available and shortfall from actual and allocated at read time only, with no persisted available/shortfall fields used as inputs.",
-            "status": "pending",
-            "testStrategy": "Unit test the shared service with fixtures covering normal stock, zero stock, and over-allocated cases to verify all four values are computed consistently."
+            "status": "done",
+            "testStrategy": "Unit test the shared service with fixtures covering normal stock, zero stock, and over-allocated cases to verify all four values are computed consistently.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.586Z"
           },
           {
             "id": 2,
@@ -4043,8 +4112,10 @@
               1
             ],
             "details": "Update the inventory UI data loaders and renderers to call the new shared summary API instead of duplicating SQL or derived calculations. Make sure list rows and relevant detail panes show Actual, Allocated, Available, and Shortfall together from the same payload.",
-            "status": "pending",
-            "testStrategy": "Integration test inventory screens against mocked summary data and assert the UI renders the same values returned by the shared service."
+            "status": "done",
+            "testStrategy": "Integration test inventory screens against mocked summary data and assert the UI renders the same values returned by the shared service.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.594Z"
           },
           {
             "id": 3,
@@ -4054,8 +4125,10 @@
               1
             ],
             "details": "Replace planner-side allocation lookups with the shared getInventorySummary path so planned instances, cards, and detail views all read identical figures. Confirm the planner UI no longer computes its own version of available or shortfall.",
-            "status": "pending",
-            "testStrategy": "UI and API contract tests confirming planner views receive identical values for the same food item before and after edits or cancellations."
+            "status": "done",
+            "testStrategy": "UI and API contract tests confirming planner views receive identical values for the same food item before and after edits or cancellations.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.600Z"
           },
           {
             "id": 4,
@@ -4067,25 +4140,28 @@
               3
             ],
             "details": "Audit persistence, migrations, serializers, and update handlers to ensure only actual and allocated are stored or updated as authoritative values. Derived fields must be computed on read, and the UI should clamp or present available as non-negative while shortfall reflects excess allocation.",
-            "status": "pending",
-            "testStrategy": "Regression tests that inspect persistence writes and verify no available/shortfall fields are persisted, plus view tests ensuring negative available is never displayed."
+            "status": "done",
+            "testStrategy": "Regression tests that inspect persistence writes and verify no available/shortfall fields are persisted, plus view tests ensuring negative available is never displayed.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.606Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:05:32.606Z"
       },
       {
-        "id": 9,
+        "id": "9",
         "title": "Introduce shopping reconciliation hook stubs",
         "description": "Add no-op shopping reconciliation hooks so Phase 7 can consume shortfall data without changing Phase 6 behavior.",
         "details": "Define a small hook or service interface invoked after allocation changes, but implement it as a no-op in this phase. The hook should accept the updated allocation summary and planned instance context so future shopping list generation can subscribe without changing the meal planner flow. Pseudocode: `onAllocationChanged(summary) { return; }` for Phase 6, with clear extension points for Phase 7.",
         "testStrategy": "Assert the hook is invoked on create, edit, and cancel flows but produces no side effects. Verify that enabling the hook does not alter inventory quantities or planner output in this phase.",
         "priority": "low",
         "dependencies": [
-          2,
-          4,
-          6,
-          7
+          "2",
+          "4",
+          "6",
+          "7"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -4093,8 +4169,10 @@
             "description": "Create a small reconciliation hook/service interface for meal plan allocation changes, with a no-op implementation for Phase 6 and explicit extension points for Phase 7.",
             "dependencies": [],
             "details": "Add a new file-level abstraction such as `onAllocationChanged(summary, plannedInstanceContext)` or an injectable reconciliation service interface in the meal plan domain. Define the input shape so it can carry the updated allocation summary and the planned instance context, but implement the Phase 6 default as a no-op that returns immediately without mutating inventory, planner state, or shopping data.",
-            "status": "pending",
-            "testStrategy": "Unit test the default implementation returns successfully and does not change any persisted state or emitted events."
+            "status": "done",
+            "testStrategy": "Unit test the default implementation returns successfully and does not change any persisted state or emitted events.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.615Z"
           },
           {
             "id": 2,
@@ -4104,8 +4182,10 @@
               1
             ],
             "details": "Update the concrete meal plan service files so the hook is called immediately after allocation updates in the create-from-template, edit/reschedule, and cancel paths. Pass the latest allocation summary plus the planned instance context into the hook, but keep the current flow behavior unchanged by using the no-op implementation in this phase.",
-            "status": "pending",
-            "testStrategy": "Integration tests should confirm the hook is invoked on create, edit, and cancel operations and that planner output, inventory quantities, and persisted meal plan records remain unchanged beyond the intended allocation updates."
+            "status": "done",
+            "testStrategy": "Integration tests should confirm the hook is invoked on create, edit, and cancel operations and that planner output, inventory quantities, and persisted meal plan records remain unchanged beyond the intended allocation updates.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.622Z"
           },
           {
             "id": 3,
@@ -4116,30 +4196,33 @@
               2
             ],
             "details": "Write file-level tests for the meal plan service and reconciliation hook module that assert the hook receives the expected summary/context payload and that its no-op body produces no side effects. Include coverage for all mutation paths that trigger allocation changes, and keep assertions specific to the current phase so shopping list generation is not implemented.",
-            "status": "pending",
-            "testStrategy": "Verify the hook is called exactly once per mutation path, receives the correct arguments, and does not alter inventory aggregates, meal plan status, or planner rendering/state."
+            "status": "done",
+            "testStrategy": "Verify the hook is called exactly once per mutation path, receives the correct arguments, and does not alter inventory aggregates, meal plan status, or planner rendering/state.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.629Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:05:32.629Z"
       },
       {
-        "id": 10,
+        "id": "10",
         "title": "Add end-to-end and regression test coverage",
         "description": "Cover the full phase with tests for cloning independence, allocation math, edit/cancel flows, and unit conversion correctness.",
         "details": "Implement unit, integration, and UI tests for the acceptance criteria: template cloning independence, multi-instance allocation math, available clamping, shortfall computation, edit-driven reallocation, cancellation releasing allocation, and no inventory transactions during plan/edit/cancel. Include tests for `quantity_canonical` conversion across supported units and ensure planner state is refreshed after every mutation. Keep tests focused on the current phase and avoid Phase 7/8 behavior.",
         "testStrategy": "Build a test matrix covering service-level cloning, API endpoints, aggregate calculations, and planner UI flows. Use fixture-based tests to verify all acceptance criteria and regression scenarios, including overlapping planned meals and stock shortages.",
         "priority": "high",
         "dependencies": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -4147,8 +4230,10 @@
             "description": "Create focused service-level tests that prove a cloned meal plan instance keeps an immutable name snapshot and ingredient snapshot even after the source template changes.",
             "dependencies": [],
             "details": "Add pytest cases for the create-from-template flow, using fixture data with multiple template ingredients. Verify the instance copy is independent from later template edits, and that cloned ingredients retain their own rows and canonical quantities. Keep these tests isolated from UI concerns and centered on the cloning contract.",
-            "status": "pending",
-            "testStrategy": "Assert original template mutations do not affect cloned instance fields or ingredient rows; include rollback/partial-failure regression coverage."
+            "status": "done",
+            "testStrategy": "Assert original template mutations do not affect cloned instance fields or ingredient rows; include rollback/partial-failure regression coverage.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.637Z"
           },
           {
             "id": 2,
@@ -4158,8 +4243,10 @@
               1
             ],
             "details": "Write FastAPI TestClient tests for the meal-plan endpoints that create an instance, update planned ingredients, and cancel an instance. Validate the response payloads and follow-up GETs reflect refreshed planner state after every mutation, not stale cached data. Match the style of existing API tests such as test_food_items_api.py.",
-            "status": "pending",
-            "testStrategy": "Create then patch/cancel an instance and assert subsequent week/detail reads show updated allocation context and instance status."
+            "status": "done",
+            "testStrategy": "Create then patch/cancel an instance and assert subsequent week/detail reads show updated allocation context and instance status.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.642Z"
           },
           {
             "id": 3,
@@ -4170,8 +4257,10 @@
               2
             ],
             "details": "Add integration tests around inventory aggregation logic with fixtures that create several planned instances for the same food item. Assert Actual remains based on stock only, Allocated sums canonical quantities across planned rows, Available never goes below zero, and Shortfall equals excess demand when planning exceeds Actual. Include overlapping same-item plans and cancel/replan scenarios.",
-            "status": "pending",
-            "testStrategy": "Compare aggregate outputs before and after multiple plan creations/cancellations; verify max(Actual-Allocated,0) and max(Allocated-Actual,0) behavior."
+            "status": "done",
+            "testStrategy": "Compare aggregate outputs before and after multiple plan creations/cancellations; verify max(Actual-Allocated,0) and max(Allocated-Actual,0) behavior.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.648Z"
           },
           {
             "id": 4,
@@ -4182,8 +4271,10 @@
               3
             ],
             "details": "Cover edit-driven reallocation by changing ingredient quantities, meal type, or planned date and asserting old allocations are removed and new allocations applied. Add a regression check that plan/edit/cancel flows do not create InventoryTransaction records. Keep the assertions focused on the current phase behavior only, excluding any Phase 7/8 consumption logic.",
-            "status": "pending",
-            "testStrategy": "Inspect inventory transaction tables before/after plan, edit, and cancel calls; verify allocation totals shift appropriately and no transaction rows are inserted."
+            "status": "done",
+            "testStrategy": "Inspect inventory transaction tables before/after plan, edit, and cancel calls; verify allocation totals shift appropriately and no transaction rows are inserted.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.654Z"
           },
           {
             "id": 5,
@@ -4194,8 +4285,10 @@
               3
             ],
             "details": "Implement unit-focused tests that parameterize supported units and quantities, then assert quantity_canonical is computed consistently for each clone/planned ingredient record. Include conversions from recipe template units into canonical units and edge cases around fractional quantities or equivalent units if supported by the phase.",
-            "status": "pending",
-            "testStrategy": "Parameterize unit inputs and expected canonical outputs; ensure values match the phase conversion logic exactly."
+            "status": "done",
+            "testStrategy": "Parameterize unit inputs and expected canonical outputs; ensure values match the phase conversion logic exactly.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.660Z"
           },
           {
             "id": 6,
@@ -4209,16 +4302,23 @@
               5
             ],
             "details": "Add UI-oriented tests for the weekly planner flow using the project's Python test stack, not Jest or Django. Cover the user journey of cloning a template, placing it on the planner, confirming inventory impact, editing the instance, and canceling it. Verify the planner view refreshes after every mutation and that the displayed allocation figures match backend calculations.",
-            "status": "pending",
-            "testStrategy": "Drive the planner workflow through TestClient/UI harness assertions and confirm visible state, allocation numbers, and refresh behavior after each action."
+            "status": "done",
+            "testStrategy": "Drive the planner workflow through TestClient/UI harness assertions and confirm visible state, allocation numbers, and refresh behavior after each action.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:05:32.665Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:05:32.665Z"
       }
     ],
     "metadata": {
-      "created": "2026-08-14T14:22:54.350Z",
-      "updated": "2026-08-14T14:22:54.350Z",
-      "description": "Tasks for phase-6 context"
+      "version": "1.0.0",
+      "lastModified": "2026-08-14T16:05:32.665Z",
+      "taskCount": 10,
+      "completedCount": 10,
+      "tags": [
+        "phase-6"
+      ]
     }
   },
   "phase-7": {

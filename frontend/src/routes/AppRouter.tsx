@@ -13,6 +13,8 @@ import { InventoryListPage } from "../features/inventory/InventoryListPage";
 import { GroceryTripDetailPage } from "../features/grocery-trips/GroceryTripDetailPage";
 import { GroceryTripEntryPage } from "../features/grocery-trips/GroceryTripEntryPage";
 import { GroceryTripListPage } from "../features/grocery-trips/GroceryTripListPage";
+import { MealPlanInstancePage } from "../features/meal-plan/MealPlanInstancePage";
+import { MealPlanPage } from "../features/meal-plan/MealPlanPage";
 import { RecipeDetailPage } from "../features/recipes/RecipeDetailPage";
 import { RecipeFormPage } from "../features/recipes/RecipeFormPage";
 import { RecipeListPage } from "../features/recipes/RecipeListPage";
@@ -79,14 +81,10 @@ export function AppRouter() {
               path="/recipes/:recipeId/edit"
               element={<RecipeFormPage mode="edit" />}
             />
+            <Route path={paths.mealPlan} element={<MealPlanPage />} />
             <Route
-              path={paths.mealPlan}
-              element={
-                <PlaceholderPage
-                  title="Meal plan"
-                  description="Weekly planner and recipe instances."
-                />
-              }
+              path="/meal-plan/:instanceId"
+              element={<MealPlanInstancePage />}
             />
             <Route
               path={paths.shopping}
