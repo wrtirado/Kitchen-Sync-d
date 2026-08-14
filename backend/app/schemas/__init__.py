@@ -40,6 +40,13 @@ from app.schemas.inventory import (
     InventoryWasteCreate,
     InventoryWasteRead,
 )
+from app.schemas.recipe import (
+    RecipeCreate,
+    RecipeListResponse,
+    RecipePreviewRead,
+    RecipeRead,
+    RecipeUpdate,
+)
 from app.schemas.location import (
     StorageLocationCreate,
     StorageLocationRead,
@@ -82,6 +89,11 @@ __all__ = [
     "LoginResponse",
     "LogoutResponse",
     "MeResponse",
+    "RecipeCreate",
+    "RecipeListResponse",
+    "RecipePreviewRead",
+    "RecipeRead",
+    "RecipeUpdate",
     "StorageLocationCreate",
     "StorageLocationRead",
     "StorageLocationTreeNode",

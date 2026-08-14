@@ -28,6 +28,11 @@ const setupLinks = [
     title: "Grocery trips",
     description: "Record a store run into FIFO lots in one transaction.",
   },
+  {
+    to: paths.recipes,
+    title: "Recipes",
+    description: "Reusable templates. Saving never moves inventory.",
+  },
 ] as const;
 
 export function HomePage() {
@@ -53,8 +58,9 @@ export function HomePage() {
       </div>
 
       <p className="status">
-        Phase 4 grocery trips are live: record a store run, convert units on
-        entry, and audit lots from trip history. Recipes and shopping come later.
+        Phase 5 recipes are live: canonical-ingredient templates, unit checks,
+        and an estimated cost / missing-ingredient preview. Meal plan and
+        shopping come later.
       </p>
     </section>
   );

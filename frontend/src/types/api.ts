@@ -331,3 +331,91 @@ export type GroceryTripCreate = {
   purchase_lines: PurchaseLineCreate[];
   prefill_source?: string | null;
 };
+
+export type RecipeIngredient = {
+  id: string;
+  recipe_id: string;
+  food_item_id: string;
+  food_item_name: string;
+  canonical_unit: string;
+  quantity: string;
+  unit: string;
+  notes: string | null;
+  sort_order: number;
+};
+
+export type RecipeListItem = {
+  id: string;
+  household_id: string;
+  name: string;
+  description: string | null;
+  active: boolean;
+  ingredient_count: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type RecipeListResponse = {
+  items: RecipeListItem[];
+};
+
+export type Recipe = {
+  id: string;
+  household_id: string;
+  name: string;
+  description: string | null;
+  instructions: string | null;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+  ingredients: RecipeIngredient[];
+};
+
+export type RecipeIngredientWrite = {
+  id?: string | null;
+  food_item_id: string;
+  quantity: string;
+  unit: string;
+  notes?: string | null;
+  sort_order: number;
+};
+
+export type RecipeCreate = {
+  name: string;
+  description?: string | null;
+  instructions?: string | null;
+  active?: boolean;
+  ingredients: RecipeIngredientWrite[];
+};
+
+export type RecipeUpdate = {
+  name?: string;
+  description?: string | null;
+  instructions?: string | null;
+  active?: boolean;
+  ingredients?: RecipeIngredientWrite[];
+};
+
+export type RecipePreviewIngredient = {
+  recipe_ingredient_id: string;
+  food_item_id: string;
+  food_item_name: string;
+  quantity: string;
+  unit: string;
+  required_canonical_qty: string;
+  canonical_unit: string;
+  actual_qty: string;
+  missing: boolean;
+  estimated_cost: string | null;
+  estimated: boolean;
+};
+
+export type RecipePreview = {
+  recipe_id: string;
+  estimated: boolean;
+  estimated_total_cost: string | null;
+  priced_ingredient_count: number;
+  missing_ingredient_count: number;
+  ingredients: RecipePreviewIngredient[];
+};
+

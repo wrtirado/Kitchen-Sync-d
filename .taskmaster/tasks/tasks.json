@@ -2962,14 +2962,14 @@
   "phase-5": {
     "tasks": [
       {
-        "id": 1,
+        "id": "1",
         "title": "Create recipe and ingredient data models",
         "description": "Create the Recipe and RecipeIngredient persistence layer with household scoping, canonical FoodItem references, and fields required by the PRD.",
         "details": "Implement Recipe with id, household_id, name, description, instructions, active, created_at, updated_at. Implement RecipeIngredient with id, recipe_id, food_item_id, quantity, unit, notes, sort_order. Enforce foreign keys to Recipe, Household, and FoodItem. Add indexes for household_id, recipe_id, food_item_id, and active for efficient list/detail queries. Keep ingredients tied to canonical food items only; do not allow free-text ingredient records in the MVP. Include soft-deactivate support via active=false if the delete endpoint uses deactivation. Pseudocode: `Recipe.belongsTo(Household)`, `Recipe.hasMany(RecipeIngredient)`, `RecipeIngredient.belongsTo(Recipe)`, `RecipeIngredient.belongsTo(FoodItem)`; validate household ownership on every write.",
         "testStrategy": "Verify schema migrations, foreign keys, and indexes apply cleanly. Add model tests for required fields, household scoping, and that RecipeIngredient cannot be created without a valid FoodItem and Recipe. Confirm active flag supports deactivation without deleting records.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -2977,8 +2977,10 @@
             "description": "Add the SQLAlchemy 2.x persistence model for recipes with household scoping, active soft-delete support, and timestamps.",
             "dependencies": [],
             "details": "Create the `Recipe` model in the same pattern as `food_item.py` using `Mapped` and `mapped_column`. Include `id`, `household_id`, `name`, `description`, `instructions`, `active`, `created_at`, and `updated_at`. Define the FK to `households.id`, set a default of `active=True`, and add indexes on `household_id` and `active` for list/detail query performance. Wire relationships to `Household` and `RecipeIngredient` using SQLAlchemy relationships, and keep the model constrained to household-owned records only.",
-            "status": "pending",
-            "testStrategy": "Model tests should verify required columns, FK presence, default active state, timestamp population, and that household-scoped queries can filter by household_id and active."
+            "status": "done",
+            "testStrategy": "Model tests should verify required columns, FK presence, default active state, timestamp population, and that household-scoped queries can filter by household_id and active.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.755Z"
           },
           {
             "id": 2,
@@ -2988,8 +2990,10 @@
               1
             ],
             "details": "Create `RecipeIngredient` as a separate table with `id`, `recipe_id`, `food_item_id`, `quantity`, `unit`, `notes`, and `sort_order`. Enforce foreign keys to `recipes.id` and `food_items.id`; do not introduce any free-text ingredient name field in the MVP. Add indexes on `recipe_id`, `food_item_id`, and `sort_order` to support ordered ingredient rendering and lookup. Define ORM relationships back to `Recipe` and `FoodItem`, and ensure the model reflects the canonical FoodItem-only ingredient requirement.",
-            "status": "pending",
-            "testStrategy": "Schema and model tests should confirm required FKs, absence of free-text ingredient columns, correct relationship wiring, and that ingredients can be queried in sort_order."
+            "status": "done",
+            "testStrategy": "Schema and model tests should confirm required FKs, absence of free-text ingredient columns, correct relationship wiring, and that ingredients can be queried in sort_order.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.763Z"
           },
           {
             "id": 3,
@@ -3000,8 +3004,10 @@
               2
             ],
             "details": "Author Alembic revision(s) that create `recipes` and `recipe_ingredients` with the exact columns required by the PRD, including FK constraints to `households`, `recipes`, and `food_items`. Add the requested indexes for `household_id`, `recipe_id`, `food_item_id`, and `active`. Ensure the migration order respects existing core tables, uses reversible downgrade steps, and matches the SQLAlchemy model definitions so autogenerate remains clean.",
-            "status": "pending",
-            "testStrategy": "Run migration upgrade/downgrade checks against a fresh database and verify table schemas, FK constraints, and indexes are created and removed cleanly without drift."
+            "status": "done",
+            "testStrategy": "Run migration upgrade/downgrade checks against a fresh database and verify table schemas, FK constraints, and indexes are created and removed cleanly without drift.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.777Z"
           },
           {
             "id": 4,
@@ -3013,22 +3019,25 @@
               3
             ],
             "details": "Add pytest coverage for creating recipes and recipe ingredients, ensuring cross-household writes are rejected at the persistence/validation boundary used by the data layer. Verify `RecipeIngredient` cannot be created without a valid `recipe_id` and `food_item_id`, that recipe ingredients remain tied to canonical food items only, and that setting `active=False` preserves records for soft deletion instead of physical removal. Include assertions for query behavior on indexed fields and relationship loading where relevant.",
-            "status": "pending",
-            "testStrategy": "Use pytest database fixtures to assert valid inserts succeed, invalid FK references fail, inactive recipes remain queryable, and migration-backed tables enforce the intended constraints."
+            "status": "done",
+            "testStrategy": "Use pytest database fixtures to assert valid inserts succeed, invalid FK references fail, inactive recipes remain queryable, and migration-backed tables enforce the intended constraints.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.784Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:47:23.784Z"
       },
       {
-        "id": 2,
+        "id": "2",
         "title": "Implement recipe and ingredient validation",
         "description": "Add validation rules for recipe and ingredient input, including household ownership, required fields, and compatible unit checks against FoodItem canonical units.",
         "details": "Implement request/domain validation for recipe create/update and ingredient create/update flows. Require name and household_id for recipes, and require recipe_id, food_item_id, quantity, unit, and sort_order for ingredients where applicable. Integrate the authoritative unit conversion service from Phase 3 to verify that the ingredient unit can convert to the referenced FoodItem canonical unit. Reject incompatible units with a clear validation error rather than attempting implicit conversion. Ensure the validator checks that the selected FoodItem belongs to the same household if FoodItems are household-scoped. Pseudocode: `if !unitService.canConvert(input.unit, foodItem.canonicalUnit) -> error(\"Incompatible unit\")`; `if recipe.household_id != currentUser.household_id -> forbidden`.",
         "testStrategy": "Add unit-validation tests for convertible and incompatible units. Add authorization tests for cross-household access. Verify missing required fields return structured validation errors and that invalid ingredient units are rejected before persistence.",
         "priority": "high",
         "dependencies": [
-          1
+          "1"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -3036,8 +3045,10 @@
             "description": "Create Pydantic request schemas and shared validators for recipe create/update and ingredient create/update payloads, enforcing required fields, household scoping, and field-level type constraints.",
             "dependencies": [],
             "details": "Add/adjust schema definitions in the backend app's Pydantic layer for RecipeCreate, RecipeUpdate, IngredientCreate, and IngredientUpdate. Make `name` and `household_id` required for recipe creation, and require `recipe_id`, `food_item_id`, `quantity`, `unit`, and `sort_order` on ingredient creation; allow partial updates only for fields explicitly supported. Add reusable validators for trimming strings, rejecting empty names, positive numeric quantities, and non-negative sort order. Ensure schema error messages are structured and consistent with existing API validation patterns.",
-            "status": "pending",
-            "testStrategy": "Schema unit tests for required-field failures, empty-string rejection, numeric boundary checks, and update-schema partial payload behavior."
+            "status": "done",
+            "testStrategy": "Schema unit tests for required-field failures, empty-string rejection, numeric boundary checks, and update-schema partial payload behavior.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.791Z"
           },
           {
             "id": 2,
@@ -3047,8 +3058,10 @@
               1
             ],
             "details": "Add a service-layer or validator module that checks `recipe.household_id` against `current_user.household_id` and raises a forbidden/authorization error when they differ. Apply the same household-scope check when loading recipes for ingredient create/update flows so that cross-household access is blocked before any write. Keep the logic centralized so both create and update paths use the same authorization rule.",
-            "status": "pending",
-            "testStrategy": "Authorization tests covering same-household access allowed and cross-household recipe access rejected with a forbidden response."
+            "status": "done",
+            "testStrategy": "Authorization tests covering same-household access allowed and cross-household recipe access rejected with a forbidden response.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.798Z"
           },
           {
             "id": 3,
@@ -3058,8 +3071,10 @@
               1
             ],
             "details": "Reuse `backend/app/services/units.py` validate/convert helpers from Phase 3 in ingredient validation. When an ingredient references a FoodItem, load its canonical unit and call the unit service to confirm `input.unit` can convert to `food_item.canonical_unit`; if not, raise a clear validation error such as 'Incompatible unit' without attempting implicit conversion. Keep the check in the validation layer so invalid units fail before any persistence or business logic runs, and ensure the code path handles both create and update flows consistently.",
-            "status": "pending",
-            "testStrategy": "Unit tests for convertible units, incompatible units, and update-path validation using mocked unit service responses."
+            "status": "done",
+            "testStrategy": "Unit tests for convertible units, incompatible units, and update-path validation using mocked unit service responses.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.804Z"
           },
           {
             "id": 4,
@@ -3070,23 +3085,26 @@
               3
             ],
             "details": "Create targeted tests around the recipe/ingredient request handlers or domain validators to verify structured validation responses for missing required fields, incompatible units, and cross-household FoodItem access. Include fixtures for household-scoped FoodItems and recipes, and assert validation fails before any database write or service mutation. Cover both create and update flows so the same rules are enforced consistently across endpoints.",
-            "status": "pending",
-            "testStrategy": "API/service tests asserting 400-style validation errors for missing fields and incompatible units, plus 403-style failures for cross-household ownership violations."
+            "status": "done",
+            "testStrategy": "API/service tests asserting 400-style validation errors for missing fields and incompatible units, plus 403-style failures for cross-household ownership violations.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.810Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:47:23.810Z"
       },
       {
-        "id": 3,
+        "id": "3",
         "title": "Implement recipe CRUD service layer",
         "description": "Build CRUD services for recipes and nested ingredients, ensuring writes stay within household scope and never create inventory transactions.",
         "details": "Implement service methods for create, read, update, list, and delete/deactivate recipes, plus ingredient add/edit/remove operations as part of recipe payloads or nested routes. Support atomic saving of recipe plus ingredients in a single transaction. On update, reconcile ingredient order and changes deterministically. On delete, either hard delete only if safe or set active=false per product decision; do not touch inventory tables, lot tables, or transaction logs. Pseudocode: `begin transaction -> save recipe -> upsert ingredients -> commit`; `delete recipe -> set active=false` if using soft delete. Ensure all reads filter by household_id and active state where appropriate.",
         "testStrategy": "Integration tests for create/update/delete/list flows with household scoping. Assert recipe saves do not create any inventory mutation records. Verify ingredient ordering persists correctly and updates are atomic when one ingredient fails validation.",
         "priority": "high",
         "dependencies": [
-          1,
-          2
+          "1",
+          "2"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -3094,8 +3112,10 @@
             "description": "Create a dedicated recipes service module file that exposes create, read, update, list, and delete/deactivate entry points using the existing session/commit pattern.",
             "dependencies": [],
             "details": "Add or extend backend/app/services/recipes.py with a RecipeService class and method signatures that mirror the existing food_items.py service style. Keep all persistence access in this file limited to recipe and recipe_ingredient tables, with household_id filtering enforced in every query path.",
-            "status": "pending",
-            "testStrategy": "Service import test confirms the module loads and the expected public methods exist."
+            "status": "done",
+            "testStrategy": "Service import test confirms the module loads and the expected public methods exist.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.816Z"
           },
           {
             "id": 2,
@@ -3105,8 +3125,10 @@
               1
             ],
             "details": "Write create_recipe, get_recipe, and list_recipes methods that validate household ownership at query time, only return active rows where appropriate, and include recipe ingredients ordered by sort_order. Ensure create uses one transaction to save the recipe and all nested ingredients atomically.",
-            "status": "pending",
-            "testStrategy": "Integration tests verify create/read/list return only the current household’s active recipes and ingredient ordering is preserved."
+            "status": "done",
+            "testStrategy": "Integration tests verify create/read/list return only the current household’s active recipes and ingredient ordering is preserved.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.822Z"
           },
           {
             "id": 3,
@@ -3116,8 +3138,10 @@
               1
             ],
             "details": "Add update_recipe and ingredient nested write handling that compares incoming payloads against persisted ingredients, applies changes in a stable order, and deletes or deactivates removed ingredients according to the product rule. Use one transaction so any ingredient validation or persistence failure rolls back the full recipe update.",
-            "status": "pending",
-            "testStrategy": "Integration tests cover reordering, add/edit/remove behavior, and rollback when a nested ingredient update fails."
+            "status": "done",
+            "testStrategy": "Integration tests cover reordering, add/edit/remove behavior, and rollback when a nested ingredient update fails.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.828Z"
           },
           {
             "id": 4,
@@ -3129,8 +3153,10 @@
               3
             ],
             "details": "Add delete_recipe logic that performs soft deactivation by setting active=false unless a later product decision enables safe hard delete. Explicitly avoid any writes to InventoryLot, InventoryTransaction, or related inventory mutation tables, and ensure the method remains household-scoped.",
-            "status": "pending",
-            "testStrategy": "Deletion tests confirm active=false is set, the recipe is hidden from active lists, and no inventory mutation records are created."
+            "status": "done",
+            "testStrategy": "Deletion tests confirm active=false is set, the recipe is hidden from active lists, and no inventory mutation records are created.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.834Z"
           },
           {
             "id": 5,
@@ -3142,22 +3168,25 @@
               4
             ],
             "details": "Create file-level tests for backend/app/services/recipes.py that exercise successful create/update/delete flows, cross-household access rejection, and atomic rollback when one ingredient fails. Include assertions that no inventory tables, lot tables, or transaction logs are modified during any recipe service operation.",
-            "status": "pending",
-            "testStrategy": "Test transaction rollback, household isolation, ingredient ordering, and absence of inventory mutations across all CRUD operations."
+            "status": "done",
+            "testStrategy": "Test transaction rollback, household isolation, ingredient ordering, and absence of inventory mutations across all CRUD operations.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.840Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:47:23.840Z"
       },
       {
-        "id": 4,
+        "id": "4",
         "title": "Expose recipe API endpoints",
         "description": "Expose the required HTTP endpoints for recipe list, detail, create, update, and delete/deactivate, including nested ingredient payload handling.",
         "details": "Implement API routes `GET/POST /recipes`, `GET/PATCH /recipes/{id}`, and `DELETE /recipes/{id}` or deactivate behavior. Accept ingredients in the create/update payload or expose nested ingredient routes if that is the chosen API shape; keep the shape consistent across frontend and backend. Return recipe payloads with ingredient arrays sorted by sort_order. Include validation errors for incompatible units, missing FoodItem references, and forbidden cross-household access. Ensure the API does not expose or accept free-text ingredients that participate in inventory math in MVP.",
         "testStrategy": "API tests for each endpoint covering happy paths, validation failures, authorization failures, and delete/deactivate behavior. Confirm response payloads include sorted ingredients and that PATCH updates only mutate intended fields.",
         "priority": "medium",
         "dependencies": [
-          3
+          "3"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -3165,8 +3194,10 @@
             "description": "Create the FastAPI router module for recipe endpoints with the required prefix and auth/db dependencies, and register it in the central API router.",
             "dependencies": [],
             "details": "Add a file-level router such as `app/api/routes/recipes.py` using `APIRouter(prefix='/recipes', tags=['recipes'])` and wire each endpoint through `Depends(get_current_user)` and `Depends(get_db)`. Update the main `api_router` include list so the routes are reachable. Keep the route layer thin by delegating to the service layer already implemented in Task 3, and ensure no ViewSet-style abstraction is introduced.",
-            "status": "pending",
-            "testStrategy": "Import-level test to confirm the router is included in the aggregated API router and that the route paths resolve to /recipes and /recipes/{id}."
+            "status": "done",
+            "testStrategy": "Import-level test to confirm the router is included in the aggregated API router and that the route paths resolve to /recipes and /recipes/{id}.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.846Z"
           },
           {
             "id": 2,
@@ -3176,8 +3207,10 @@
               1
             ],
             "details": "Add `GET /recipes` and `GET /recipes/{id}` handlers that call the recipe service, serialize recipe fields, and include ingredients ordered by `sort_order`. Ensure the response shape is consistent with the nested ingredient model expected by the frontend. Enforce that the authenticated user can only see recipes in their household, and return 404 or 403 according to existing API conventions when access is forbidden.",
-            "status": "pending",
-            "testStrategy": "API tests for list/detail happy paths, access isolation across households, and response assertions that ingredient arrays are returned sorted by `sort_order`."
+            "status": "done",
+            "testStrategy": "API tests for list/detail happy paths, access isolation across households, and response assertions that ingredient arrays are returned sorted by `sort_order`.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.852Z"
           },
           {
             "id": 3,
@@ -3188,8 +3221,10 @@
               2
             ],
             "details": "Add `POST /recipes` and `PATCH /recipes/{id}` handlers that accept recipe fields plus an ingredients array in the request body. Normalize payloads so ingredient rows map to canonical `FoodItem` references only; do not accept free-text ingredients for MVP inventory math. Surface validation errors for incompatible units, missing `FoodItem` references, and cross-household references using structured FastAPI error responses. On PATCH, apply partial updates only to provided recipe fields and reconcile nested ingredients deterministically through the service layer.",
-            "status": "pending",
-            "testStrategy": "API tests for create/update success cases, partial PATCH behavior, invalid nested payloads, missing food items, incompatible units, and forbidden cross-household ingredient references."
+            "status": "done",
+            "testStrategy": "API tests for create/update success cases, partial PATCH behavior, invalid nested payloads, missing food items, incompatible units, and forbidden cross-household ingredient references.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.858Z"
           },
           {
             "id": 4,
@@ -3201,22 +3236,25 @@
               3
             ],
             "details": "Add `DELETE /recipes/{id}` to perform the chosen soft-deactivate behavior by setting `active=false` rather than touching inventory tables. If the backend contract requires hard delete, gate it behind the service decision already made in Task 3, but keep the external API stable. Add tests for successful deactivate/delete, idempotency or repeat-call behavior if supported, and confirm the API never mutates inventory transaction records during recipe deletion.",
-            "status": "pending",
-            "testStrategy": "API tests for delete/deactivate behavior, repeated deletion handling, authorization failures, and verification that no inventory-side records are created or changed."
+            "status": "done",
+            "testStrategy": "API tests for delete/deactivate behavior, repeated deletion handling, authorization failures, and verification that no inventory-side records are created or changed.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.864Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:47:23.864Z"
       },
       {
-        "id": 5,
+        "id": "5",
         "title": "Build recipe management UI",
         "description": "Create the recipe list, detail, and edit screens required for template management, with clear separation between templates and inventory actions.",
         "details": "Build the UI screens for recipe list, recipe detail/edit, and recipe creation. The list should show template name, active state, and high-level metadata. The detail/edit view should show recipe fields plus ordered ingredient rows and allow editing in place or via a dedicated edit mode. Copy should make clear that templates are reusable definitions and do not allocate or consume inventory. Keep the navigation flow aligned with the PRD: create recipe, add ingredients, save, then review detail page. Use the API layer from the backend tasks and preserve household scoping in client queries.",
         "testStrategy": "UI tests for navigation between list, create, detail, and edit states. Verify form submission renders validation feedback and that the UI never suggests inventory is reserved when saving a template.",
         "priority": "medium",
         "dependencies": [
-          4
+          "4"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -3224,8 +3262,10 @@
             "description": "Create the recipe route module and replace the current placeholder page with real navigation entry points for list, create, detail, and edit views under the existing paths.recipes area.",
             "dependencies": [],
             "details": "Add or update the feature route file structure under `frontend/src/features/food-items/recipes/` to register the recipe routes in react-router. Remove the placeholder page wiring and ensure `/recipes`, `/recipes/new`, `/recipes/:recipeId`, and `/recipes/:recipeId/edit` resolve to the new screens. Preserve household-scoped route params/query handling through the feature entry point and keep route guards or loaders aligned with the existing app pattern.",
-            "status": "pending",
-            "testStrategy": "Verify each route renders the expected component and that the placeholder page is no longer reachable from the recipes entry path."
+            "status": "done",
+            "testStrategy": "Verify each route renders the expected component and that the placeholder page is no longer reachable from the recipes entry path.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.869Z"
           },
           {
             "id": 2,
@@ -3235,8 +3275,10 @@
               1
             ],
             "details": "Implement the list page component, table or card layout, and supporting query hook for household-scoped recipe fetching via TanStack Query v5. Show template name, active state, and high-level metadata such as ingredient count or last updated time. Include clear copy stating recipes are reusable templates and do not allocate or consume inventory. Add primary CTA for creating a recipe and row actions for viewing and editing.",
-            "status": "pending",
-            "testStrategy": "Render the list with mocked query results and confirm the visible columns, active-state badge, empty state, and create/view/edit actions behave correctly."
+            "status": "done",
+            "testStrategy": "Render the list with mocked query results and confirm the visible columns, active-state badge, empty state, and create/view/edit actions behave correctly.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.880Z"
           },
           {
             "id": 3,
@@ -3247,8 +3289,10 @@
               2
             ],
             "details": "Add a detail view component that loads a single household-scoped recipe by id and presents name, description, instructions, active state, and ordered ingredients. Show ingredient rows in sort_order sequence with FoodItem reference, quantity, unit, and notes. Ensure copy clearly states that saving or viewing a template never reserves inventory or creates stock movements. Provide navigation to the edit form and visually separate template management actions from inventory operations.",
-            "status": "pending",
-            "testStrategy": "Use a mocked detail query to verify ingredient ordering, the presence of template/inventory disclaimer copy, and that detail actions route to edit or return to the list."
+            "status": "done",
+            "testStrategy": "Use a mocked detail query to verify ingredient ordering, the presence of template/inventory disclaimer copy, and that detail actions route to edit or return to the list.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.890Z"
           },
           {
             "id": 4,
@@ -3260,8 +3304,10 @@
               3
             ],
             "details": "Build a shared form component for create and update flows with fields for name, description, instructions, active state, and a repeatable ordered ingredient editor. Support adding, removing, and reordering ingredient rows, and allow the detail page to switch into edit mode or navigate to a dedicated edit route depending on the selected UX. Ensure the form submits the nested payload expected by the backend API layer and preserves household context in mutations. Keep the flow aligned to PRD: create recipe, add ingredients, save, then review detail page.",
-            "status": "pending",
-            "testStrategy": "Test form validation, ingredient row add/remove/reorder behavior, save/cancel transitions, and that successful submission navigates to the detail page with updated data."
+            "status": "done",
+            "testStrategy": "Test form validation, ingredient row add/remove/reorder behavior, save/cancel transitions, and that successful submission navigates to the detail page with updated data.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.926Z"
           },
           {
             "id": 5,
@@ -3273,22 +3319,25 @@
               4
             ],
             "details": "Create feature-specific TanStack Query hooks for list/detail reads and create/update/deactivate mutations, all scoped by household id and aligned to the backend route shapes. Centralize optimistic or invalidation behavior so list and detail refresh correctly after saves. Add UI tests for navigation between list, create, detail, and edit states, for validation feedback, and for the explicit guarantee that template saves do not reserve or consume inventory.",
-            "status": "pending",
-            "testStrategy": "Run integration-style UI tests with mocked API hooks to confirm household-scoped requests, successful refresh after mutations, and absence of any inventory-reservation language in the UI."
+            "status": "done",
+            "testStrategy": "Run integration-style UI tests with mocked API hooks to confirm household-scoped requests, successful refresh after mutations, and absence of any inventory-reservation language in the UI.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.946Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:47:23.946Z"
       },
       {
-        "id": 6,
+        "id": "6",
         "title": "Implement food-item ingredient search and unit validation UI",
         "description": "Add ingredient search and picker UX for canonical FoodItems, including unit compatibility feedback before save.",
         "details": "Implement the ingredient editor component that searches canonical FoodItems and inserts a selected item into the recipe ingredient form. Support typeahead search by food item name and present only canonical items suitable for inventory math. When a user selects an item, show compatible units based on the FoodItem canonical unit and the unit conversion service; disable or flag incompatible unit selections immediately. Include quantity, notes, and sort_order inputs. Pseudocode: `onFoodItemSelect -> load canonicalUnit -> unitOptions = unitService.compatibleUnits(canonicalUnit)`; `if unit invalid -> show inline error`. This component should work for both create and edit modes.",
         "testStrategy": "Component tests for food-item search, selection, and unit filtering. Verify incompatible units are blocked with a clear inline message and that selectable units update when the FoodItem changes.",
         "priority": "medium",
         "dependencies": [
-          4
+          "4"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -3296,8 +3345,10 @@
             "description": "Create the React ingredient editor shell in `frontend/src/features/recipes/` with create/edit mode support, form state wiring, and props for the selected recipe ingredient model.",
             "dependencies": [],
             "details": "Implement a reusable component such as `RecipeIngredientEditor.tsx` (or equivalent) under `frontend/src/features/recipes/`. It should accept initial ingredient values for edit mode and blank defaults for create mode, and expose callbacks for changes to food item, quantity, unit, notes, and sort_order. Keep the component isolated from `features/food-items/` and ensure it can be embedded in the recipe create/update screens without duplicating logic.",
-            "status": "pending",
-            "testStrategy": "Render the editor in both empty and prefilled states and verify all fields initialize correctly and emit change events."
+            "status": "done",
+            "testStrategy": "Render the editor in both empty and prefilled states and verify all fields initialize correctly and emit change events.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.963Z"
           },
           {
             "id": 2,
@@ -3307,8 +3358,10 @@
               1
             ],
             "details": "Create a search dropdown/autocomplete inside the editor that queries the food-items API by name, filters to canonical FoodItems only, and lets the user insert a selected item into the ingredient form. Show loading, empty-state, and selection states. On selection, populate the ingredient’s food_item reference and trigger downstream unit recalculation logic.",
-            "status": "pending",
-            "testStrategy": "Mock the food-items search API and verify that matching canonical items appear, non-canonical items are excluded, and selection updates the form state."
+            "status": "done",
+            "testStrategy": "Mock the food-items search API and verify that matching canonical items appear, non-canonical items are excluded, and selection updates the form state.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.982Z"
           },
           {
             "id": 3,
@@ -3318,8 +3371,10 @@
               2
             ],
             "details": "When a FoodItem is chosen, load its canonical unit and compute `unitOptions = unitService.compatibleUnits(canonicalUnit)`. Populate the unit selector from those compatible units, disable or hide incompatible options, and show inline validation when a previously selected unit becomes invalid. Keep the validation live as the user changes food items or units, matching the pseudocode flow in the task.",
-            "status": "pending",
-            "testStrategy": "Unit-test the compatibility logic with several canonical units and ensure invalid units are blocked with a clear inline error message."
+            "status": "done",
+            "testStrategy": "Unit-test the compatibility logic with several canonical units and ensure invalid units are blocked with a clear inline error message.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.988Z"
           },
           {
             "id": 4,
@@ -3331,23 +3386,26 @@
               3
             ],
             "details": "Add the remaining ingredient inputs for quantity, notes, and sort_order, preserve their values when the selected food item changes, and ensure the component emits a normalized ingredient payload ready for save. Connect the editor to the surrounding recipe form so it can be reused for add/edit operations, and keep inline errors visible before save rather than waiting for backend validation.",
-            "status": "pending",
-            "testStrategy": "Component tests should cover entering quantity/notes/sort_order, changing food items after input, and preventing submission when the unit is incompatible."
+            "status": "done",
+            "testStrategy": "Component tests should cover entering quantity/notes/sort_order, changing food items after input, and preventing submission when the unit is incompatible.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:23.994Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:47:23.994Z"
       },
       {
-        "id": 7,
+        "id": "7",
         "title": "Add estimated cost and missing-ingredient preview",
         "description": "Implement the read-only cost and missing-ingredient preview query using current FIFO inventory composition and recent unit costs, with explicit estimated labeling.",
         "details": "Create a service/query that loads recipe ingredients, joins them against current inventory aggregates, and computes an estimated total cost only for ingredients with enough priced stock data. Use FIFO inventory composition and recent unit costs as described in the PRD, but do not invent prices for items lacking reliable pricing. For each ingredient, determine whether the household has sufficient Actual inventory to cover the requested quantity; if not, mark it as missing. Return a preview object with ingredient-level status, estimated cost where derivable, and a total estimated cost that only sums priced ingredients. Label all values as estimated. Pseudocode: `for ingredient in recipe.ingredients: stock = inventoryAggregate(food_item_id); if stock.availableActual >= requiredQty then estimateCost = priceFromFIFO(stock)` else missing=true; if no reliable price then cost=null`. Ensure the query is read-only and does not mutate inventory.",
         "testStrategy": "Service tests with stocked, partially stocked, and missing ingredient fixtures. Verify estimated cost is computed only from priced inventory, missing items are flagged correctly, and the query performs no writes to inventory tables.",
         "priority": "high",
         "dependencies": [
-          1,
-          3
+          "1",
+          "3"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -3355,8 +3413,10 @@
             "description": "Define the read-only recipe preview service contract in backend/app/services/recipe_preview.py, including input parameters, returned preview shape, and explicit estimated labeling for every computed value.",
             "dependencies": [],
             "details": "Create a service/query entrypoint that accepts a recipe identifier or recipe object plus household context, and returns an immutable preview payload with ingredient-level rows and a total estimated cost. Document that all monetary outputs are estimates, that missing items are flagged per ingredient, and that the service performs no persistence or inventory mutation.",
-            "status": "pending",
-            "testStrategy": "Contract test asserting the service returns the expected preview schema and labels all cost fields as estimated."
+            "status": "done",
+            "testStrategy": "Contract test asserting the service returns the expected preview schema and labels all cost fields as estimated.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:24.000Z"
           },
           {
             "id": 2,
@@ -3366,8 +3426,10 @@
               1
             ],
             "details": "Query the recipe and its ingredients, restrict by household scope, and use units.py to convert each ingredient quantity into the canonical unit used by inventory math. Preserve original ingredient metadata for the response, but base all comparisons and cost calculations on canonical quantities only.",
-            "status": "pending",
-            "testStrategy": "Unit tests covering convertible units, incompatible units rejected upstream, and canonical quantity conversion used in calculations."
+            "status": "done",
+            "testStrategy": "Unit tests covering convertible units, incompatible units rejected upstream, and canonical quantity conversion used in calculations.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:24.006Z"
           },
           {
             "id": 3,
@@ -3377,8 +3439,10 @@
               2
             ],
             "details": "Reuse inventory_aggregates to fetch per-food-item Actual availability and compare it with the required canonical quantity. Mark ingredient status as missing when available Actual inventory is below the requested quantity, and include the available quantity in the preview for transparency.",
-            "status": "pending",
-            "testStrategy": "Fixture-based tests for stocked, partially stocked, and missing ingredients verifying Actual inventory comparisons and missing flags."
+            "status": "done",
+            "testStrategy": "Fixture-based tests for stocked, partially stocked, and missing ingredients verifying Actual inventory comparisons and missing flags.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:24.013Z"
           },
           {
             "id": 4,
@@ -3388,8 +3452,10 @@
               2
             ],
             "details": "Use FIFO lot composition and recent unit_cost values to derive an estimated per-ingredient cost from priced stock only. If an ingredient lacks reliable pricing data, return cost=null and never infer or synthesize a price. Sum only derivable ingredient estimates into the total estimated cost.",
-            "status": "pending",
-            "testStrategy": "Tests with priced and unpriced fixtures asserting costs are derived only from reliable FIFO data and unpriced items remain null."
+            "status": "done",
+            "testStrategy": "Tests with priced and unpriced fixtures asserting costs are derived only from reliable FIFO data and unpriced items remain null.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:24.019Z"
           },
           {
             "id": 5,
@@ -3402,24 +3468,27 @@
               4
             ],
             "details": "Build the response with ingredient-level status, estimated cost, missing indicators, and an overall total estimated cost that includes only priced ingredients. Ensure the service is explicitly read-only by using read-only database access patterns and by avoiding any code path that mutates inventory, lots, or transactions.",
-            "status": "pending",
-            "testStrategy": "Integration test confirming the full preview output is correct and that no insert, update, or delete statements are executed."
+            "status": "done",
+            "testStrategy": "Integration test confirming the full preview output is correct and that no insert, update, or delete statements are executed.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:24.028Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:47:24.028Z"
       },
       {
-        "id": 8,
+        "id": "8",
         "title": "Integrate preview into detail view and verify end-to-end behavior",
         "description": "Wire the preview into the recipe detail page and validate the end-to-end acceptance criteria, including no inventory mutation on save and household scoping.",
         "details": "Display the estimated cost and missing-ingredient preview on the recipe detail page after save and on subsequent loads. Clearly label the cost as estimated and show missing ingredients versus Actual inventory. Ensure the UI handles recipes without sufficient pricing data by showing partial estimates rather than false precision. Add end-to-end coverage for the complete flow: create recipe, add canonical ingredients, reject incompatible units, save, view detail preview, and confirm that saving the recipe does not create inventory transactions or alter Actual inventory. Keep all requests scoped to the current household.",
         "testStrategy": "End-to-end tests for the full recipe template lifecycle. Assert detail views show estimated cost and missing ingredients, incompatible units are rejected, and recipe saves do not change inventory state or create transactions. Include cross-household access checks.",
         "priority": "high",
         "dependencies": [
-          5,
-          6,
-          7
+          "5",
+          "6",
+          "7"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -3431,8 +3500,10 @@
               7
             ],
             "details": "Modify the detail view data-fetching layer to request preview data for the current recipe ID, then bind estimated cost and missing ingredients into the detail UI. Ensure the view clearly labels cost as estimated, compares missing ingredients against Actual inventory, and gracefully renders partial estimates when pricing data is incomplete instead of showing exact pricing. Keep all requests constrained to the current household context and avoid any inventory mutation calls in the detail flow.",
-            "status": "pending",
-            "testStrategy": "Manually verify the detail page shows preview data after save and after a hard refresh. Add component or integration-level assertions for estimated labeling, missing ingredient rendering, and partial-estimate fallback when some prices are unavailable."
+            "status": "done",
+            "testStrategy": "Manually verify the detail page shows preview data after save and after a hard refresh. Add component or integration-level assertions for estimated labeling, missing ingredient rendering, and partial-estimate fallback when some prices are unavailable.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:24.036Z"
           },
           {
             "id": 2,
@@ -3442,8 +3513,10 @@
               1
             ],
             "details": "Add dedicated UI states for loading, empty preview, partial preview, and error cases so the detail page does not imply false precision. Format currency and ingredient rows to make it explicit that values are estimated, and distinguish missing ingredients from inventory-held ingredients using the Actual inventory terminology required by the product spec. Ensure the layout works for both newly saved recipes and subsequent loads without requiring a separate user action.",
-            "status": "pending",
-            "testStrategy": "Verify the UI renders the correct state transitions for loading, populated, partial, and empty preview responses. Confirm labels and copy always include the Estimated qualifier where applicable."
+            "status": "done",
+            "testStrategy": "Verify the UI renders the correct state transitions for loading, populated, partial, and empty preview responses. Confirm labels and copy always include the Estimated qualifier where applicable.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:24.042Z"
           },
           {
             "id": 3,
@@ -3454,8 +3527,10 @@
               2
             ],
             "details": "Add a pytest TestClient scenario that creates a recipe, adds canonical ingredients, rejects incompatible units, saves the recipe, fetches the detail preview, and asserts the response includes the expected estimated cost and missing-ingredient data. In the same flow, verify that saving the recipe does not create inventory transactions, does not alter Actual inventory, and keeps all reads and writes scoped to the active household. Include a negative case for incompatible units to confirm validation blocks persistence before any preview or save mutation can occur.",
-            "status": "pending",
-            "testStrategy": "Run the full API flow under TestClient and assert database state before and after save. Check inventory transaction tables remain unchanged, Actual inventory quantities are identical, and cross-household access is denied."
+            "status": "done",
+            "testStrategy": "Run the full API flow under TestClient and assert database state before and after save. Check inventory transaction tables remain unchanged, Actual inventory quantities are identical, and cross-household access is denied.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:24.049Z"
           },
           {
             "id": 4,
@@ -3465,16 +3540,23 @@
               3
             ],
             "details": "Confirm the frontend consumes the approved contract for GET /recipes/{id}/preview or the preview-augmented GET detail response, including household-scoped access control and expected preview fields. Update route handlers or serializers only as needed to preserve the no-inventory-mutation guarantee while exposing preview data in the detail response path. Ensure the final implementation is file-level aligned with the existing recipe detail controller, service, and test modules.",
-            "status": "pending",
-            "testStrategy": "Add request/response contract tests for the detail and preview endpoints, including household scoping, field presence, and unchanged inventory state after save."
+            "status": "done",
+            "testStrategy": "Add request/response contract tests for the detail and preview endpoints, including household scoping, field presence, and unchanged inventory state after save.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T15:47:24.055Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T15:47:24.055Z"
       }
     ],
     "metadata": {
-      "created": "2026-08-14T14:18:03.824Z",
-      "updated": "2026-08-14T14:18:03.824Z",
-      "description": "Tasks for phase-5 context"
+      "version": "1.0.0",
+      "lastModified": "2026-08-14T15:47:24.055Z",
+      "taskCount": 8,
+      "completedCount": 8,
+      "tags": [
+        "phase-5"
+      ]
     }
   },
   "phase-6": {

@@ -13,6 +13,9 @@ import { InventoryListPage } from "../features/inventory/InventoryListPage";
 import { GroceryTripDetailPage } from "../features/grocery-trips/GroceryTripDetailPage";
 import { GroceryTripEntryPage } from "../features/grocery-trips/GroceryTripEntryPage";
 import { GroceryTripListPage } from "../features/grocery-trips/GroceryTripListPage";
+import { RecipeDetailPage } from "../features/recipes/RecipeDetailPage";
+import { RecipeFormPage } from "../features/recipes/RecipeFormPage";
+import { RecipeListPage } from "../features/recipes/RecipeListPage";
 import { HomePage } from "./HomePage";
 import { paths } from "./paths";
 
@@ -63,14 +66,18 @@ export function AppRouter() {
               path="/inventory/:foodItemId"
               element={<InventoryDetailPage />}
             />
+            <Route path={paths.recipes} element={<RecipeListPage />} />
             <Route
-              path={paths.recipes}
-              element={
-                <PlaceholderPage
-                  title="Recipes"
-                  description="Canonical recipe templates."
-                />
-              }
+              path={paths.recipeNew}
+              element={<RecipeFormPage mode="create" />}
+            />
+            <Route
+              path="/recipes/:recipeId"
+              element={<RecipeDetailPage />}
+            />
+            <Route
+              path="/recipes/:recipeId/edit"
+              element={<RecipeFormPage mode="edit" />}
             />
             <Route
               path={paths.mealPlan}

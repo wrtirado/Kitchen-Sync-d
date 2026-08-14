@@ -628,6 +628,54 @@ code {
   margin: 0;
 }
 
+.catalog-form-wide {
+  max-width: 40rem;
+}
+
+.pre-wrap {
+  white-space: pre-wrap;
+}
+
+.typeahead {
+  position: relative;
+}
+
+.typeahead-list {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  max-height: 12rem;
+  overflow: auto;
+}
+
+.typeahead-list button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0.45rem 0.55rem;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.typeahead-list button:hover {
+  background: var(--accent-soft);
+}
+
+.typeahead-empty {
+  padding: 0.45rem 0.55rem;
+  color: var(--muted);
+}
+
+.ingredient-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
 .trip-line {
   display: grid;
   gap: 0.55rem;

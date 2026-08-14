@@ -11,6 +11,7 @@ from app.models.household import Household, User
 from app.models.inventory_lot import InventoryLot
 from app.models.inventory_transaction import InventoryTransaction
 from app.models.location import StorageLocation
+from app.models.recipe import Recipe, RecipeIngredient
 
 __all__ = [
     "Base",
@@ -20,6 +21,8 @@ __all__ = [
     "Household",
     "InventoryLot",
     "InventoryTransaction",
+    "Recipe",
+    "RecipeIngredient",
     "StorageLocation",
     "User",
 ]

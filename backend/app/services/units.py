@@ -217,6 +217,12 @@ def is_supported_unit(unit: str) -> bool:
         return False
 
 
+def compatible_units(canonical_unit: str) -> list[str]:
+    """Units that can convert to the given canonical unit (same family)."""
+    definition = get_unit(canonical_unit)
+    return list_units(family=definition.family)
+
+
 def list_units(*, family: UnitFamily | None = None) -> list[str]:
     codes = sorted({definition.code for definition in UNIT_CATALOG.values()})
     if family is None:
