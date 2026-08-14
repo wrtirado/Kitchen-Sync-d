@@ -1,5 +1,5 @@
-import { FormEvent, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError } from "../../api/client";
 import { paths } from "../../routes/paths";
 import type { FoodItem, PurchaseLineCreate } from "../../types/api";
@@ -10,6 +10,7 @@ import { formatMoney } from "../inventory/format";
 import { todayIso } from "../inventory/format";
 import { InlineFoodItemPanel } from "./InlineFoodItemPanel";
 import { useCreateGroceryTripMutation } from "./hooks";
+import { useShoppingPrefillTripQuery } from "../shopping/hooks";
 
 type DraftLine = {
   key: string;
@@ -45,9 +46,12 @@ function isStub(line: DraftLine): boolean {
 
 export function GroceryTripEntryPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const fromShopping = searchParams.get("from") === "shopping";
   const itemsQuery = useFoodItemsQuery(false);
   const locationsQuery = useLocationTreeQuery(false);
   const mutation = useCreateGroceryTripMutation();
+  const prefillQuery = useShoppingPrefillTripQuery(fromShopping);
   const locationOptions = useMemo(
     () => flattenLocationTree(locationsQuery.data ?? []).filter((row) => row.active),
     [locationsQuery.data],
@@ -60,9 +64,25 @@ export function GroceryTripEntryPage() {
   const [reviewing, setReviewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [creatingForKey, setCreatingForKey] = useState<string | null>(null);
+  const [prefilled, setPrefilled] = useState(false);
   const lineRefs = useRef<Record<string, HTMLSelectElement | null>>({});
 
   const items = itemsQuery.data ?? [];
+
+  useEffect(() => {
+    if (!fromShopping || prefilled || !prefillQuery.data) return;
+    const mapped = prefillQuery.data.items.map((row) => ({
+      key: crypto.randomUUID(),
+      foodItemId: row.food_item_id,
+      qty: row.planned_qty,
+      price: "",
+      unit: row.unit,
+      locationId: "",
+      expiration: "",
+    }));
+    setLines(mapped.length > 0 ? mapped : [emptyLine()]);
+    setPrefilled(true);
+  }, [fromShopping, prefillQuery.data, prefilled]);
 
   function patchLine(key: string, patch: Partial<DraftLine>) {
     setLines((current) =>
@@ -138,6 +158,7 @@ export function GroceryTripEntryPage() {
         purchase_date: purchaseDate,
         notes: notes.trim() || null,
         purchase_lines: toPayloadLines(),
+        prefill_source: fromShopping ? "shopping_list" : null,
       });
       navigate(paths.groceryTripDetail(trip.id));
     } catch (err) {
@@ -157,8 +178,9 @@ export function GroceryTripEntryPage() {
       <p className="brand-kicker">Grocery trips</p>
       <h2>Record grocery trip</h2>
       <p className="lede">
-        Fast in-store entry. Add lines, review totals, then commit lots in one
-        shot.
+        {fromShopping
+          ? "Seeded from the active shopping list. Enter actual qty, price, and location — prefill is not a purchase."
+          : "Fast in-store entry. Add lines, review totals, then commit lots in one shot."}
       </p>
 
       {!reviewing ? (

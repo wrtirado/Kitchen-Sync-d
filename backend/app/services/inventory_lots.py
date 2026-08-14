@@ -131,6 +131,9 @@ def create_purchase_lot(
     if commit:
         db.commit()
         db.refresh(lot)
+        from app.services.shopping_reconciliation import after_successful_mutation
+
+        after_successful_mutation(db, household_id)
     else:
         db.flush()
     return lot

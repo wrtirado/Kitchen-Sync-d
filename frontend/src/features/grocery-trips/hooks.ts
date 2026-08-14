@@ -39,6 +39,7 @@ export function useCreateGroceryTripMutation() {
       void queryClient.invalidateQueries({ queryKey: groceryTripsQueryKey });
       void queryClient.invalidateQueries({ queryKey: inventoryQueryKey });
       void queryClient.invalidateQueries({ queryKey: ["food-items"] });
+      void queryClient.invalidateQueries({ queryKey: ["shopping-list"] });
     },
   });
 }

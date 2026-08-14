@@ -9,6 +9,7 @@ from app.api.inventory import router as inventory_router
 from app.api.locations import router as locations_router
 from app.api.meal_plan import router as meal_plan_router
 from app.api.recipes import router as recipes_router
+from app.api.shopping_list import router as shopping_list_router
 from app.api.units import router as units_router
 
 api_router = APIRouter()
@@ -22,3 +23,4 @@ api_router.include_router(inventory_router)
 api_router.include_router(grocery_trips_router)
 api_router.include_router(recipes_router)
 api_router.include_router(meal_plan_router)
+api_router.include_router(shopping_list_router)

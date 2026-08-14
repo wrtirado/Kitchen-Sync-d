@@ -418,6 +418,11 @@ code {
   padding: 0;
 }
 
+.shopping-row-checked td {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
 .inline-add-form {
   margin-bottom: 1.25rem;
 }

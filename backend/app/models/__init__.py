@@ -18,6 +18,7 @@ from app.models.meal_plan import (
     MealType,
 )
 from app.models.recipe import Recipe, RecipeIngredient
+from app.models.shopping_list import ShoppingListItem, ShoppingListSourceType
 
 __all__ = [
     "Base",
@@ -33,6 +34,8 @@ __all__ = [
     "MealType",
     "Recipe",
     "RecipeIngredient",
+    "ShoppingListItem",
+    "ShoppingListSourceType",
     "StorageLocation",
     "User",
 ]

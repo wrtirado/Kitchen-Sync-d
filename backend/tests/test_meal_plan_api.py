@@ -296,7 +296,7 @@ def test_hook_invoked_on_create_edit_cancel() -> None:
     recipe_id = _recipe(headers, onion_id, garlic_id)
     calls: list[str] = []
 
-    def _capture(summary, context):
+    def _capture(summary, context, **_kwargs):
         calls.append(context.operation)
 
     with patch(

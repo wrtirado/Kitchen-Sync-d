@@ -220,6 +220,7 @@ def _notify_allocation_changed(
             status=instance.status.value,
             operation=operation,
         ),
+        db=db,
     )
 
 
@@ -530,6 +531,7 @@ def hard_delete_instance(
             status=MealPlanStatus.CANCELLED.value,
             operation="hard_delete",
         ),
+        db=db,
     )
     return snapshot
 

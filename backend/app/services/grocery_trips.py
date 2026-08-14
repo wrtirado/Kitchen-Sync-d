@@ -82,6 +82,9 @@ def record_grocery_trip(
         db.rollback()
         raise
 
+    from app.services.shopping_reconciliation import after_successful_mutation
+
+    after_successful_mutation(db, household_id)
     db.refresh(trip)
     return trip
 

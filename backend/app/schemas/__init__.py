@@ -47,6 +47,10 @@ from app.schemas.meal_plan import (
     MealPlanInstanceUpdate,
     MealPlanWeekResponse,
 )
+from app.schemas.shopping_list import (
+    ShoppingListItemRead,
+    ShoppingListResponse,
+)
 from app.schemas.recipe import (
     RecipeCreate,
     RecipeListResponse,
@@ -106,6 +110,8 @@ __all__ = [
     "RecipePreviewRead",
     "RecipeRead",
     "RecipeUpdate",
+    "ShoppingListItemRead",
+    "ShoppingListResponse",
     "StorageLocationCreate",
     "StorageLocationRead",
     "StorageLocationTreeNode",

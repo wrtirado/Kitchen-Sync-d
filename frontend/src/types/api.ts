@@ -511,3 +511,53 @@ export type MealPlanDeleteResponse = {
   week: MealPlanWeek | null;
 };
 
+export type ShoppingListSourceType = "MEAL_PLAN_DERIVED" | "MANUAL";
+
+export type ShoppingListItem = {
+  id: string;
+  household_id: string;
+  food_item_id: string;
+  food_item_name: string;
+  source_type: ShoppingListSourceType;
+  required_quantity: string;
+  unit: string;
+  manual_quantity: string | null;
+  checked: boolean;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ShoppingListResponse = {
+  items: ShoppingListItem[];
+};
+
+export type ShoppingListManualCreate = {
+  food_item_id: string;
+  required_quantity: string;
+  unit: string;
+  manual_quantity?: string | null;
+  notes?: string | null;
+};
+
+export type ShoppingListItemUpdate = {
+  required_quantity?: string;
+  unit?: string;
+  manual_quantity?: string | null;
+  notes?: string | null;
+  checked?: boolean;
+};
+
+export type ShoppingListPrefillTripItem = {
+  food_item_id: string;
+  food_item_name: string;
+  planned_qty: string;
+  unit: string;
+  checked: boolean;
+  notes: string | null;
+};
+
+export type ShoppingListPrefillTripResponse = {
+  items: ShoppingListPrefillTripItem[];
+};
+

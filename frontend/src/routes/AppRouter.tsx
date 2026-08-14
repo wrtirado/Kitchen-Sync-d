@@ -15,6 +15,7 @@ import { GroceryTripEntryPage } from "../features/grocery-trips/GroceryTripEntry
 import { GroceryTripListPage } from "../features/grocery-trips/GroceryTripListPage";
 import { MealPlanInstancePage } from "../features/meal-plan/MealPlanInstancePage";
 import { MealPlanPage } from "../features/meal-plan/MealPlanPage";
+import { ShoppingListPage } from "../features/shopping/ShoppingListPage";
 import { RecipeDetailPage } from "../features/recipes/RecipeDetailPage";
 import { RecipeFormPage } from "../features/recipes/RecipeFormPage";
 import { RecipeListPage } from "../features/recipes/RecipeListPage";
@@ -86,15 +87,7 @@ export function AppRouter() {
               path="/meal-plan/:instanceId"
               element={<MealPlanInstancePage />}
             />
-            <Route
-              path={paths.shopping}
-              element={
-                <PlaceholderPage
-                  title="Shopping"
-                  description="Active shopping list driven by shortfall."
-                />
-              }
-            />
+            <Route path={paths.shopping} element={<ShoppingListPage />} />
             <Route
               path={paths.groceryTrips}
               element={<GroceryTripListPage />}

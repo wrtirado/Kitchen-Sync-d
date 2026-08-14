@@ -34,12 +34,12 @@ export const catalogNavItems = [
   { to: paths.groceryTrips, label: "Grocery trips" },
   { to: paths.recipes, label: "Recipes" },
   { to: paths.mealPlan, label: "Meal plan" },
+  { to: paths.shopping, label: "Shopping" },
 ] as const;
 
 /** Later-phase placeholders — not part of catalog setup. */
 export const laterNavItems = [
   { to: paths.dashboard, label: "Dashboard" },
-  { to: paths.shopping, label: "Shopping" },
 ] as const;
 
 /** @deprecated Prefer catalogNavItems + laterNavItems */

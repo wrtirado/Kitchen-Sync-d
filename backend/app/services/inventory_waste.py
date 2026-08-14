@@ -110,6 +110,9 @@ def record_waste(
         )
 
     db.commit()
+    from app.services.shopping_reconciliation import after_successful_mutation
+
+    after_successful_mutation(db, household_id)
     aggregate = get_aggregate(db, household_id, food_item_id)
     return {
         "food_item_id": food_item_id,

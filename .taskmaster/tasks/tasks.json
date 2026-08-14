@@ -4324,14 +4324,14 @@
   "phase-7": {
     "tasks": [
       {
-        "id": 1,
+        "id": "1",
         "title": "Define ShoppingListItem data model",
         "description": "Create the core ShoppingListItem persistence model for one active household shopping list, storing meal-driven and manual list lines with source tracking and display fields.",
         "details": "Implement a ShoppingListItem entity/table with fields: id, household_id, food_item_id (preferred canonical FK, nullable only if future free-text is added later), source_type (MEAL_PLAN_DERIVED or MANUAL), required_quantity, unit, manual_quantity (optional overlay), checked, notes, created_at, updated_at. Enforce one logical active list per household by scoping items to household_id rather than introducing multi-list support. Keep meal-driven quantity derived from Shortfall and do not store inventory-like state on the list item. Pseudocode: `if source_type == meal_plan: required_quantity = shortfall_quantity; else required_quantity = manual_quantity || required_quantity;`. Add indexes on household_id and food_item_id for lookup and reconciliation.",
         "testStrategy": "Verify the schema accepts canonical food-item-backed rows, persists required/manual quantities correctly, and filters items by household. Validate source_type constraints, nullable rules, timestamps, and that list rows do not imply inventory state.",
         "priority": "high",
         "dependencies": [],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -4339,8 +4339,10 @@
             "description": "Create the SQLAlchemy 2.x ShoppingListItem ORM model and corresponding Alembic migration with the required columns, types, constraints, and timestamps.",
             "dependencies": [],
             "details": "Add a new file-level model similar to existing food_item.py patterns, using Mapped/mapped_column. Include id as primary key, household_id as required indexed FK, food_item_id as required indexed FK in MVP, source_type as an enum/string constrained to MEAL_PLAN_DERIVED or MANUAL, required_quantity, unit, manual_quantity as nullable overlay, checked as boolean defaulting false, notes as nullable text, created_at/updated_at timestamps with server defaults and update behavior. Create the ShoppingListItem table migration and wire up foreign keys and indexes.",
-            "status": "pending",
-            "testStrategy": "Run migration tests to verify table creation, FK enforcement, defaults, nullable behavior, and timestamp population. Add model-level tests for field presence and enum validation."
+            "status": "done",
+            "testStrategy": "Run migration tests to verify table creation, FK enforcement, defaults, nullable behavior, and timestamp population. Add model-level tests for field presence and enum validation.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.179Z"
           },
           {
             "id": 2,
@@ -4350,8 +4352,10 @@
               1
             ],
             "details": "Implement data access helpers to fetch, insert, update, and delete ShoppingListItem rows using household_id as the only list scoping mechanism. Add lookup methods for household-level retrieval and food_item_id reconciliation queries, and ensure no multi-list identifier is introduced. Keep quantity semantics limited to required_quantity and optional manual_quantity, with no inventory-state fields.",
-            "status": "pending",
-            "testStrategy": "Write repository tests that confirm household scoping, food_item_id lookup, and that queries never rely on any separate list identifier. Verify indexes are used logically through query coverage or integration tests."
+            "status": "done",
+            "testStrategy": "Write repository tests that confirm household scoping, food_item_id lookup, and that queries never rely on any separate list identifier. Verify indexes are used logically through query coverage or integration tests.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.187Z"
           },
           {
             "id": 3,
@@ -4362,8 +4366,10 @@
               2
             ],
             "details": "Create Pydantic schemas or service validation for create/update/read flows. Enforce source_type values, require food_item_id in MVP, preserve meal-driven required_quantity as derived input, and allow manual_quantity only as an optional overlay for manual items. Ensure responses include the display fields needed by the API without introducing actual/allocated/inventory concepts. Add guardrails for nullable rules and owner/household integrity.",
-            "status": "pending",
-            "testStrategy": "Add schema tests for invalid source_type, missing food_item_id, bad nullable combinations, and serialization output. Confirm validation rejects inventory-style fields and accepts the intended MVP payloads."
+            "status": "done",
+            "testStrategy": "Add schema tests for invalid source_type, missing food_item_id, bad nullable combinations, and serialization output. Confirm validation rejects inventory-style fields and accepts the intended MVP payloads.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.194Z"
           },
           {
             "id": 4,
@@ -4375,22 +4381,25 @@
               3
             ],
             "details": "Create pytest coverage for creating meal-driven and manual rows, checking required_quantity/manual_quantity persistence, timestamps, household filtering, and index-backed lookup expectations. Include tests that verify list rows do not store inventory-like state and that food_item_id is mandatory in MVP. Cover migration upgrade/downgrade if supported by the project.",
-            "status": "pending",
-            "testStrategy": "Run pytest against model, repository, and migration tests. Validate schema constraints, FK behavior, timestamp updates, and household isolation with seeded data."
+            "status": "done",
+            "testStrategy": "Run pytest against model, repository, and migration tests. Validate schema constraints, FK behavior, timestamp updates, and household isolation with seeded data.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.201Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:37:22.201Z"
       },
       {
-        "id": 2,
+        "id": "2",
         "title": "Implement shopping list reconciliation from Shortfall",
         "description": "Build the reconciliation service that derives the active shopping list from Shortfall plus manual items and consolidates duplicates into one canonical line per food item per household.",
         "details": "Create a synchronous reconciliation service that reads current Shortfall outputs and updates meal-driven shopping lines to match them exactly. Consolidate duplicate food items by food_item_id, summing required quantities in the canonical/display unit. Preserve manual items independently. Ensure meal-driven quantities are recalculated, not incrementally adjusted, so stale state cannot persist. Pseudocode: `for each household: derived = group(shortfalls by food_item_id).sum(qty); upsert meal-driven line(required_quantity=derived, unit=canonical_unit); delete meal-driven lines missing from derived; preserve manual lines; merge duplicates by food_item_id`. Reconciliation must be idempotent and safe to run after any inventory/planning mutation.",
         "testStrategy": "Seed duplicate shortfalls and confirm they collapse into one shopping line with summed quantity. Re-run reconciliation and confirm no duplicate rows or drift. Confirm removed shortfalls delete only meal-driven lines while manual items remain intact.",
         "priority": "high",
         "dependencies": [
-          1
+          "1"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -4398,8 +4407,10 @@
             "description": "Create the core reconciliation service entrypoint in backend/app/services/shopping_list.py and define the public reconcile_from_shortfall( household_id ) flow.",
             "dependencies": [],
             "details": "Add a synchronous service function that loads the current Shortfall outputs for one household, computes the desired meal-driven shopping lines from scratch, and prepares a deterministic reconciliation plan. Keep the implementation file-level and framework-agnostic; do not introduce Django-specific patterns. The function should be callable after any inventory or planning mutation and should not rely on incremental deltas.",
-            "status": "pending",
-            "testStrategy": "Unit test that the service can be invoked with a household id and returns a stable reconciliation result structure for the same inputs."
+            "status": "done",
+            "testStrategy": "Unit test that the service can be invoked with a household id and returns a stable reconciliation result structure for the same inputs.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.214Z"
           },
           {
             "id": 2,
@@ -4409,8 +4420,10 @@
               1
             ],
             "details": "Read inventory_aggregates shortfall rows for the household, group them by food_item_id, and sum required quantities into one canonical quantity per food item. Use the canonical/display unit from the shortfall or item metadata as the authoritative unit for meal-driven lines. Ensure duplicate shortfall rows collapse into a single derived record before persistence.",
-            "status": "pending",
-            "testStrategy": "Seed multiple shortfall rows for the same food_item_id and assert the derived output contains one canonical record with the summed Decimal quantity and expected unit."
+            "status": "done",
+            "testStrategy": "Seed multiple shortfall rows for the same food_item_id and assert the derived output contains one canonical record with the summed Decimal quantity and expected unit.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.220Z"
           },
           {
             "id": 3,
@@ -4421,8 +4434,10 @@
               2
             ],
             "details": "For each derived food_item_id, update an existing MEAL_PLAN_DERIVED shopping list row or create it if missing, setting required_quantity, unit, and source metadata from the recalculated state. Remove any existing meal-driven rows for the household whose food_item_id is absent from the latest derived set. Never adjust meal-driven quantities incrementally; always overwrite from the full recalculated snapshot so stale data cannot persist.",
-            "status": "pending",
-            "testStrategy": "Re-run reconciliation after changing shortfalls and verify updated rows match the latest snapshot while removed derived items are deleted."
+            "status": "done",
+            "testStrategy": "Re-run reconciliation after changing shortfalls and verify updated rows match the latest snapshot while removed derived items are deleted.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.226Z"
           },
           {
             "id": 4,
@@ -4433,8 +4448,10 @@
               3
             ],
             "details": "Ensure reconciliation scopes all destructive updates to MEAL_PLAN_DERIVED rows only. Manual rows must neither be deleted nor have their required_quantity, checked state, notes, or other manual fields overwritten by derived sync. If the household contains both manual and meal-driven rows for the same food_item_id, keep them logically separate according to source_type.",
-            "status": "pending",
-            "testStrategy": "Create mixed manual and meal-driven rows, run reconciliation, and confirm manual rows remain unchanged while derived rows are synchronized."
+            "status": "done",
+            "testStrategy": "Create mixed manual and meal-driven rows, run reconciliation, and confirm manual rows remain unchanged while derived rows are synchronized.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.232Z"
           },
           {
             "id": 5,
@@ -4447,23 +4464,26 @@
               4
             ],
             "details": "Make the reconciliation deterministic by sorting or otherwise stabilizing processing order, and ensure repeated executions with the same shortfall inputs produce no further database changes. Add integration wiring in backend/app/services/shopping_list.py so callers can trigger a complete household reconciliation in one place. Keep the implementation concrete to the shopping list service layer and avoid introducing unrelated abstractions.",
-            "status": "pending",
-            "testStrategy": "Run reconciliation twice with identical shortfalls and assert no duplicate rows, no quantity drift, and no additional updates on the second pass."
+            "status": "done",
+            "testStrategy": "Run reconciliation twice with identical shortfalls and assert no duplicate rows, no quantity drift, and no additional updates on the second pass.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.242Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:37:22.242Z"
       },
       {
-        "id": 3,
+        "id": "3",
         "title": "Add manual shopping list item management",
         "description": "Add manual shopping item CRUD and checked-state updates so users can manage non-meal-driven list entries without affecting Shortfall or inventory.",
         "details": "Implement POST /shopping-list/manual-items, PATCH /shopping-list/items/{id}, and DELETE /shopping-list/items/{id} for manual items plus a checked toggle update on any list row. Manual items should be created with source_type=MANUAL and remain independent from meal-driven reconciliation. Allow edits to required_quantity, unit, notes, and checked state where applicable, but never mutate Shortfall from these operations. Pseudocode: `create manual item -> save row`; `patch item -> validate ownership and source rules; update fields`; `delete item -> remove row`; `toggle checked -> update checked only`. Ensure household scoping and authorization checks on every operation.",
         "testStrategy": "Create, edit, check, and delete manual items; confirm meal-driven items are not editable in ways that would detach them from derived reconciliation. Verify checked state changes do not alter inventory or shortfall. Confirm household isolation and 404/403 behavior on invalid access.",
         "priority": "medium",
         "dependencies": [
-          1,
-          2
+          "1",
+          "2"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -4471,8 +4491,10 @@
             "description": "Create the FastAPI routes and request/response contracts for manual shopping list item creation, patching, deleting, and checked toggling while keeping the API household-scoped.",
             "dependencies": [],
             "details": "Add POST /shopping-list/manual-items, PATCH /shopping-list/items/{id}, and DELETE /shopping-list/items/{id} endpoints plus a checked-state update path for any list row. Wire route handlers into the shopping list router, define Pydantic schemas for create/patch/toggle payloads, and ensure the handlers call the service layer instead of mutating Shortfall or inventory directly.",
-            "status": "pending",
-            "testStrategy": "API route tests that confirm each endpoint exists, validates input, and returns expected status codes for valid and invalid payloads."
+            "status": "done",
+            "testStrategy": "API route tests that confirm each endpoint exists, validates input, and returns expected status codes for valid and invalid payloads.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.268Z"
           },
           {
             "id": 2,
@@ -4482,8 +4504,10 @@
               1
             ],
             "details": "Create service logic that enforces source_type=MANUAL on creation, validates household ownership on every operation, and rejects edits that would alter meal-driven reconciliation behavior. Allow updates only for required_quantity, unit, notes, and checked where applicable. Checked toggle must persist checked only and must not trigger any Shortfall recalculation or inventory side effects.",
-            "status": "pending",
-            "testStrategy": "Unit tests for create/update/delete/toggle flows, including rejection of cross-household access and attempts to edit non-manual rows in unsupported ways."
+            "status": "done",
+            "testStrategy": "Unit tests for create/update/delete/toggle flows, including rejection of cross-household access and attempts to edit non-manual rows in unsupported ways.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.279Z"
           },
           {
             "id": 3,
@@ -4493,8 +4517,10 @@
               2
             ],
             "details": "Implement data-access methods to insert manual rows, fetch items with household scoping, update selected fields atomically, and delete rows by id. Ensure queries always filter by household_id and that manual rows remain independent from meal-driven reconciliation records. Return not-found when the id is absent in the current household and forbidden when access is unauthorized.",
-            "status": "pending",
-            "testStrategy": "Repository tests against a test database to confirm correct persistence, row isolation by household, and proper handling of missing or unauthorized records."
+            "status": "done",
+            "testStrategy": "Repository tests against a test database to confirm correct persistence, row isolation by household, and proper handling of missing or unauthorized records.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.293Z"
           },
           {
             "id": 4,
@@ -4506,8 +4532,10 @@
               3
             ],
             "details": "Expose a reusable toggle path that updates checked only for a shopping list row, regardless of whether the row is manual or meal-driven. Ensure the handler does not mutate required_quantity, unit, notes, Shortfall, or inventory state. Keep this behavior consistent across PATCH and any dedicated toggle UI action.",
-            "status": "pending",
-            "testStrategy": "Integration tests that toggle checked on both manual and meal-driven rows and assert that only checked changes while shortfall and inventory remain unchanged."
+            "status": "done",
+            "testStrategy": "Integration tests that toggle checked on both manual and meal-driven rows and assert that only checked changes while shortfall and inventory remain unchanged.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.318Z"
           },
           {
             "id": 5,
@@ -4520,24 +4548,27 @@
               4
             ],
             "details": "Build frontend/src/features/shopping/ to mirror the existing food-items feature structure, use paths.shopping for routing, and replace PlaceholderPage with a list view plus manual-item form and check controls. Add client calls for POST/PATCH/DELETE and checked toggles, map backend fields to the UI, and keep the interaction focused on manual item management plus checkoff.",
-            "status": "pending",
-            "testStrategy": "Frontend component and integration tests for rendering the shopping list, adding a manual item, editing it, deleting it, and toggling checked state successfully."
+            "status": "done",
+            "testStrategy": "Frontend component and integration tests for rendering the shopping list, adding a manual item, editing it, deleting it, and toggling checked state successfully.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.329Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:37:22.329Z"
       },
       {
-        "id": 4,
+        "id": "4",
         "title": "Build shopping list retrieval API",
         "description": "Expose GET /shopping-list to return the active household shopping list with consolidated meal-driven lines, manual items, and UX-ready display fields.",
         "details": "Implement the shopping list read endpoint to return all active items for the household, ordered for usability (e.g., meal-driven first or by updated_at, then manual items). Include id, food_item_id, source_type, required_quantity, unit, manual_quantity, checked, notes, and timestamps. Present canonical/display unit as authoritative for meal-driven requirements. Ensure the response reflects the reconciled state only and does not expose inventory semantics. Pseudocode: `items = fetch household items; sort; serialize with display fields; return`. Keep the endpoint read-only and efficient with proper indexes and pagination only if needed later.",
         "testStrategy": "Call GET /shopping-list for households with mixed meal-driven and manual items. Confirm quantities, units, checked state, and notes are correct and consolidated. Validate sorting, household isolation, and that response matches post-reconciliation state.",
         "priority": "medium",
         "dependencies": [
-          1,
-          2,
-          3
+          "1",
+          "2",
+          "3"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -4545,8 +4576,10 @@
             "description": "Create a FastAPI GET endpoint at /shopping-list that is household-scoped and registered in the shared api_router. The handler should only read data and should return the current active shopping list for the authenticated household.",
             "dependencies": [],
             "details": "Add the route function, dependency injection for household/auth context, and service call wiring. Ensure the endpoint is placed in the existing API module structure and does not introduce write logic. Return a stable response shape for the frontend list renderer.",
-            "status": "pending",
-            "testStrategy": "Verify the route is registered, returns 200 for an authorized household, and rejects cross-household access with the expected auth/permission behavior."
+            "status": "done",
+            "testStrategy": "Verify the route is registered, returns 200 for an authorized household, and rejects cross-household access with the expected auth/permission behavior.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.344Z"
           },
           {
             "id": 2,
@@ -4556,8 +4589,10 @@
               1
             ],
             "details": "Build a repository or service method that filters by household_id, excludes inactive or deleted rows, and joins any needed display data for serialization. Keep it efficient by using the existing shopping list index patterns and avoid unnecessary transformations in the query itself.",
-            "status": "pending",
-            "testStrategy": "Seed mixed household data and confirm the query returns only active rows for the target household, with no inventory fields or unrelated records included."
+            "status": "done",
+            "testStrategy": "Seed mixed household data and confirm the query returns only active rows for the target household, with no inventory fields or unrelated records included.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.352Z"
           },
           {
             "id": 3,
@@ -4567,8 +4602,10 @@
               2
             ],
             "details": "Serialize id, food_item_id, source_type, required_quantity, unit, manual_quantity, checked, notes, created_at, and updated_at. Use canonical/display unit as the authoritative unit for meal-driven requirements and ensure the output reflects the reconciled state only. Include any needed response model/schema definitions in the API layer.",
-            "status": "pending",
-            "testStrategy": "Validate the response payload schema, field presence, ordering, and unit values against fixtures containing both meal-driven and manual rows."
+            "status": "done",
+            "testStrategy": "Validate the response payload schema, field presence, ordering, and unit values against fixtures containing both meal-driven and manual rows.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.358Z"
           },
           {
             "id": 4,
@@ -4580,24 +4617,27 @@
               3
             ],
             "details": "Create integration tests with representative data for meal-driven items, manual items, checked states, notes, and timestamps. Confirm the endpoint does not mutate rows, does not expose inventory-only fields, and returns consolidated rows after prior reconciliation. Include a case for pagination not being applied unless required by data volume.",
-            "status": "pending",
-            "testStrategy": "Exercise GET /shopping-list with mixed fixtures and assert response contents, sort order, household boundaries, read-only behavior, and exact field set."
+            "status": "done",
+            "testStrategy": "Exercise GET /shopping-list with mixed fixtures and assert response contents, sort order, household boundaries, read-only behavior, and exact field set.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.366Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:37:22.366Z"
       },
       {
-        "id": 5,
+        "id": "5",
         "title": "Hook reconciliation into domain mutation paths",
         "description": "Wire automatic reconciliation into all required domain mutation paths so shopping lines stay synchronized after planning and inventory changes.",
         "details": "Attach synchronous reconciliation after inventory purchase, inventory adjustment, planned instance create/edit/cancel, meal cooking, and cooked-meal correction hooks (including the future Phase 8 hook point). Use a shared domain callback or service wrapper so every mutation invokes reconciliation after commit or within the same transaction boundary as appropriate for the stack. Pseudocode: `perform mutation; on success -> reconcile household shopping list`. Keep the flow deterministic and avoid an event bus for MVP. Ensure that list updates always originate from Shortfall recalculation rather than direct shopping-list edits.",
         "testStrategy": "Execute each triggering mutation and confirm the shopping list updates immediately afterward. Simulate failures to verify reconciliation is not applied on rejected mutations. Confirm plan/inventory changes recalculate meal-driven lines without altering manual items.",
         "priority": "high",
         "dependencies": [
-          2,
-          3,
-          4
+          "2",
+          "3",
+          "4"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -4605,8 +4645,10 @@
             "description": "Identify every domain mutation path that must trigger post-commit reconciliation, including inventory purchase, inventory adjustment, grocery trip submit/waste, planned instance create/edit/cancel, meal cooking, cooked-meal correction, and the future Phase 8 hook point.",
             "dependencies": [],
             "details": "Review the domain/application service entry points and produce a concrete trigger map so the implementation touches the correct files only. Include the Phase 6 on_allocation_changed no-op hook and ensure it delegates to reconcile_from_shortfall without introducing direct shopping-list writes. Document the exact ordering requirement: mutation succeeds first, then reconciliation runs synchronously after commit or within the same boundary where supported.",
-            "status": "pending",
-            "testStrategy": "Create a checklist test that enumerates all known mutation endpoints/hooks and verifies each one has a reconciliation call path or wrapper."
+            "status": "done",
+            "testStrategy": "Create a checklist test that enumerates all known mutation endpoints/hooks and verifies each one has a reconciliation call path or wrapper.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.377Z"
           },
           {
             "id": 2,
@@ -4616,8 +4658,10 @@
               1
             ],
             "details": "Add a common post-mutation helper in the application/domain layer that accepts a successful mutation result and then invokes the household shopping reconciliation service. Keep the helper synchronous and deterministic, with no event bus or async queue for MVP. Ensure the helper is the only approved way for these flows to reach shopping-list updates so all list changes originate from Shortfall recalculation.",
-            "status": "pending",
-            "testStrategy": "Unit test the helper with a fake mutation result to confirm it calls reconciliation exactly once only on success and not on failure."
+            "status": "done",
+            "testStrategy": "Unit test the helper with a fake mutation result to confirm it calls reconciliation exactly once only on success and not on failure.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.384Z"
           },
           {
             "id": 3,
@@ -4627,8 +4671,10 @@
               2
             ],
             "details": "Update the inventory purchase, inventory adjustment, inventory waste, and grocery trip submit handlers to call the shared reconciliation helper after their transaction is committed or after success is confirmed. Preserve transactional safety by avoiding reconciliation on rejected or rolled-back mutations. Keep the code path explicit so inventory changes never edit shopping rows directly.",
-            "status": "pending",
-            "testStrategy": "Execute each inventory mutation in integration tests and assert the shopping list is recalculated immediately after success and unchanged on rollback or validation failure."
+            "status": "done",
+            "testStrategy": "Execute each inventory mutation in integration tests and assert the shopping list is recalculated immediately after success and unchanged on rollback or validation failure.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.390Z"
           },
           {
             "id": 4,
@@ -4638,8 +4684,10 @@
               2
             ],
             "details": "Attach the shared reconciliation helper to planned instance create, edit, and cancel operations, then add it to meal cooking and cooked-meal correction hooks where those paths exist. Leave the future Phase 8 hook point in place as a no-op that still routes through the shared mechanism when enabled. If a cook hook is currently stubbed, preserve the stub behavior but ensure the reconciliation integration point is ready and documented.",
-            "status": "pending",
-            "testStrategy": "Run flow tests for planning mutations and assert shortfall-derived shopping lines refresh after each committed change, while stubbed cook paths do not produce premature updates."
+            "status": "done",
+            "testStrategy": "Run flow tests for planning mutations and assert shortfall-derived shopping lines refresh after each committed change, while stubbed cook paths do not produce premature updates.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.396Z"
           },
           {
             "id": 5,
@@ -4652,24 +4700,27 @@
               4
             ],
             "details": "Add or update integration tests and any needed guard clauses to confirm every listed mutation path reaches reconciliation through the shared callback, and that no handler writes meal-driven shopping rows directly. Confirm the deterministic order of operations: perform mutation, commit, then reconcile_from_shortfall. Include coverage for the Phase 6 on_allocation_changed no-op and the future Phase 8 hook point so they remain safe extension points.",
-            "status": "pending",
-            "testStrategy": "Integration tests for each mutation path plus a regression test that inspects write logs to ensure shopping-list persistence only occurs inside the reconciliation service."
+            "status": "done",
+            "testStrategy": "Integration tests for each mutation path plus a regression test that inspects write logs to ensure shopping-list persistence only occurs inside the reconciliation service.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.429Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:37:22.429Z"
       },
       {
-        "id": 6,
+        "id": "6",
         "title": "Prefill Grocery Trip from shopping list",
         "description": "Implement prefill support for Record Grocery Trip so the trip form can be seeded from the current active shopping list.",
         "details": "Extend the Grocery Trip DTO and POST flow to accept optional prefill derived from shopping list lines while still supporting standalone trip creation. Map each list line to a trip item with food_item_id, requested quantity, unit, checked state, and notes where useful. Only prefill from active list data; user-entered actual qty, prices, and locations remain editable and authoritative at submission time. Pseudocode: `prefill = shoppingList.items.map(line => {food_item_id, planned_qty: line.required_quantity, unit: line.unit, notes: line.notes})`; pass prefill to trip form/service. Keep the prefill as convenience data, not as inventory or purchase confirmation.",
         "testStrategy": "Create a grocery trip from a populated shopping list and verify trip items are prefilled correctly. Confirm standalone trip creation still works when no prefill is supplied. Validate that prefill does not lock or auto-commit actual purchase values.",
         "priority": "high",
         "dependencies": [
-          1,
-          2,
-          4
+          "1",
+          "2",
+          "4"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -4677,8 +4728,10 @@
             "description": "Audit the Grocery Trip DTOs, request schemas, and create-trip API/service to identify where optional prefill can be added without changing standalone trip creation.",
             "dependencies": [],
             "details": "Inspect the existing Phase 4 trip line DTO, trip create command/service, and any frontend/backend contract files to determine the minimal schema extension. Document the current fields for trip items and clearly separate authoritative submission fields (actual qty, price, location) from convenience prefill fields (planned qty, unit, notes, checked).",
-            "status": "pending",
-            "testStrategy": "Add or update contract tests that assert existing standalone create-trip payloads still validate unchanged before any prefill-specific code is introduced."
+            "status": "done",
+            "testStrategy": "Add or update contract tests that assert existing standalone create-trip payloads still validate unchanged before any prefill-specific code is introduced.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.510Z"
           },
           {
             "id": 2,
@@ -4688,8 +4741,10 @@
               1
             ],
             "details": "Add an optional prefill structure to the Grocery Trip create request/command and map it into trip item defaults only when present. Ensure the service can accept either a shopping-list-derived prefill or a fully manual payload. Keep prefill values non-authoritative so later submission values for actual quantity, unit price, and location remain editable and persist as the true trip record.",
-            "status": "pending",
-            "testStrategy": "Create service-level tests for trip creation with and without prefill, asserting that trips persist correctly in both modes and that omitted prefill does not trigger validation errors."
+            "status": "done",
+            "testStrategy": "Create service-level tests for trip creation with and without prefill, asserting that trips persist correctly in both modes and that omitted prefill does not trigger validation errors.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.519Z"
           },
           {
             "id": 3,
@@ -4700,8 +4755,10 @@
               2
             ],
             "details": "Add backend mapping logic for active list lines to trip-item defaults: food_item_id, planned_qty from required_quantity, unit, checked state, and notes where present. Restrict the source to active household shopping list data only, and avoid copying any inventory semantics. If needed, add a dedicated prefill endpoint or query handler such as GET /shopping-list/prefill-trip that returns the mapped structure for the frontend record-trip flow.",
-            "status": "pending",
-            "testStrategy": "Verify that a populated shopping list produces one prefill item per active list line with the expected field mapping, and that inactive or unrelated list data is excluded."
+            "status": "done",
+            "testStrategy": "Verify that a populated shopping list produces one prefill item per active list line with the expected field mapping, and that inactive or unrelated list data is excluded.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.579Z"
           },
           {
             "id": 4,
@@ -4712,23 +4769,26 @@
               3
             ],
             "details": "Update the Record Grocery Trip UI and API call path to fetch or receive prefill data from the active shopping list, seed the trip form, and keep actual quantity, price, and location fields editable. Ensure the form preserves standalone manual entry behavior when no shopping list prefill is available. Pass the mapped prefill through the existing trip submission flow without auto-committing purchase values or locking user edits.",
-            "status": "pending",
-            "testStrategy": "Run UI or integration tests that open Record Grocery Trip from a shopping list, confirm fields are prefilled, verify edits are saved on submit, and confirm standalone creation still works when prefill is absent."
+            "status": "done",
+            "testStrategy": "Run UI or integration tests that open Record Grocery Trip from a shopping list, confirm fields are prefilled, verify edits are saved on submit, and confirm standalone creation still works when prefill is absent.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.590Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:37:22.590Z"
       },
       {
-        "id": 7,
+        "id": "7",
         "title": "Reconcile grocery trip purchases back to inventory and Shortfall",
         "description": "Connect grocery trip submission to the atomic trip service and reconcile purchases back into inventory and Shortfall so partial buys update the shopping list correctly.",
         "details": "On grocery trip submission, use the Phase 4 atomic trip service to create purchased lots, update inventory, and then recalculate Shortfall. Support partial purchases by creating lots for the actual purchased quantity only; remaining Shortfall must stay visible and the shopping list line quantity must shrink accordingly. Full purchases should clear the meal-driven requirement when Actual covers Allocated. Pseudocode: `submit trip -> atomic service records lots(actual_qty, price, location) -> inventory updates -> shortfall recalculates -> shopping list reconciles`. Maintain the rule that shopping-list checkoff alone never creates inventory or clears requirements.",
         "testStrategy": "Submit trips with partial and full quantities. Verify partial buys leave residual Shortfall and update the list line, while full buys clear the meal-driven requirement. Confirm lots reflect actual purchased amounts and inventory totals align with the atomic service result.",
         "priority": "high",
         "dependencies": [
-          6,
-          5
+          "6",
+          "5"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -4738,8 +4798,10 @@
               5
             ],
             "details": "Wire the submit-trip handler so it persists the grocery trip first, then calls the atomic trip service in the post-commit path. Keep the service boundary explicit: the trip submission layer should only orchestrate the call and should not create inventory lots itself. Ensure the call includes trip id, household id, item id, actual purchased quantity, unit price, and location data needed by the atomic service.",
-            "status": "pending",
-            "testStrategy": "Submit a trip and assert the atomic trip service is invoked exactly once after commit with the expected payload; verify no inventory lot records are created by the submission handler directly."
+            "status": "done",
+            "testStrategy": "Submit a trip and assert the atomic trip service is invoked exactly once after commit with the expected payload; verify no inventory lot records are created by the submission handler directly.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.627Z"
           },
           {
             "id": 2,
@@ -4749,8 +4811,10 @@
               1
             ],
             "details": "Implement the conversion from submitted trip items to atomic lot creation inputs using actual_qty as the source of truth. Preserve price and location on the created lots, and ensure partial purchases create a lot only for the amount actually bought. Leave any unpurchased remainder out of inventory so it remains represented only as Shortfall.",
-            "status": "pending",
-            "testStrategy": "Submit a partial trip and verify created lots sum to actual purchased quantity, not planned quantity; confirm lot price and location are stored correctly."
+            "status": "done",
+            "testStrategy": "Submit a partial trip and verify created lots sum to actual purchased quantity, not planned quantity; confirm lot price and location are stored correctly.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.638Z"
           },
           {
             "id": 3,
@@ -4760,8 +4824,10 @@
               2
             ],
             "details": "After the atomic trip service completes, trigger the Shortfall recalculation for the affected household and food items. Use the updated inventory state as the source for deriving remaining needs. Partial purchases should leave a residual shortfall equal to allocated minus actual received, while full purchases should clear the meal-driven requirement when actual covers allocated.",
-            "status": "pending",
-            "testStrategy": "Run partial and full trip scenarios and verify Shortfall is reduced by actual quantity, remains for leftovers, and disappears when actual meets or exceeds allocated."
+            "status": "done",
+            "testStrategy": "Run partial and full trip scenarios and verify Shortfall is reduced by actual quantity, remains for leftovers, and disappears when actual meets or exceeds allocated.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.648Z"
           },
           {
             "id": 4,
@@ -4771,27 +4837,30 @@
               3
             ],
             "details": "Call the existing reconcile_from_shortfall flow after Shortfall is updated, and ensure it rewrites the meal-driven shopping list line quantity to match the remaining shortfall. Preserve the rule that checking off a shopping-list line alone does not create lots, mutate inventory, or clear meal-driven requirements. The reconciliation should update only the derived meal-driven portion and leave manual items untouched.",
-            "status": "pending",
-            "testStrategy": "Verify partial purchases shrink the corresponding shopping list line and full purchases remove the meal-driven line; confirm checking off a line without submission does not alter inventory or Shortfall."
+            "status": "done",
+            "testStrategy": "Verify partial purchases shrink the corresponding shopping list line and full purchases remove the meal-driven line; confirm checking off a line without submission does not alter inventory or Shortfall.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.662Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:37:22.662Z"
       },
       {
-        "id": 8,
+        "id": "8",
         "title": "Enforce shopping list invariants and safety rules",
         "description": "Add validation and safeguards for the phase invariants: shopping-list presence is not inventory, checkoff is UX-only, and meal-driven quantities remain derived from Shortfall.",
         "details": "Implement guardrails across the API and services so checked state never mutates inventory or clears meal-driven requirements. Prevent direct edits that would make a meal-driven line behave like stock; only reconciliation may change derived quantities. Ensure shortfalls are the source of truth for meal-driven shopping lines, and the active list is a display/convenience layer rather than a stock ledger. Pseudocode: `if checked changed -> persist checked only; never trigger inventory ops`; `if meal-driven item edited -> reject fields that break derivation`. Add explicit server-side validation for household ownership, source_type-specific editability, and canonical unit consistency.",
         "testStrategy": "Mark items checked and confirm no inventory, shortfall, or purchase records change. Attempt invalid edits on meal-driven lines and expect validation errors. Verify the invariant that presence on the list does not imply stock.",
         "priority": "medium",
         "dependencies": [
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -4802,8 +4871,10 @@
               4
             ],
             "details": "Update the shopping-list item update handler to whitelist editable fields by source_type. For any item, persist checked state changes as UX-only and explicitly skip inventory, purchase, or shortfall services. For meal_plan_derived rows, reject attempts to modify required_quantity, unit, food_item_id, source_type, or any field that would detach the row from reconciliation. Return validation errors for forbidden fields rather than silently ignoring them. Ensure write paths do not emit domain events that would trigger stock or procurement workflows.",
-            "status": "pending",
-            "testStrategy": "PATCH a list item changing checked only and verify no inventory/shortfall service is invoked; PATCH meal-driven required_quantity and expect a validation error."
+            "status": "done",
+            "testStrategy": "PATCH a list item changing checked only and verify no inventory/shortfall service is invoked; PATCH meal-driven required_quantity and expect a validation error.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.689Z"
           },
           {
             "id": 2,
@@ -4813,8 +4884,10 @@
               1
             ],
             "details": "Add explicit authorization checks in the shopping-list API/service layer so the item household_id must match the authenticated household context for all reads and writes. Ensure 403/404 behavior is consistent for cross-household access, and that ownership checks run before validation or persistence. Apply the same guard to checked toggles, manual item edits, and meal-driven reconciliation-facing endpoints to prevent accidental leakage between households.",
-            "status": "pending",
-            "testStrategy": "Attempt to edit or check an item from another household and confirm the request is rejected before any persistence occurs."
+            "status": "done",
+            "testStrategy": "Attempt to edit or check an item from another household and confirm the request is rejected before any persistence occurs.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.704Z"
           },
           {
             "id": 3,
@@ -4825,8 +4898,10 @@
               2
             ],
             "details": "Implement validation rules for source_type=MEAL_PLAN_DERIVED that reject direct PATCH of required_quantity, unit, and any other derived fields except those explicitly allowed for display or UX metadata. Ensure the service recalculates meal-driven quantities only from Shortfall/reconciliation logic and never from client input. If reconciliation needs to update a meal-driven row, route through an internal service method that refreshes the derived state from canonical shortfall inputs rather than accepting ad hoc edits.",
-            "status": "pending",
-            "testStrategy": "Patch a meal-driven item with a new required_quantity or unit and expect rejection; reconcile shortfalls and verify the derived fields update only through reconciliation."
+            "status": "done",
+            "testStrategy": "Patch a meal-driven item with a new required_quantity or unit and expect rejection; reconcile shortfalls and verify the derived fields update only through reconciliation.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.715Z"
           },
           {
             "id": 4,
@@ -4838,29 +4913,32 @@
               3
             ],
             "details": "Introduce validation that the stored unit for meal-driven rows matches the canonical/display unit expected by reconciliation, and reject updates that create mismatches between unit, quantity semantics, and source_type. For manual rows, allow normal editability while still enforcing valid units and household scope. Add checks that prevent a meal-driven row from being converted into stock semantics by changing source_type or introducing inventory-like fields. Keep the active list as a display/convenience layer only, with no stock ledger side effects.",
-            "status": "pending",
-            "testStrategy": "Submit invalid unit/source_type combinations and verify validation errors; confirm valid manual edits still succeed while meal-driven rows remain derived."
+            "status": "done",
+            "testStrategy": "Submit invalid unit/source_type combinations and verify validation errors; confirm valid manual edits still succeed while meal-driven rows remain derived.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.723Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:37:22.723Z"
       },
       {
-        "id": 9,
+        "id": "9",
         "title": "Add end-to-end coverage for the automatic shopping list flow",
         "description": "Cover the phase with end-to-end and service-level tests for shortfall-driven list generation, duplicate consolidation, partial purchase handling, and prefilled grocery trip behavior.",
         "details": "Create a focused test suite covering the acceptance criteria and critical workflows: shortfall creates shopping lines, duplicate meal-driven items consolidate, partial purchases leave unresolved Shortfall visible, full purchases clear the meal-driven requirement, checkoff does not erase requirements, manual items remain independent, and reconciliation runs after plan/inventory changes. Include integration tests for the full flow: plan meals -> list populates -> manual item add -> prefill grocery trip -> submit trip -> inventory and shortfall reconcile -> list updates. Use fixture households and deterministic quantities to keep assertions stable.",
         "testStrategy": "Run integration tests spanning shortfall generation, list reconciliation, manual CRUD, grocery trip prefill, and purchase submission. Assert the acceptance criteria end to end, including idempotent reconciliation and unchanged manual items during meal-driven updates.",
         "priority": "medium",
         "dependencies": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -4868,8 +4946,10 @@
             "description": "Create a dedicated pytest module for shortfall-driven list generation that exercises the service layer directly and verifies meal-plan shortfalls become shopping list rows.",
             "dependencies": [],
             "details": "Add backend/tests/test_shopping_shortfall_generation.py with fixture households, deterministic recipe quantities, and assertions for required_quantity, unit, source_type, and household scoping. Cover the core acceptance path where a plan change produces new derived shopping lines and repeated reconciliation remains idempotent.",
-            "status": "pending",
-            "testStrategy": "Run pytest on the new module and assert exact row counts and quantities after reconciliation."
+            "status": "done",
+            "testStrategy": "Run pytest on the new module and assert exact row counts and quantities after reconciliation.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.740Z"
           },
           {
             "id": 2,
@@ -4879,8 +4959,10 @@
               1
             ],
             "details": "Add backend/tests/test_shopping_consolidation.py to seed multiple meal plans that reference the same food item and verify reconciliation merges them into one derived row. Confirm the consolidated row has stable deterministic totals, correct unit handling, and no duplicate lines appear after repeated syncs.",
-            "status": "pending",
-            "testStrategy": "Assert a single shopping line exists per food item per household and its quantity equals the sum of all contributing shortfalls."
+            "status": "done",
+            "testStrategy": "Assert a single shopping line exists per food item per household and its quantity equals the sum of all contributing shortfalls.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.750Z"
           },
           {
             "id": 3,
@@ -4891,8 +4973,10 @@
               2
             ],
             "details": "Create backend/tests/test_shopping_partial_purchase.py to simulate a grocery trip that partially satisfies a derived shopping line. Verify the shopping list still shows the unresolved remainder, inventory increases by the purchased amount, and a fully purchased line disappears only when the shortfall is completely met.",
-            "status": "pending",
-            "testStrategy": "Submit partial and full purchase payloads through the service or TestClient and assert post-commit shopping list state plus inventory reconciliation."
+            "status": "done",
+            "testStrategy": "Submit partial and full purchase payloads through the service or TestClient and assert post-commit shopping list state plus inventory reconciliation.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.758Z"
           },
           {
             "id": 4,
@@ -4904,8 +4988,10 @@
               3
             ],
             "details": "Implement backend/tests/test_shopping_checkoff_manual_independent.py with cases that toggle checked on meal-driven rows without deleting or mutating the underlying requirement, and verify manual items stay unchanged when reconciliation runs after meal-plan or inventory updates. Include household isolation and confirm manual entries are not merged into derived rows.",
-            "status": "pending",
-            "testStrategy": "Toggle checked state via API or service calls, then re-fetch the shopping list and assert derived requirements still exist and manual rows remain untouched."
+            "status": "done",
+            "testStrategy": "Toggle checked state via API or service calls, then re-fetch the shopping list and assert derived requirements still exist and manual rows remain untouched.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.766Z"
           },
           {
             "id": 5,
@@ -4918,16 +5004,23 @@
               4
             ],
             "details": "Create backend/tests/test_shopping_e2e_flow.py using FastAPI TestClient to exercise the full sequence: plan meals, confirm list populates, add a manual item, prefill a grocery trip from the list, submit the trip, and verify inventory and shortfall reconcile with updated shopping list output. Use fixture households and deterministic quantities so assertions remain stable across runs.",
-            "status": "pending",
-            "testStrategy": "Drive the complete HTTP workflow with TestClient, then assert the final inventory, remaining shortfall, and shopping list contents match expected reconciled state."
+            "status": "done",
+            "testStrategy": "Drive the complete HTTP workflow with TestClient, then assert the final inventory, remaining shortfall, and shopping list contents match expected reconciled state.",
+            "parentId": "undefined",
+            "updatedAt": "2026-08-14T16:37:22.775Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-08-14T16:37:22.775Z"
       }
     ],
     "metadata": {
-      "created": "2026-08-14T14:27:41.604Z",
-      "updated": "2026-08-14T14:27:41.604Z",
-      "description": "Tasks for phase-7 context"
+      "version": "1.0.0",
+      "lastModified": "2026-08-14T16:37:22.775Z",
+      "taskCount": 9,
+      "completedCount": 9,
+      "tags": [
+        "phase-7"
+      ]
     }
   },
   "phase-8": {

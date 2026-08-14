@@ -38,6 +38,11 @@ const setupLinks = [
     title: "Meal plan",
     description: "Clone templates into the week. Planning allocates, never consumes.",
   },
+  {
+    to: paths.shopping,
+    title: "Shopping",
+    description: "Shortfall-driven list plus manual items. Checkoff is not a purchase.",
+  },
 ] as const;
 
 export function HomePage() {
@@ -63,9 +68,8 @@ export function HomePage() {
       </div>
 
       <p className="status">
-        Phase 6 meal planning is live: clone a recipe into a week slot,
-        edit snapshots, and watch Allocated / Available / Shortfall update
-        without touching lots. Shopping comes next.
+        Phase 7 shopping is live: meal-plan shortfalls fill the list,
+        manual items stay independent, and grocery trips feed inventory.
       </p>
     </section>
   );
