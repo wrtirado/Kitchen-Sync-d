@@ -131,7 +131,8 @@ def test_recipe_crud_preview_and_no_inventory_mutation() -> None:
 
     listed = client.get("/recipes", headers=headers)
     assert listed.status_code == 200
-    assert any(item["id"] == recipe_id for item in listed.json()["items"])
+    listed_item = next(item for item in listed.json()["items"] if item["id"] == recipe_id)
+    assert Decimal(listed_item["estimated_total_cost"]) == Decimal("3")
 
     detail = client.get(f"/recipes/{recipe_id}", headers=headers)
     assert detail.status_code == 200

@@ -28,6 +28,7 @@ from app.schemas.grocery_trip import (
     GroceryTripRead,
 )
 from app.schemas.household import (
+    HouseholdBudgetUpdate,
     HouseholdCreate,
     HouseholdRead,
     UserCreate,
@@ -93,6 +94,7 @@ __all__ = [
     "GroceryTripCreate",
     "GroceryTripListResponse",
     "GroceryTripRead",
+    "HouseholdBudgetUpdate",
     "HouseholdCreate",
     "HouseholdRead",
     "InventoryAdjustmentCreate",

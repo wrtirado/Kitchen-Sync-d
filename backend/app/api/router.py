@@ -6,6 +6,7 @@ from app.api.dashboard import router as dashboard_router
 from app.api.food_items import router as food_items_router
 from app.api.grocery_trips import router as grocery_trips_router
 from app.api.health import router as health_router
+from app.api.household import router as household_router
 from app.api.inventory import router as inventory_router
 from app.api.locations import router as locations_router
 from app.api.meal_plan import router as meal_plan_router
@@ -16,6 +17,7 @@ from app.api.units import router as units_router
 api_router = APIRouter()
 api_router.include_router(health_router)
 api_router.include_router(auth_router)
+api_router.include_router(household_router)
 api_router.include_router(dashboard_router)
 api_router.include_router(categories_router)
 api_router.include_router(locations_router)

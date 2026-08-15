@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Any
 import uuid
 
@@ -131,7 +132,11 @@ def get_inventory(
         sort=sort,
         storage_location_id=storage_location_id,
     )
-    return InventoryListResponse(items=[_list_item(row) for row in rows])
+    items = [_list_item(row) for row in rows]
+    return InventoryListResponse(
+        items=items,
+        total_value=sum((row.value for row in rows), start=Decimal("0")),
+    )
 
 
 @router.get("/expiring-soon", response_model=ExpiringSoonResponse)

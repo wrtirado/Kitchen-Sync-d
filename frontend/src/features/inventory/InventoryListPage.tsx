@@ -33,6 +33,12 @@ export function InventoryListPage() {
             Aggregate actual, allocated, available, and value. Drill into lots
             for FIFO cost and expiration.
           </p>
+          {listQuery.isSuccess && (
+            <p className="status">
+              Current Inventory Value:{" "}
+              <strong>{formatMoney(listQuery.data.total_value)}</strong>
+            </p>
+          )}
         </div>
         <div className="action-row">
           <button

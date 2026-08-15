@@ -102,6 +102,10 @@ def test_create_lot_list_detail_transactions_and_value() -> None:
     match = next(row for row in rows if row["food_item_id"] == item_id)
     assert match["actual"] == "4.0000" or Decimal(match["actual"]) == Decimal("4")
     assert Decimal(match["value"]) == Decimal("10")
+    assert Decimal(listed.json()["total_value"]) == sum(
+        (Decimal(row["value"]) for row in rows),
+        Decimal("0"),
+    )
     assert match["shortfall"] in {"0", "0.0000"}
     assert Decimal(match["available"]) == Decimal("4")
     assert any(loc["id"] == location_id for loc in match["locations"])

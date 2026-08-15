@@ -113,6 +113,7 @@ class InventoryListItem(BaseModel):
 
 class InventoryListResponse(BaseModel):
     items: list[InventoryListItem]
+    total_value: Money
 
 
 class InventoryDetailResponse(BaseModel):

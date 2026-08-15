@@ -3,13 +3,20 @@ import uuid
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+from app.schemas.inventory import Money
+
 
 class HouseholdRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
     name: str
+    weekly_food_budget: Money | None = None
     created_at: datetime
+
+
+class HouseholdBudgetUpdate(BaseModel):
+    weekly_food_budget: Money | None = Field(ge=0)
 
 
 class UserRead(BaseModel):

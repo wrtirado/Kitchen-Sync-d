@@ -81,6 +81,8 @@ class MealPlanInstanceSummary(BaseModel):
     updated_at: datetime
     ingredient_count: int
     impact: list[InventoryImpactRead]
+    estimated_cost: Money | None = None
+    actual_cost: Money | None = None
 
 
 class MealPlanInstanceRead(MealPlanInstanceSummary):
@@ -92,12 +94,22 @@ class MealPlanDayRead(BaseModel):
     meals: dict[MealType, list[MealPlanInstanceSummary]]
 
 
+class MealPlanWeekBudget(BaseModel):
+    weekly_budget: Money | None
+    spent: Money
+    remaining: Money | None
+    remaining_meals: int
+    target_per_meal: Money | None
+    unpriced_meal_count: int
+
+
 class MealPlanWeekResponse(BaseModel):
     week_start: date
     week_end: date
     meal_types: list[MealType]
     days: list[MealPlanDayRead]
     inventory_impact: list[InventoryImpactRead]
+    budget: MealPlanWeekBudget
 
 
 class MealPlanDeleteResponse(BaseModel):

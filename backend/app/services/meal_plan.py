@@ -64,7 +64,8 @@ def _base_query(household_id: uuid.UUID) -> Select[tuple[MealPlanInstance]]:
         .options(
             selectinload(MealPlanInstance.ingredients).selectinload(
                 MealPlanIngredient.food_item
-            )
+            ),
+            selectinload(MealPlanInstance.cooked_cost),
         )
         .where(MealPlanInstance.household_id == household_id)
     )

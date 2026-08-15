@@ -98,6 +98,7 @@ class RecipeListItem(BaseModel):
     description: str | None
     active: bool
     ingredient_count: int
+    estimated_total_cost: Money | None = None
     created_at: datetime
     updated_at: datetime
 

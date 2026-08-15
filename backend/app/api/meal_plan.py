@@ -55,6 +55,7 @@ from app.services.meal_plan import (
     update_instance,
     week_inventory_impact,
 )
+from app.services.household_budget import instance_cost_map, week_budget_summary
 from app.services.meal_plan_errors import (
     MealPlanForbiddenError,
     MealPlanNotFoundError,
@@ -113,7 +114,14 @@ def _ingredient_read(db, household_id: uuid.UUID, ingredient: MealPlanIngredient
     )
 
 
-def _instance_summary(db, household_id: uuid.UUID, instance) -> MealPlanInstanceSummary:
+def _instance_summary(
+    db,
+    household_id: uuid.UUID,
+    instance,
+    *,
+    estimated_cost=None,
+    actual_cost=None,
+) -> MealPlanInstanceSummary:
     ingredients = sorted(instance.ingredients, key=lambda row: row.sort_order)
     return MealPlanInstanceSummary(
         id=instance.id,
@@ -129,11 +137,21 @@ def _instance_summary(db, household_id: uuid.UUID, instance) -> MealPlanInstance
         updated_at=instance.updated_at,
         ingredient_count=len(ingredients),
         impact=impacts_for_instance(db, household_id, instance),
+        estimated_cost=estimated_cost,
+        actual_cost=actual_cost,
     )
 
 
 def _instance_read(db, household_id: uuid.UUID, instance) -> MealPlanInstanceRead:
-    summary = _instance_summary(db, household_id, instance)
+    costs = instance_cost_map(db, household_id, [instance])
+    estimated, actual = costs.get(instance.id, (None, None))
+    summary = _instance_summary(
+        db,
+        household_id,
+        instance,
+        estimated_cost=estimated,
+        actual_cost=actual,
+    )
     ingredients = sorted(instance.ingredients, key=lambda row: row.sort_order)
     return MealPlanInstanceRead(
         **summary.model_dump(),
@@ -157,6 +175,7 @@ def _week_response(
         week_start,
         include_cancelled=include_cancelled,
     )
+    costs = instance_cost_map(db, household_id, instances)
     days: list[MealPlanDayRead] = []
     for offset in range(7):
         day = week_start + timedelta(days=offset)
@@ -165,8 +184,15 @@ def _week_response(
         }
         for instance in instances:
             if instance.planned_date == day:
+                estimated, actual = costs.get(instance.id, (None, None))
                 meals[instance.meal_type].append(
-                    _instance_summary(db, household_id, instance)
+                    _instance_summary(
+                        db,
+                        household_id,
+                        instance,
+                        estimated_cost=estimated,
+                        actual_cost=actual,
+                    )
                 )
         days.append(MealPlanDayRead(date=day, meals=meals))
     return MealPlanWeekResponse(
@@ -175,6 +201,7 @@ def _week_response(
         meal_types=MEAL_TYPES,
         days=days,
         inventory_impact=week_inventory_impact(db, household_id, instances),
+        budget=week_budget_summary(db, household_id, instances, costs),
     )
 
 

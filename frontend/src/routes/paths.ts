@@ -23,6 +23,7 @@ export const paths = {
   groceryTripNew: "/grocery-trips/new",
   groceryTripDetail: (id: string) => `/grocery-trips/${id}`,
   dashboard: "/dashboard",
+  budget: "/budget",
 } as const;
 
 export type AppPath = (typeof paths)[keyof typeof paths];
@@ -40,6 +41,7 @@ export const catalogNavItems = [
   { to: paths.mealPlan, label: "Meal plan" },
   { to: paths.cookedMeals, label: "Cooked" },
   { to: paths.shopping, label: "Shopping" },
+  { to: paths.budget, label: "Budget" },
 ] as const;
 
 /** @deprecated Prefer catalogNavItems */

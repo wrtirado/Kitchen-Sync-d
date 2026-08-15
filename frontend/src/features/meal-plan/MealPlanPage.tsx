@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ApiError } from "../../api/client";
 import { EmptyState } from "../../components/EmptyState";
 import { paths } from "../../routes/paths";
-import { formatQty } from "../inventory/format";
+import { formatMoney, formatQty } from "../inventory/format";
 import { todayIso } from "../inventory/format";
 import {
   addDays,
@@ -23,6 +23,7 @@ export function MealPlanPage() {
   const [picker, setPicker] = useState<{
     date: string;
     mealType: MealType;
+    slotOccupied: boolean;
   } | null>(null);
 
   const weekLabel = useMemo(() => {
@@ -67,6 +68,43 @@ export function MealPlanPage() {
         </div>
       </div>
 
+      {weekQuery.isSuccess && weekQuery.data.budget && (
+        <div className="metric-grid">
+          <div className="metric-card">
+            <p className="brand-kicker">This week</p>
+            <h3>Food budget</h3>
+            {weekQuery.data.budget.weekly_budget == null ? (
+              <p className="lede">
+                No weekly budget set.{" "}
+                <Link to={paths.budget}>Set one</Link> to track planned meals
+                against a target.
+              </p>
+            ) : (
+              <>
+                <p className="metric-value">
+                  {formatMoney(weekQuery.data.budget.remaining ?? "0")} left
+                </p>
+                <p className="manage-meta">
+                  {formatMoney(weekQuery.data.budget.spent)} of{" "}
+                  {formatMoney(weekQuery.data.budget.weekly_budget)} used ·{" "}
+                  {weekQuery.data.budget.remaining_meals} empty slots
+                  {weekQuery.data.budget.target_per_meal
+                    ? ` · target ${formatMoney(weekQuery.data.budget.target_per_meal)} / meal`
+                    : ""}
+                </p>
+              </>
+            )}
+            {weekQuery.data.budget.unpriced_meal_count > 0 && (
+              <p className="manage-meta">
+                {weekQuery.data.budget.unpriced_meal_count} planned meal
+                {weekQuery.data.budget.unpriced_meal_count === 1 ? "" : "s"}{" "}
+                have no reliable price, so remaining budget may look high.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
       <p className="status planner-copy">
         {weekLabel}. Allocated quantities reduce Available immediately; Actual
         lot remaining stays unchanged until you mark cooked or shop.
@@ -108,7 +146,11 @@ export function MealPlanPage() {
                           type="button"
                           className="planner-add"
                           onClick={() =>
-                            setPicker({ date: day.date, mealType })
+                            setPicker({
+                              date: day.date,
+                              mealType,
+                              slotOccupied: instances.length > 0,
+                            })
                           }
                         >
                           Add meal
@@ -166,10 +208,12 @@ export function MealPlanPage() {
         </>
       )}
 
-      {picker && (
+      {picker && weekQuery.data && (
         <RecipePickerModal
           date={picker.date}
           mealType={picker.mealType}
+          slotOccupied={picker.slotOccupied}
+          budget={weekQuery.data.budget}
           onClose={() => setPicker(null)}
         />
       )}

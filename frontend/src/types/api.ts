@@ -9,7 +9,12 @@ export type User = {
 export type Household = {
   id: string;
   name: string;
+  weekly_food_budget: string | null;
   created_at: string;
+};
+
+export type HouseholdBudgetUpdate = {
+  weekly_food_budget: string | null;
 };
 
 export type LoginRequest = {
@@ -161,6 +166,7 @@ export type InventoryListItem = {
 
 export type InventoryListResponse = {
   items: InventoryListItem[];
+  total_value: string;
 };
 
 export type InventoryLot = {
@@ -351,6 +357,7 @@ export type RecipeListItem = {
   description: string | null;
   active: boolean;
   ingredient_count: number;
+  estimated_total_cost: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -464,6 +471,8 @@ export type MealPlanInstanceSummary = {
   updated_at: string;
   ingredient_count: number;
   impact: InventoryImpact[];
+  estimated_cost: string | null;
+  actual_cost: string | null;
 };
 
 export type MealPlanInstance = MealPlanInstanceSummary & {
@@ -496,12 +505,22 @@ export type MealPlanDay = {
   meals: Record<MealType, MealPlanInstanceSummary[]>;
 };
 
+export type MealPlanWeekBudget = {
+  weekly_budget: string | null;
+  spent: string;
+  remaining: string | null;
+  remaining_meals: number;
+  target_per_meal: string | null;
+  unpriced_meal_count: number;
+};
+
 export type MealPlanWeek = {
   week_start: string;
   week_end: string;
   meal_types: MealType[];
   days: MealPlanDay[];
   inventory_impact: InventoryImpact[];
+  budget: MealPlanWeekBudget;
 };
 
 export type MealPlanDeleteResponse = {

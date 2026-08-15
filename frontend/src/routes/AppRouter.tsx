@@ -20,6 +20,7 @@ import { ShoppingListPage } from "../features/shopping/ShoppingListPage";
 import { RecipeDetailPage } from "../features/recipes/RecipeDetailPage";
 import { RecipeFormPage } from "../features/recipes/RecipeFormPage";
 import { RecipeListPage } from "../features/recipes/RecipeListPage";
+import { BudgetPage } from "../features/budget/BudgetPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { HomePage } from "./HomePage";
 import { paths } from "./paths";
@@ -88,6 +89,7 @@ export function AppRouter() {
               element={<CookedMealDetailPage />}
             />
             <Route path={paths.shopping} element={<ShoppingListPage />} />
+            <Route path={paths.budget} element={<BudgetPage />} />
             <Route
               path={paths.groceryTrips}
               element={<GroceryTripListPage />}

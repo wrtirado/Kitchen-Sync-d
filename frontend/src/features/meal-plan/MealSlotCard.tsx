@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import { paths } from "../../routes/paths";
-import { formatQty } from "../inventory/format";
+import { formatMoney, formatQty } from "../inventory/format";
 import type { MealPlanInstanceSummary } from "../../types/api";
 import { shortfallCount } from "./dates";
 
 export function MealSlotCard({ instance }: { instance: MealPlanInstanceSummary }) {
   const shortfalls = shortfallCount(instance.impact);
+  const cost = instance.actual_cost ?? instance.estimated_cost;
   return (
     <Link className="planner-card" to={paths.mealPlanDetail(instance.id)}>
       <strong>{instance.name_snapshot}</strong>
@@ -15,6 +16,7 @@ export function MealSlotCard({ instance }: { instance: MealPlanInstanceSummary }
       <span className="planner-card-meta">
         {instance.ingredient_count} item
         {instance.ingredient_count === 1 ? "" : "s"}
+        {cost ? ` · ${formatMoney(cost)}` : ""}
         {shortfalls > 0
           ? ` · ${shortfalls} short`
           : instance.impact[0]

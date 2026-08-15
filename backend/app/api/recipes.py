@@ -20,7 +20,7 @@ from app.services.recipe_errors import (
     RecipeNotFoundError,
     RecipeValidationError,
 )
-from app.services.recipe_preview import preview_recipe
+from app.services.recipe_preview import estimate_recipe_totals, preview_recipe
 from app.services.recipes import (
     create_recipe,
     deactivate_recipe,
@@ -75,7 +75,7 @@ def _recipe_read(recipe) -> RecipeRead:
     )
 
 
-def _list_item(recipe) -> RecipeListItem:
+def _list_item(recipe, estimated_total_cost=None) -> RecipeListItem:
     return RecipeListItem(
         id=recipe.id,
         household_id=recipe.household_id,
@@ -83,6 +83,7 @@ def _list_item(recipe) -> RecipeListItem:
         description=recipe.description,
         active=recipe.active,
         ingredient_count=len(recipe.ingredients),
+        estimated_total_cost=estimated_total_cost,
         created_at=recipe.created_at,
         updated_at=recipe.updated_at,
     )
@@ -99,7 +100,12 @@ def get_recipes(
         current_user.household_id,
         include_inactive=include_inactive,
     )
-    return RecipeListResponse(items=[_list_item(recipe) for recipe in recipes])
+    totals = estimate_recipe_totals(db, current_user.household_id, recipes)
+    return RecipeListResponse(
+        items=[
+            _list_item(recipe, totals.get(recipe.id)) for recipe in recipes
+        ]
+    )
 
 
 @router.post(

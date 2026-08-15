@@ -17,7 +17,7 @@ from app.services.categories import list_categories
 from app.services.food_items import create_food_item
 from app.services.household_seed import create_household
 from app.services.recipe_errors import RecipeNotFoundError, RecipeValidationError
-from app.services.recipe_preview import preview_recipe
+from app.services.recipe_preview import estimate_recipe_totals, preview_recipe
 from app.services.recipes import (
     create_recipe,
     deactivate_recipe,
@@ -308,6 +308,8 @@ def test_preview_fifo_cost_missing_and_unpriced() -> None:
         assert garlic_row.missing is True
         assert garlic_row.estimated_cost is None
         assert preview.estimated_total_cost == Decimal("3")
+        totals = estimate_recipe_totals(db, household.id, [recipe])
+        assert totals[recipe.id] == Decimal("3")
         txn_after = db.scalar(select(func.count()).select_from(InventoryTransaction))
         assert txn_before == txn_after
 
