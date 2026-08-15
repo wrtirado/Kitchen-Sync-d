@@ -5,14 +5,18 @@ import pytest
 from app.db.session import SessionLocal
 from app.models import Household, StorageLocation
 from app.services.locations import (
+    LocationInUseError,
     LocationNotFoundError,
     LocationValidationError,
     create_location,
+    delete_location,
+    get_location,
     get_location_tree,
     list_locations,
     seed_starter_locations,
     update_location,
 )
+from tests.inventory_helpers import add_lot, make_household_item
 
 
 def test_create_storage_location_with_optional_parent() -> None:
@@ -266,6 +270,56 @@ def test_storage_location_model_persists_null_parent() -> None:
         db.refresh(location)
         assert location.parent_location_id is None
         assert location.active is True
+    finally:
+        db.rollback()
+        db.close()
+
+
+def test_delete_location_when_unused() -> None:
+    db = SessionLocal()
+    try:
+        household = Household(name=f"Delete Home {uuid.uuid4()}")
+        db.add(household)
+        db.flush()
+        extra = create_location(db, household.id, name="Shed")
+        delete_location(db, household.id, extra.id)
+        assert get_location(db, household.id, extra.id) is None
+    finally:
+        db.rollback()
+        db.close()
+
+
+def test_delete_location_rejects_children() -> None:
+    db = SessionLocal()
+    try:
+        household = Household(name=f"Child Home {uuid.uuid4()}")
+        db.add(household)
+        db.flush()
+        house = create_location(db, household.id, name="House")
+        create_location(db, household.id, name="Pantry", parent_location_id=house.id)
+        with pytest.raises(LocationInUseError):
+            delete_location(db, household.id, house.id)
+        assert get_location(db, household.id, house.id) is not None
+    finally:
+        db.rollback()
+        db.close()
+
+
+def test_delete_location_rejects_inventory_lots() -> None:
+    db, household, item, locations, _user = make_household_item()
+    try:
+        target = next(loc for loc in locations if loc.name == "Pantry")
+        add_lot(
+            db,
+            household.id,
+            item.id,
+            qty="1",
+            unit_cost="1.00",
+            location_id=target.id,
+        )
+        with pytest.raises(LocationInUseError):
+            delete_location(db, household.id, target.id)
+        assert get_location(db, household.id, target.id) is not None
     finally:
         db.rollback()
         db.close()

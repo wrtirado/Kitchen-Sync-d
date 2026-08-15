@@ -3,6 +3,7 @@ import { ApiError } from "../../api/client";
 import type { StorageLocationTreeNode } from "../../types/api";
 import {
   useCreateLocationMutation,
+  useDeleteLocationMutation,
   useLocationTreeQuery,
   useUpdateLocationMutation,
 } from "./hooks";
@@ -40,6 +41,7 @@ type LocationNodeProps = {
   onCancelMove: () => void;
   onMoveSibling: (node: StorageLocationTreeNode, direction: -1 | 1) => void;
   onSetActive: (node: StorageLocationTreeNode, active: boolean) => void;
+  onDelete: (node: StorageLocationTreeNode) => void;
 };
 
 function LocationNode({
@@ -70,6 +72,7 @@ function LocationNode({
   onCancelMove,
   onMoveSibling,
   onSetActive,
+  onDelete,
 }: LocationNodeProps) {
   const isBusy = busyId === node.id;
   const isEditing = editingId === node.id;
@@ -248,6 +251,14 @@ function LocationNode({
               Reactivate
             </button>
           )}
+          <button
+            type="button"
+            className="ghost-button"
+            disabled={isBusy}
+            onClick={() => onDelete(node)}
+          >
+            Delete
+          </button>
         </div>
       </div>
 
@@ -312,6 +323,7 @@ function LocationNode({
               onCancelMove={onCancelMove}
               onMoveSibling={onMoveSibling}
               onSetActive={onSetActive}
+              onDelete={onDelete}
             />
           ))}
         </ul>
@@ -324,6 +336,7 @@ export function LocationManagementPage() {
   const treeQuery = useLocationTreeQuery(true);
   const createMutation = useCreateLocationMutation();
   const updateMutation = useUpdateLocationMutation();
+  const deleteMutation = useDeleteLocationMutation();
 
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [rootName, setRootName] = useState("");
@@ -519,13 +532,35 @@ export function LocationManagementPage() {
     }
   }
 
+  async function removeLocation(node: StorageLocationTreeNode) {
+    if (
+      !window.confirm(
+        `Delete “${node.name}”? This cannot be undone. Child locations and inventory lots must be gone first.`,
+      )
+    ) {
+      return;
+    }
+    setBusyId(node.id);
+    setRowError(null);
+    try {
+      await deleteMutation.mutateAsync(node.id);
+    } catch (error) {
+      setRowError(
+        error instanceof ApiError ? error.message : "Unable to delete location",
+      );
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   return (
     <section className="page catalog-page">
       <p className="brand-kicker">Catalog</p>
       <h2>Storage locations</h2>
       <p className="lede">
         Household storage tree seeded for you — nest freezers under Garage,
-        rename to match the house, and deactivate unused spots.
+        rename to match the house, deactivate unused spots, or delete ones
+        with no children or inventory lots.
       </p>
 
       <form className="catalog-form inline-add-form" onSubmit={onAddRoot}>
@@ -596,6 +631,7 @@ export function LocationManagementPage() {
                 void moveSibling(current, direction)
               }
               onSetActive={(current, active) => void setActive(current, active)}
+              onDelete={(current) => void removeLocation(current)}
             />
           ))}
         </ul>

@@ -13,9 +13,11 @@ from app.schemas.location import (
     StorageLocationUpdate,
 )
 from app.services.locations import (
+    LocationInUseError,
     LocationNotFoundError,
     LocationValidationError,
     create_location,
+    delete_location,
     get_location_or_raise,
     get_location_tree,
     update_location,
@@ -125,3 +127,23 @@ def patch_location(
             detail=str(exc),
         ) from exc
     return StorageLocationRead.model_validate(location)
+
+
+@router.delete("/{location_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_location_by_id(
+    location_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> None:
+    try:
+        delete_location(db, current_user.household_id, location_id)
+    except LocationNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+    except LocationInUseError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc

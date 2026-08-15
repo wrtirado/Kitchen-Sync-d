@@ -51,6 +51,9 @@ def _create_isolated_user() -> str:
 def test_locations_require_authentication() -> None:
     assert client.get("/locations").status_code == 401
     assert client.post("/locations", json={"name": "House"}).status_code == 401
+    assert (
+        client.delete(f"/locations/{uuid.uuid4()}").status_code == 401
+    )
 
 
 def test_create_tree_move_and_deactivate_locations() -> None:
@@ -208,3 +211,43 @@ def test_locations_are_isolated_by_household() -> None:
         json={"name": "Hacked"},
     )
     assert other_patch.status_code == 404
+
+    other_delete = client.delete(
+        f"/locations/{location_id}",
+        headers=_auth_headers(token_b),
+    )
+    assert other_delete.status_code == 404
+
+
+def test_delete_location_via_api() -> None:
+    token = _login(settings.seed_user_1_email, settings.seed_user_1_password)
+    headers = _auth_headers(token)
+    suffix = uuid.uuid4().hex[:8]
+
+    parent = client.post(
+        "/locations",
+        headers=headers,
+        json={"name": f"Parent-{suffix}"},
+    )
+    parent_id = parent.json()["id"]
+    child = client.post(
+        "/locations",
+        headers=headers,
+        json={
+            "name": f"Child-{suffix}",
+            "parent_location_id": parent_id,
+        },
+    )
+    child_id = child.json()["id"]
+
+    blocked = client.delete(f"/locations/{parent_id}", headers=headers)
+    assert blocked.status_code == 409
+
+    removed_child = client.delete(f"/locations/{child_id}", headers=headers)
+    assert removed_child.status_code == 204
+
+    removed_parent = client.delete(f"/locations/{parent_id}", headers=headers)
+    assert removed_parent.status_code == 204
+
+    missing = client.get(f"/locations/{parent_id}", headers=headers)
+    assert missing.status_code == 404

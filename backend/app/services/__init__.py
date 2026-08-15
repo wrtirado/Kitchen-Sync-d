@@ -41,9 +41,11 @@ from app.services.household_seed import (
 )
 from app.services.locations import (
     LocationError,
+    LocationInUseError,
     LocationNotFoundError,
     LocationValidationError,
     create_location,
+    delete_location,
     get_location,
     get_location_or_raise,
     get_location_tree,
@@ -96,6 +98,7 @@ __all__ = [
     "InactiveUserError",
     "InvalidCredentialsError",
     "LocationError",
+    "LocationInUseError",
     "LocationNotFoundError",
     "LocationValidationError",
     "STARTER_CATEGORIES",
@@ -112,6 +115,7 @@ __all__ = [
     "create_household",
     "create_location",
     "create_user",
+    "delete_location",
     "ensure_seed_users",
     "get_category",
     "get_category_by_name",

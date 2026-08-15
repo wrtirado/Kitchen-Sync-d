@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createLocation,
+  deleteLocation,
   listLocationTree,
   updateLocation,
 } from "../../api/locations";
@@ -43,6 +44,17 @@ export function useUpdateLocationMutation() {
       id: string;
       payload: StorageLocationUpdate;
     }) => updateLocation(token!, id, payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["locations"] });
+    },
+  });
+}
+
+export function useDeleteLocationMutation() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteLocation(token!, id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["locations"] });
     },

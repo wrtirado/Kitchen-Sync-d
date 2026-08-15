@@ -95,6 +95,7 @@ def ensure_seed_users(
     settings = settings or get_settings()
 
     existing_seed = get_user_by_email(db, settings.seed_user_1_email)
+    seed_catalog = existing_seed is None
     if existing_seed is not None:
         household = db.get(Household, existing_seed.household_id)
         if household is None:
@@ -123,8 +124,10 @@ def ensure_seed_users(
                 )
             )
 
-    # Ensure starter catalog exists for the default (and any re-seeded) household.
-    seed_household_catalog(db, household.id, commit=False)
+    # Seed catalog only on first household create so deleted starter
+    # locations/categories are not resurrected on API restart.
+    if seed_catalog:
+        seed_household_catalog(db, household.id, commit=False)
     db.commit()
     db.refresh(household)
     return household

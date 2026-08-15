@@ -13,7 +13,7 @@ from app.services.household_seed import (
     create_household,
     seed_household_catalog,
 )
-from app.services.locations import get_location_tree, update_location
+from app.services.locations import delete_location, get_location, get_location_tree, update_location
 from app.services.seed_data import (
     EXPECTED_STARTER_LOCATION_COUNT,
     STARTER_CATEGORIES,
@@ -23,7 +23,6 @@ from app.services.seed_data import (
 
 
 client = TestClient(app)
-settings = get_settings()
 
 
 def test_starter_definitions_match_prd() -> None:
@@ -126,10 +125,17 @@ def test_seeded_records_remain_editable_via_services() -> None:
 
 def test_ensure_seed_users_populates_default_household_catalog() -> None:
     db = SessionLocal()
+    suffix = uuid.uuid4().hex[:8]
+    custom = get_settings().model_copy(
+        update={
+            "household_name": f"Seed Catalog {suffix}",
+            "seed_user_1_email": f"sc1-{suffix}@example.com",
+            "seed_user_2_email": f"sc2-{suffix}@example.com",
+        }
+    )
     try:
-        household = ensure_seed_users(db)
-        # Idempotent across startup-style calls
-        ensure_seed_users(db)
+        household = ensure_seed_users(db, settings=custom)
+        ensure_seed_users(db, settings=custom)
 
         categories = list_categories(db, household.id)
         names = [c.name for c in categories]
@@ -142,15 +148,50 @@ def test_ensure_seed_users_populates_default_household_catalog() -> None:
         db.close()
 
 
-def test_seeded_catalog_editable_via_api() -> None:
-    # App lifespan already seeded the default household; log in and edit.
-    login = client.post(
-        "/auth/login",
-        json={
-            "email": settings.seed_user_1_email,
-            "password": settings.seed_user_1_password,
-        },
+def test_ensure_seed_users_does_not_resurrect_deleted_locations() -> None:
+    db = SessionLocal()
+    suffix = uuid.uuid4().hex[:8]
+    custom = get_settings().model_copy(
+        update={
+            "household_name": f"NoResurrect {suffix}",
+            "seed_user_1_email": f"nr1-{suffix}@example.com",
+            "seed_user_2_email": f"nr2-{suffix}@example.com",
+        }
     )
+    try:
+        household = ensure_seed_users(db, settings=custom)
+        tree = get_location_tree(db, household.id)
+        house = next(node for node in tree if node.name == "House")
+        garage = next(child for child in house.children if child.name == "Garage")
+        chest = next(
+            child for child in garage.children if child.name == "Chest Freezer"
+        )
+        delete_location(db, household.id, chest.id)
+        ensure_seed_users(db, settings=custom)
+        assert get_location(db, household.id, chest.id) is None
+    finally:
+        db.close()
+
+
+def test_seeded_catalog_editable_via_api() -> None:
+    db = SessionLocal()
+    try:
+        household = create_household(db, f"Editable API Home {uuid.uuid4()}")
+        password = "seed-edit-password"
+        email = f"seed-edit-{uuid.uuid4()}@example.com"
+        db.add(
+            User(
+                household_id=household.id,
+                email=email,
+                password_hash=hash_password(password),
+                active=True,
+            )
+        )
+        db.commit()
+    finally:
+        db.close()
+
+    login = client.post("/auth/login", json={"email": email, "password": password})
     assert login.status_code == 200
     headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
 
@@ -180,13 +221,6 @@ def test_seeded_catalog_editable_via_api() -> None:
     )
     assert renamed.status_code == 200
     assert renamed.json()["name"] == "Fridge"
-
-    # Restore name so later tests stay stable against shared seed household
-    client.patch(
-        f"/locations/{fridge['id']}",
-        headers=headers,
-        json={"name": "Refrigerator"},
-    )
 
 
 def test_new_household_via_create_path_has_no_manual_sql() -> None:

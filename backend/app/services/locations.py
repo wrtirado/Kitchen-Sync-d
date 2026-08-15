@@ -4,7 +4,7 @@ import uuid
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
-from app.models import StorageLocation
+from app.models import InventoryLot, StorageLocation
 from app.schemas.location import StorageLocationTreeNode
 from app.services.seed_data import STARTER_LOCATION_TREE
 
@@ -19,6 +19,10 @@ class LocationNotFoundError(LocationError):
 
 class LocationValidationError(LocationError):
     """Invalid parent, cycle, or location payload."""
+
+
+class LocationInUseError(LocationError):
+    """Location cannot be deleted because children or inventory lots reference it."""
 
 
 def _utcnow() -> datetime:
@@ -256,6 +260,39 @@ def update_location(
     db.commit()
     db.refresh(location)
     return location
+
+
+def delete_location(
+    db: Session,
+    household_id: uuid.UUID,
+    location_id: uuid.UUID,
+) -> None:
+    location = get_location_or_raise(db, household_id, location_id)
+
+    child_count = db.scalar(
+        select(func.count())
+        .select_from(StorageLocation)
+        .where(StorageLocation.parent_location_id == location.id)
+    )
+    if child_count:
+        raise LocationInUseError(
+            "Cannot delete a location that still has child locations. "
+            "Move or delete the children first."
+        )
+
+    lot_count = db.scalar(
+        select(func.count())
+        .select_from(InventoryLot)
+        .where(InventoryLot.storage_location_id == location.id)
+    )
+    if lot_count:
+        raise LocationInUseError(
+            "Cannot delete a location that is referenced by inventory lots. "
+            "Deactivate it instead."
+        )
+
+    db.delete(location)
+    db.commit()
 
 
 def _find_by_name_and_parent(

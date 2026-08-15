@@ -43,3 +43,10 @@ export function updateLocation(
     body: payload,
   });
 }
+
+export function deleteLocation(token: string, id: string): Promise<void> {
+  return apiRequest<void>(`/locations/${id}`, {
+    method: "DELETE",
+    token,
+  });
+}
